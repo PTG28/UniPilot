@@ -1,0 +1,314 @@
+{
+  "_note": "Markellos’s own record, copied from the Uni Students app with his agreement (only the latest attempt of each course is shown there). Courses from other departments are not in data/courses.json and count as free electives (6 ECTS each). \"notRetaking\": courses he failed and won’t take again (Machine Learning, Web Applications); they are left out of his record and never suggested.",
+  "id": "markellos",
+  "order": 3,
+  "name": "Markellos K.",
+  "firstName": "Markellos",
+  "initials": "MK",
+  "nameEl": "Μάρκελλος Κ.",
+  "firstNameEl": "Μάρκελλος",
+  "vocativeEl": "Μάρκελλε",
+  "initialsEl": "ΜΚ",
+  "department": "Computer Science",
+  "year": "5th year",
+  "yearOfStudy": 5,
+  "about": "Best grade in Distributed Systems (8.5); taking his last two compulsory courses, Mathematics I and Computational Mathematics, this term",
+  "aboutEl": "Καλύτερος βαθμός στα Κατανεμημένα Συστήματα (8,5)· παίρνει αυτό το εξάμηνο τα δύο τελευταία υποχρεωτικά, Μαθηματικά Ι και Υπολογιστικά Μαθηματικά",
+  "source": "Uni Students",
+  "syncedAt": "2026-12-12",
+  "currentTerm": "Winter 2026–27",
+  "planningTerm": "Spring 2027",
+  "languageRequirement": {
+    "met": true,
+    "how": "C2 English certificate",
+    "howEl": "Πτυχίο αγγλικών επιπέδου C2"
+  },
+  "notRetaking": [
+    "machine-learning",
+    "web-applications"
+  ],
+  "enrolled": [
+    {
+      "id": "erp-systems",
+      "name": "Enterprise Resource Planning Systems",
+      "nameEl": "Συστήματα Διαχείρισης Επιχειρησιακών Πόρων",
+      "ects": 6
+    },
+    {
+      "id": "web-analytics",
+      "name": "Web Analytics",
+      "nameEl": "Αναλυτική Διαδικτύου",
+      "ects": 6
+    },
+    {
+      "id": "digital-educational-material",
+      "name": "Digital Educational Material",
+      "nameEl": "Ψηφιακό Εκπαιδευτικό Υλικό",
+      "ects": 6
+    },
+    {
+      "id": "wireless-networks",
+      "name": "Wireless Networks and Mobile Communications",
+      "ects": 6
+    },
+    {
+      "id": "mathematics-1",
+      "name": "Mathematics I",
+      "ects": 6
+    },
+    {
+      "id": "computational-mathematics",
+      "name": "Computational Mathematics",
+      "ects": 8
+    }
+  ],
+  "terms": [
+    {
+      "name": "Winter 2022–23",
+      "courses": [
+        {
+          "id": "discrete-mathematics",
+          "name": "Discrete Mathematics",
+          "ects": 6,
+          "grade": 6,
+          "status": "passed"
+        },
+        {
+          "id": "intro-computer-science",
+          "name": "Introduction to Computer Science",
+          "ects": 6,
+          "grade": 6.5,
+          "status": "passed"
+        },
+        {
+          "id": "intro-economics",
+          "name": "Introduction to Economics",
+          "ects": 6,
+          "grade": 7,
+          "status": "passed"
+        },
+        {
+          "id": "intro-programming",
+          "name": "Introduction to Computer Programming",
+          "ects": 6,
+          "grade": 7.5,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "Spring 2023",
+      "courses": [
+        {
+          "id": "intro-management",
+          "name": "Introduction to Management",
+          "ects": 6,
+          "grade": 8,
+          "status": "passed"
+        },
+        {
+          "id": "mathematics-2",
+          "name": "Mathematics II",
+          "ects": 6,
+          "grade": 6,
+          "status": "passed"
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "ects": 6,
+          "grade": 6.5,
+          "status": "passed"
+        },
+        {
+          "id": "programming-java",
+          "name": "Computer Programming in Java",
+          "ects": 6,
+          "grade": 7,
+          "status": "passed"
+        },
+        {
+          "id": "digital-system-design",
+          "name": "Digital System Design",
+          "ects": 6,
+          "grade": 7,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "Winter 2023–24",
+      "courses": [
+        {
+          "id": "data-structures",
+          "name": "Data Structures",
+          "ects": 7,
+          "grade": 8,
+          "status": "passed"
+        },
+        {
+          "id": "computer-systems-organization",
+          "name": "Computer Systems Organization",
+          "ects": 7,
+          "grade": 8,
+          "status": "passed"
+        },
+        {
+          "id": "programming-cpp",
+          "name": "Computer Programming in C++",
+          "ects": 8,
+          "grade": 7,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "Spring 2024",
+      "courses": [
+        {
+          "id": "algorithms",
+          "name": "Algorithms",
+          "ects": 7,
+          "grade": 5,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "September 2024 resits",
+      "resit": true,
+      "courses": [
+        {
+          "id": "databases",
+          "name": "Databases",
+          "ects": 8,
+          "grade": 7,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "Winter 2024–25",
+      "courses": [
+        {
+          "id": "communication-networks",
+          "name": "Communication Networks",
+          "ects": 8,
+          "grade": 6.5,
+          "status": "passed"
+        },
+        {
+          "id": "software-engineering",
+          "name": "Software Engineering",
+          "ects": 8,
+          "grade": 5,
+          "status": "passed"
+        },
+        {
+          "id": "statistics-in-informatics",
+          "name": "Statistics in Informatics",
+          "ects": 7,
+          "grade": 2.5,
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "name": "Spring 2025",
+      "courses": [
+        {
+          "id": "information-systems-analysis-design",
+          "name": "Information Systems Analysis and Design",
+          "ects": 8,
+          "grade": 6,
+          "status": "passed"
+        },
+        {
+          "id": "cybersecurity",
+          "name": "Cybersecurity",
+          "ects": 7,
+          "grade": 5.5,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "September 2025 resits",
+      "resit": true,
+      "courses": [
+        {
+          "id": "mathematics-1",
+          "name": "Mathematics I",
+          "ects": 6,
+          "grade": 2,
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "name": "Winter 2025–26",
+      "courses": [
+        {
+          "id": "artificial-intelligence",
+          "name": "Artificial Intelligence",
+          "ects": 8,
+          "grade": 6,
+          "status": "passed"
+        },
+        {
+          "id": "computer-graphics",
+          "name": "Computer Graphics",
+          "ects": 6,
+          "grade": 7,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "Spring 2026",
+      "courses": [
+        {
+          "id": "operating-systems",
+          "name": "Operating Systems",
+          "ects": 8,
+          "grade": 6.5,
+          "status": "passed"
+        },
+        {
+          "id": "computer-networks",
+          "name": "Computer Networks",
+          "ects": 7,
+          "grade": 5.5,
+          "status": "passed"
+        },
+        {
+          "id": "software-verification",
+          "name": "Software Verification, Validation and Maintenance",
+          "ects": 7,
+          "grade": 5.5,
+          "status": "passed"
+        },
+        {
+          "id": "distributed-systems",
+          "name": "Distributed Systems",
+          "ects": 8,
+          "grade": 8.5,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "September 2026 resits",
+      "resit": true,
+      "courses": [
+        {
+          "id": "theory-of-computation",
+          "name": "Theory of Computation",
+          "ects": 7,
+          "grade": 5,
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

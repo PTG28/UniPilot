@@ -4,13 +4,14 @@
 - **V1, the HW1 mockup the reviewers used:** [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com)
 - **Code (V1 and V2):** [github.com/PTG28/UniPilot](https://github.com/PTG28/UniPilot)
 
-This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has five parts:
+This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has six parts:
 
 1. [How we collected feedback](#1-how-we-collected-feedback)
 2. [Feedback from each team](#2-feedback-from-each-team)
 3. [What we decided and why](#3-what-we-decided-and-why)
 4. [What changed in V2](#4-what-changed-in-v2)
 5. [The real AUEB degree rules](#5-the-real-aueb-degree-rules)
+6. [Real records and the Greek language](#6-real-records-and-the-greek-language)
 
 The original Greek answers are in the [appendix](#appendix-original-answers-in-greek).
 
@@ -190,7 +191,7 @@ We set priorities in this order:
 | 13 | Broken Cybersecurity icon | C | **Fixed** |
 | 14 | More courses with real curriculum names | A | **Done**: the real AUEB Computer Science programme (section 5) |
 | 15 | Filters by ECTS, difficulty and available hours | D | **Partly** (filters by course type and module) |
-| 16 | Change the profile and sign in with your own account | B | **Not followed** as a real login; **sample students** instead |
+| 16 | Change the profile and sign in with your own account | B | **Not followed** as a real login; **demo accounts** instead |
 | 17 | See the courses of your own department | B | **Not followed** in V2 |
 | 18 | Remove nothing | D | **Kept** every feature |
 
@@ -198,19 +199,19 @@ Section 4 explains how each "Done" item was built. Below are the reasons for the
 
 ### Suggestions we did not follow, or only partly, and why
 
-**Real login and sign-up (16).** Instead, anyone can now switch between three **sample students**: press the profile at the bottom of the sidebar, or the avatar at the top right. We did not build real accounts for three reasons:
+**Real login and sign-up (16).** Instead, anyone can now switch between three **demo accounts**: press the profile at the bottom of the sidebar, or the avatar at the top right. We did not build real accounts for three reasons:
 
 - **We have no access to Uni Students' data or databases.** UniPilot is designed as an **extension of Uni Students**, not a separate app. In the real product, students would sign in through Uni Students and UniPilot would receive their record from there. A separate UniPilot username and password would go against that design.
 - **A sign-up page of our own could not show a student's real data.** If a 3rd-year student signed up, we would have no way to know which courses they passed or failed, or their grades. Everything UniPilot computes (fit scores, GPA, predictions) depends on that record. The student would have to type in their whole transcript by hand, unverified, which defeats the purpose of building on Uni Students.
 - **Real accounts mean storing passwords and grades.** These are personal data that a course project should not hold.
 
-The sample students make the "change profile" button work and show how the app adapts to different situations:
+The accounts make the "change profile" button work and show how the app adapts to different situations. Two of them are now real records of team members (section 6):
 
-- **Petros** (4th year): owes Theory of Computation.
-- **Eleni** (3rd year): strong in maths; still owes Operating Systems and is taking Statistics in Informatics, so the courses that need it open only if she passes.
-- **Dimitris** (4th year): retaking Communication Networks and still owes Theory of Computation, so he has two resits.
+- **Petros** (5th year, real record): owes four compulsory courses, among them Algorithms and Probability, and still has to take Theory of Computation.
+- **Eleni** (3rd year, sample): strong in maths; still owes Operating Systems and is taking Statistics in Informatics, so the courses that need it open only if she passes.
+- **Markellos** (5th year, real record): taking his last two compulsory courses this term, so his spring plan completes the degree.
 
-**Courses for your own department (17).** All three sample students are Computer Science students, because our catalogue is the AUEB Computer Science programme. The app reads its catalogue from a data file, so another department only needs its own catalogue. That catalogue would come from Uni Students together with the student's record, which brings us back to the access problem above.
+**Courses for your own department (17).** All three accounts are Computer Science students, because our catalogue is the AUEB Computer Science programme. The app reads its catalogue from a data file, so another department only needs its own catalogue. That catalogue would come from Uni Students together with the student's record, which brings us back to the access problem above.
 
 **Links to material and exercises (6, partly).** We have no real course materials to link to, and links we made up would be worse than none. Instead, after the check-in each weak topic now shows:
 
@@ -228,7 +229,7 @@ The Claude-written study plan also names these sections. In the real product, li
 ## 4. What changed in V2
 
 ### Sample students (feedback 16)
-- A **Demo students** menu opens from the profile (sidebar) and the avatar (top right). It explains why these are sample students.
+- A **Demo students** menu opens from the profile (sidebar) and the avatar (top right). It explains why these are demo accounts rather than real sign-ins.
 - Each sample student has their own transcript, GPA, degree progress, courses still owed, exams, recommendations and suggested plan.
 - Each student's preferences, plan, expected grades and check-in history are saved separately in the browser.
 
@@ -304,7 +305,7 @@ Moving from a mockup to a working app also needed work that no reviewer saw:
   - rate limits;
   - security headers;
   - the API key kept in the host's settings, never in the code.
-- **38 automated tests.**
+- **40 automated tests.**
 - **Hosting** on Hostinger, which redeploys the site from GitHub.
 
 The README explains how each part works.
@@ -312,27 +313,26 @@ The README explains how each part works.
 ### What is still sample data
 Everything a real launch would get from Uni Students or the department is sample data in V2:
 
-- the three students' transcripts;
+- Eleni's transcript (Petros's and Markellos's are real, section 6);
 - the weekly time of each course and the course descriptions (the codes, names, ECTS, prerequisites and degree rules are real, from the study guide);
 - past students' feedback about lectures;
 - the exam questions and topic frequencies;
 - the past results the prediction model is trained on (generated by a seeded script, `scripts/generate-exam-history.js`);
 - the tips from students who passed.
 
-The app says "Sample data" in the footer and in the Demo students menu.
+The app says "Demo accounts" in the footer, explains them in the Demo students menu, and marks the lecture feedback and the model's training data as sample data.
 
 ### How to try the V2 changes
 V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online at [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com), so the two versions can be compared.
 
-1. Open the **Demo students** menu (the profile at the bottom left, or the avatar at the top right) and pick **Dimitris**.
+1. The site opens as **Petros**. Use the **EN | ΕΛ** switch at the top right to change language at any point.
 2. In the **Semester planner**:
-   - "Suggested by your degree rules" starts with Theory of Computation, which he owes, then two restricted electives. The **Degree requirements** card shows each rule now, after this term and after the plan.
+   - "Suggested by your degree rules" starts with Probability and Algorithms, which he owes, then Theory of Computation (compulsory), then his best-fitting electives. The **Degree requirements** card shows each rule now, after this term and after the plan.
    - In the **Course explorer**, add **Data Mining and Data Science**: it clashes with Theory of Computation on Tuesday. Back in the planner, see the timetable and the suggestion of which one to attend.
    - Try different grades in **What-if GPA**.
-3. In the **Exam coach**:
-   - Switch between Communication Networks and Theory of Computation (both resits).
-   - Take the 12-question check-in twice to see the per-topic advice and the history.
-4. Switch to **Eleni** and open the **Course explorer**. Data Analysis and Linear Models come near the end: they need Statistics in Informatics, which she is taking this term. Her planner starts with Operating Systems (owed) and Distributed Systems (compulsory), then two restricted electives.
+3. In the **Exam coach**, take the 12-question Theory of Computation check-in twice to see the per-topic advice and the history. The course picker appears when a student has more than one exam with a check-in. None of the current accounts has two: Markellos, who replaced the sample student Dimitris, has passed both courses that have a check-in.
+4. Open the **Demo students** menu (the profile at the bottom left, or the avatar at the top right) and pick **Eleni**. In the **Course explorer**, Data Analysis and Linear Models come near the end: they need Statistics in Informatics, which she is taking this term. Her planner starts with Operating Systems (owed) and Distributed Systems (compulsory), then two restricted electives.
+5. Pick **Markellos**: his spring plan contains only electives and completes the degree, if he passes Mathematics I and Computational Mathematics this term.
 
 ## 5. The real AUEB degree rules
 
@@ -361,13 +361,44 @@ What changed in the app:
 
 - **Only courses taught next term.** Odd semesters are taught in winter and even ones in spring, so for Spring 2027 the app ranks spring courses only (and 7th–8th semester courses taught in both).
 - **Prerequisites as in the guide.** A course opens when one of its prerequisites is passed. If the student is taking one of them now, the course is marked "opens if you pass it this term" and ranked before the blocked ones.
-- **A plan that follows the rules.** The planner suggests next term's courses in this order: compulsory courses the student owes, other compulsory courses, restricted electives until there are 4, then the best-fitting electives. It skips clashes and courses whose prerequisites are missing, and keeps within 6 courses and the yearly ECTS limit. When what is left to graduate fits in one term, it plans to finish (Petros). Each course says why it is in the plan, and "Use this plan" copies it.
+- **A plan that follows the rules.** The planner suggests next term's courses in this order: compulsory courses the student owes, other compulsory courses, restricted electives until there are 4, then the best-fitting electives. It skips clashes and courses whose prerequisites are missing, and keeps within 6 courses and the yearly ECTS limit. When what is left to graduate fits in one term, it plans to finish (Markellos). Each course says why it is in the plan, and "Use this plan" copies it.
 - **Degree requirements card.** Each rule now, after this term (if the student passes what they are taking) and after the plan, with what is still missing.
 - **Course types and modules** on every course, with filters for both. Career paths (Cybersecurity, Software development, Data & AI) now map to the guide's modules: for example, Cybersecurity weighs module 8 (Cybersecurity) most, then Systems and Networks.
 - **GPA** is now the plain average of course grades, as the guide defines it, instead of an ECTS-weighted average.
-- The three sample students were rewritten with real courses, so each shows a different situation: Petros can graduate in Spring 2027, Eleni still needs compulsory and restricted courses, and Dimitris has two resits.
+- The sample students were rewritten with real courses, so each showed a different situation. Two of them were later replaced by real records (section 6).
 
 We did not model other departments (for example Management Science and Technology, or Statistics): their rules need their own full study guides, and the app reads the rules from a data file, so adding one is data work.
+
+## 6. Real records and the Greek language
+
+Two more changes came after the degree rules, both aimed at making UniPilot feel real to the students it is for.
+
+**Real records instead of made-up ones.** Two team members copied their own records from Uni Students into the app, with their agreement:
+
+| Account | Replaced | Passed | ECTS | GPA | Situation |
+| --- | --- | --- | --- | --- | --- |
+| Petros P. | the sample Petros | 23 courses | 158 | 6.63 | owes four compulsory courses and has two more to take; restricted electives done |
+| Markellos K. | the sample Dimitris | 25 courses | 173 | 6.54 | taking his last two compulsory courses now; his spring plan completes the degree |
+
+- Only the first name and initial are shown, and no student ID.
+- Courses from other departments that they take (for example Web Analytics) are not in the Computer Science catalogue; they count as free electives (6 ECTS each), with their Greek names.
+- Courses a student failed and won't take again (Markellos: Machine Learning, Web Applications) are never suggested.
+- A failed elective the student no longer needs (Markellos's Statistics in Informatics) is not shown as "owed".
+- A compulsory course not passed yet and taught next term now appears in the Exam coach (Petros: Theory of Computation, 8 June).
+- Eleni stays a sample student.
+
+The real records showed problems the sample data had hidden. Real students have a course failed in a resit, courses from other departments, and electives they gave up on. The app now handles all three.
+
+**The whole app in Greek.** UniPilot is for Greek students, who read their courses in Greek on e-class and Uni Students. An **EN | ΕΛ** switch in the top bar now translates everything instantly, without reloading:
+
+- every page, button, warning and notification;
+- course names, descriptions and skills, the 8 modules and the pathways;
+- the exam check-in: questions, answers, explanations, textbook sections and the tips from students who passed;
+- Greek dates, a decimal comma (6,63), term names ("Εαρινό 2027", "Επαναληπτική Σεπτεμβρίου 2026"), the greeting in the vocative ("Καλημέρα, Πέτρο") and capitals without accents, as Greek is written;
+- search ignores accents, and finds a course by its Greek or English name;
+- Claude writes its explanations and study plans in the chosen language, from Greek facts.
+
+The first visit opens in Greek when the browser lists Greek among its languages, and the choice is remembered. The server sends English and Greek side by side, so switching needs no new request. The wording avoids assuming the student's gender ("Σχεδόν εκεί", "Χρειάζεται ακόμη διάβασμα").
 
 ## Appendix: original answers in Greek
 

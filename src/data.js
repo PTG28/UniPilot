@@ -87,6 +87,8 @@ export function computeProfile(student, catalog) {
     initials: student.initials,
     nameEl: student.nameEl ?? student.name,
     firstNameEl: student.firstNameEl ?? student.firstName,
+    // Greek greets people in the vocative: "Καλημέρα, Πέτρο".
+    vocativeEl: student.vocativeEl ?? student.firstNameEl ?? student.firstName,
     initialsEl: student.initialsEl ?? student.initials,
     department: student.department,
     year: student.year,
@@ -109,6 +111,8 @@ export function computeProfile(student, catalog) {
     degree,
     termGpas,
     owed,
+    // Courses the student has said they won't take (again): never suggested.
+    notRetaking: (student.notRetaking ?? []).filter((id) => typeof id === 'string' && catalog.byId.has(id)),
     // Greek names come from the catalogue; a course from another department carries its own.
     enrolled: student.enrolled.map((e) => ({ ...e, nameEl: catalog.byId.get(e.id)?.nameEl ?? e.nameEl ?? e.name })),
     strongest: [...passed].sort((a, b) => b.grade - a.grade).slice(0, 3)

@@ -24,9 +24,10 @@ UniPilot is an extension for the **Uni Students** app. Uni Students shows which 
   - A **degree requirements** card: each rule now, after this term, and after the plan.
   - A Monday–Friday timetable, plus a suggestion of **which lecture to attend when two clash**, based on past students' feedback.
   - A **what-if GPA** calculator (AUEB's GPA is the plain average of course grades).
-- **Demo students**: three sample students (open the menu from the profile or the avatar). In the real product, students would sign in through Uni Students.
+- **English and Greek**: an **EN | ΕΛ** switch in the top bar translates the whole app instantly, including course names and descriptions, exam questions, dates (Greek month names) and numbers (decimal comma). The first visit opens in Greek when the browser lists Greek among its languages; after that the choice is remembered. Claude writes its explanations and study plans in the chosen language.
+- **Three accounts** (open the menu from the profile or the avatar): **Petros** and **Markellos**, two team members whose real transcripts were copied from Uni Students with their agreement, and **Eleni**, a sample student. In the real product, students would sign in through Uni Students.
 
-Each student's choices, plan and check-in history are saved in the browser.
+Each student's choices, plan and check-in history, and the chosen language, are saved in the browser.
 
 **Versions:**
 - **V2 (HW2)** is this version, live at **https://unipilot.eu**. The reviewers' feedback, and what we changed and why, are in **[REPORT.md](REPORT.md)**.
@@ -65,7 +66,7 @@ Open **http://unipilot.localhost:4317**. The dev server restarts when you change
 npm test
 ```
 
-runs 38 tests: the degree rules and the suggested plan, the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, AI routes with a fake AI).
+runs 40 tests: the degree rules and the suggested plan, the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, the Greek fields, AI routes with a fake AI in both languages).
 
 ## How the AI works
 
@@ -126,6 +127,7 @@ The planner suggests attending the course with the higher score; a tie goes to t
 
 - The server builds the facts itself (scores, grades, missed topics, days left); the browser only sends its choices or its answers, which are validated. Claude is told to use only those facts.
 - Model: `claude-opus-5-5` (change with `ANTHROPIC_MODEL`), effort `low`, JSON output that must match a schema, server-side refusal fallback turned on.
+- **Language:** the browser sends `lang` (`en` or `el`, anything else is a 400). For Greek, the server gives Claude the Greek course names, pathways and topics, and tells it to write natural Modern Greek, addressing the student informally and keeping technical terms and book titles as they are. The language is part of the cache key.
 - All AI text is HTML-escaped before it is shown.
 - Answers are cached in memory, so the same question doesn't cost twice. Limits: `AI_REQUESTS_PER_10_MIN` per visitor (default 8) and `AI_DAILY_LIMIT` for the whole site (default 200).
 
@@ -134,15 +136,17 @@ The planner suggests attending the course with the higher score; a tie goes to t
 | Method | Path | What it does |
 | --- | --- | --- |
 | GET | `/api/health` | Server and AI status |
-| GET | `/api/students` | The sample students to choose from |
+| GET | `/api/students` | The accounts to choose from |
 | GET | `/api/profile?student=petros` | Dashboard data and degree progress computed from the transcript, the student's exams, and the degree rules |
 | GET | `/api/recommendations?student=petros&pathway=security&interests=puzzles,systems&grades=1` | Next term's courses ranked, with type, modules, fit breakdown, prerequisites and lecture feedback, plus the suggested `plan` |
-| POST | `/api/ai/advisor` | `{student, pathway, interests, useGrades}` → Claude's explanations |
+| POST | `/api/ai/advisor` | `{student, pathway, interests, useGrades, lang}` → Claude's explanations |
 | GET | `/api/exams/communication-networks` | Check-in questions (answers stay on the server); also `/api/exams/theory-of-computation` |
 | POST | `/api/exams/communication-networks/check` | `{student, answers: [..]}` → readiness, predicted grade, pass chance, per-topic results |
-| POST | `/api/ai/study-plan/communication-networks` | `{student, answers: [..]}` → Claude's study plan |
+| POST | `/api/ai/study-plan/communication-networks` | `{student, answers: [..], lang}` → Claude's study plan |
 
-`student` is optional everywhere; without it the first sample student is used. An unknown student id is rejected with 400.
+`student` is optional everywhere; without it the first student is used. An unknown student id is rejected with 400. `lang` is optional (`en` by default).
+
+Every response carries both languages: next to each English text field there is a Greek one ending in `El` (`name` / `nameEl`, `description` / `descriptionEl`, `prompt` / `promptEl` and so on), so the page can switch language without asking the server again.
 
 ## Project structure
 
@@ -157,9 +161,9 @@ src/ai.js            Claude calls, cache and daily limit
 src/data.js          loads data/ and computes GPA, degree progress, owed courses
 src/http.js          security headers, JSON body limit, static files, rate limiter
 src/validate.js      strict input validation
-public/              front end (index.html, app.js, styles.css, favicon, Emile images)
+public/              front end (index.html, app.js, i18n.js with every interface text in English and Greek, styles.css, favicon, Emile images)
 data/                sample data: course catalog, exam bank, past results
-data/students/       one transcript per sample student
+data/students/       one transcript per student
 scripts/             generator for the sample past-results file
 test/                node:test tests
 ```
@@ -170,9 +174,11 @@ test/                node:test tests
 
 The rest is sample content for the demo:
 
-- the three transcripts in `data/students/` stand in for the Uni Students sync;
+- `data/students/` stands in for the Uni Students sync. `petros.json` and `markellos.json` are the real records of two team members, copied from Uni Students with their agreement (first name and initial only, no student ID). `eleni.json` is made up;
 - in `courses.json`, the descriptions, skills, interests, the weekly time of each spring course and the lecture feedback (`attendance`) are made up;
 - `exam-history.json` is synthetic (seeded, reproducible: `npm run generate:history`).
+
+Greek text sits next to the English in the same files: the `el` block and `descriptionEl` in `courses.json`, the `…El` fields in `exams.json`, and `nameEl`, `firstNameEl`, `vocativeEl` (the Greek greeting form, e.g. "Πέτρο") and `aboutEl` in each student file. A course from another department carries its own `nameEl`. A student file may also list `notRetaking`: electives the student failed and won't take again, which are never suggested.
 
 Edit the JSON files to change the students, courses, exam dates or questions. A new file in `data/students/` adds a student. The server picks up changes on restart.
 

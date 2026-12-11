@@ -93,7 +93,7 @@ test('profile is computed from the transcript', async () => {
 
 test('each sample student gets their own profile and exams', async () => {
   const list = await (await fetch(base + '/api/students')).json();
-  assert.deepEqual(list.students.map((s) => s.id), ['petros', 'eleni', 'dimitris']);
+  assert.deepEqual(list.students.map((s) => s.id), ['petros', 'eleni', 'markellos']);
   assert.equal(list.defaultStudent, 'petros');
 
   const eleni = await (await fetch(base + '/api/profile?student=eleni')).json();
@@ -101,10 +101,12 @@ test('each sample student gets their own profile and exams', async () => {
   assert.equal(eleni.profile.degree.language.met, false);
   assert.deepEqual(eleni.exams.map((e) => [e.courseId, e.reason]), [['communication-networks', 'enrolled']]);
 
-  // Dimitris is retaking Communication Networks now and still owes Theory of Computation: two resits.
-  const dimitris = await (await fetch(base + '/api/profile?student=dimitris')).json();
-  assert.deepEqual(dimitris.exams.map((e) => [e.courseId, e.reason]), [['communication-networks', 'resit'], ['theory-of-computation', 'resit']]);
-  assert.deepEqual(dimitris.profile.degree.core.missing.map((m) => [m.id, m.status]), [['theory-of-computation', 'owed'], ['communication-networks', 'retaking']]);
+  // Markellos is taking his last two compulsory courses now and passed both courses that have a check-in.
+  const markellos = await (await fetch(base + '/api/profile?student=markellos')).json();
+  assert.deepEqual([markellos.profile.passedCourses, markellos.profile.passedEcts, markellos.profile.gpa], [25, 173, 6.54]);
+  assert.deepEqual(markellos.exams, []);
+  assert.deepEqual(markellos.profile.degree.core.missing.map((m) => [m.id, m.status]), [['mathematics-1', 'retaking'], ['computational-mathematics', 'in progress']]);
+  assert.equal(markellos.profile.degree.language.met, true);
 
   for (const q of ['student=nobody', 'student=', 'student=petros&admin=1']) {
     assert.equal((await fetch(`${base}/api/profile?${q}`)).status, 400, q);
@@ -152,13 +154,14 @@ test('prerequisites: one passed course is enough, and blocked courses come last'
   assert.deepEqual([analysis.eligible, analysis.pending], [false, true]);
   assert.deepEqual(analysis.requires.map((r) => [r.id, r.status]), [['statistics-in-informatics', 'in progress']]);
 
-  const dimitris = await recs('student=dimitris&pathway=data&interests=&grades=1');
-  const blocked = dimitris.courses.find((c) => c.id === 'data-analysis');
+  // Markellos failed Statistics in Informatics, so Data Analysis stays closed.
+  const markellos = await recs('student=markellos&pathway=data&interests=&grades=1');
+  const blocked = markellos.courses.find((c) => c.id === 'data-analysis');
   assert.deepEqual([blocked.eligible, blocked.pending], [false, false]);
-  // Network Performance needs Probability or Communication Networks: Probability is enough.
-  const perf = dimitris.courses.find((c) => c.id === 'network-performance');
-  assert.deepEqual(perf.requires.map((r) => [r.id, r.status]), [['probability', 'passed'], ['communication-networks', 'in progress']]);
-  assert.equal(perf.eligible, true);
+  // Numerical Linear Algebra needs Mathematics II or Computational Mathematics: Mathematics II is enough.
+  const nla = markellos.courses.find((c) => c.id === 'numerical-linear-algebra');
+  assert.deepEqual(nla.requires.map((r) => [r.id, r.status]), [['mathematics-2', 'passed'], ['computational-mathematics', 'in progress']]);
+  assert.equal(nla.eligible, true);
 });
 
 test('the suggested plan follows the degree rules', async () => {
@@ -180,7 +183,13 @@ test('the suggested plan follows the degree rules', async () => {
   assert.equal(eleni.plan.ects, 30);
   assert.equal(eleni.plan.afterPlan.restrictedStillNeeded, 1);
 
-  for (const body of [petros, eleni, await recs('student=dimitris&pathway=software&interests=building&grades=1')]) {
+  // Markellos: nothing compulsory left for spring, and the courses he won't take again are never suggested.
+  const markellos = await recs('student=markellos&pathway=data&interests=data&grades=1');
+  assert.ok(markellos.courses.every((c) => !['machine-learning', 'web-applications'].includes(c.id)));
+  assert.ok(markellos.plan.courses.every((c) => c.reason === 'elective'));
+  assert.deepEqual([markellos.plan.afterPlan.ectsStillNeeded, markellos.plan.afterPlan.coreStillNeeded], [0, []]);
+
+  for (const body of [petros, eleni, markellos, await recs('student=markellos&pathway=software&interests=building&grades=1')]) {
     const picked = body.plan.courses.map((p) => body.courses.find((c) => c.id === p.id));
     assert.ok(picked.every((c) => c.eligible && !c.noLectures));
     assert.ok(picked.length <= body.plan.advisedMaxCourses);
@@ -216,7 +225,7 @@ test('check-in answers stay on the server until graded', async () => {
 });
 
 test('the second course has its own check-in and model', async () => {
-  const res = await post('/api/exams/theory-of-computation/check', { student: 'dimitris', answers: missFirst('theory-of-computation', 4) });
+  const res = await post('/api/exams/theory-of-computation/check', { student: 'markellos', answers: missFirst('theory-of-computation', 4) });
   const result = await res.json();
   assert.equal(result.correctCount, 8);
   assert.equal(result.model.records, 140);

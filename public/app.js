@@ -192,6 +192,9 @@ const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return
 const fmtMinutes = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 const studentParam = () => `student=${encodeURIComponent(state.studentId)}`;
 
+/** A failed course the student must pass again: compulsory, or a restricted elective while they still need some. */
+const mustRetake = (o) => o.level === 'core' || (o.level === 'restricted' && !state.profile.degree.restricted.met);
+
 function daysLeftLabel(days) {
   if (days > 1) return t('inDays', days);
   if (days === 1) return t('tomorrow');
@@ -400,7 +403,7 @@ function renderProfile() {
   $('#plan-card-title').textContent = t('planTitle', p.planningTerm);
 
   const now = new Date();
-  $('#greeting').innerHTML = `${esc(t('greeting', now.getHours(), pick(p, 'firstName')))} <span class="wave">✋</span>`;
+  $('#greeting').innerHTML = `${esc(t('greeting', now.getHours(), greek() ? p.vocativeEl : p.firstName))} <span class="wave">✋</span>`;
   $('#today-label').textContent = upper(now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 
   $('#stat-progress').textContent = p.progress;
@@ -486,7 +489,7 @@ function renderNotifications() {
     items.push({ icon: '◷', page: 'exam', exam: exam.courseId, text: t('notifExam', pick(exam), exam.reason === 'resit', daysLeftLabel(exam.daysLeft), fmtDate(exam.examDate, { day: 'numeric', month: 'long' })) });
   }
   const p = state.profile;
-  for (const o of p.owed) {
+  for (const o of p.owed.filter(mustRetake)) {
     const when = o.term === 'winter' ? t('owedWinter') : o.term ? t('owedAgain', t('termAcc', p.planningTerm)) : '';
     items.push({ icon: '↻', page: 'planner', text: t('notifOwed', { name: pick(o), attempts: o.attempts, grade: fmtGrade(o.lastGrade) }, when) });
   }
@@ -851,7 +854,7 @@ function renderPlanner() {
   state.courses.filter((c) => c.level === 'core' && c.eligible && !inPlan(c.id)).forEach((c) => {
     warnings.push(`<div class="warning-row info">↻ <span>${esc(t('warnCore', pick(c), c.owed, t('termAcc', p.planningTerm)))}</span></div>`);
   });
-  p.owed.filter((o) => o.term === 'winter' && !p.enrolled.some((e) => e.id === o.id)).forEach((o) => {
+  p.owed.filter((o) => mustRetake(o) && o.term === 'winter' && !p.enrolled.some((e) => e.id === o.id)).forEach((o) => {
     warnings.push(`<div class="warning-row info">↻ <span>${esc(t('warnWinterOwed', pick(o)))}</span></div>`);
   });
   $('#planner-warnings').innerHTML = warnings.join('');

@@ -102,10 +102,12 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
 
   /**
    * Courses taught in the student's planning term that they haven't passed and
-   * aren't taking now. Compulsory courses they owe are included (and marked).
+   * aren't taking now. Compulsory courses they owe are included (and marked);
+   * electives the student said they won't take (again) are left out.
    */
   function nextTermCourses(s) {
-    const taken = new Set([...s.grades.keys(), ...enrolledIds(s)]);
+    const notWanted = s.profile.notRetaking.filter((id) => catalog.byId.get(id)?.level !== 'core');
+    const taken = new Set([...s.grades.keys(), ...enrolledIds(s), ...notWanted]);
     return catalog.courses.filter((c) => !taken.has(c.id) && offeredIn(c, s.profile.planningSeason));
   }
 
