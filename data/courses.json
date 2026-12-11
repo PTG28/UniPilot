@@ -1,0 +1,166 @@
+{
+  "_note": "Elective courses on offer for the planning term. 'pathways' is how central the course is to each career path (0-1); 'basedOn' lists completed courses whose grades predict success, with a weight.",
+  "interests": {
+    "puzzles": "Solving puzzles",
+    "building": "Building things",
+    "systems": "Understanding systems",
+    "data": "Working with data",
+    "people": "Helping people"
+  },
+  "pathways": {
+    "security": "Cybersecurity",
+    "software": "Software development",
+    "data": "Data & AI"
+  },
+  "courses": [
+    {
+      "id": "cybersecurity", "code": "CS341", "name": "Cybersecurity Fundamentals", "ects": 6, "level": "Intermediate",
+      "path": "security", "icon": "⌑", "tone": "violet",
+      "description": "Explore how digital systems are attacked and defended, from secure design to practical threat analysis.",
+      "skills": ["Threat modelling", "Secure design", "Privacy"],
+      "schedule": { "day": "Tue", "start": "14:00", "end": "16:00" },
+      "pathways": { "security": 1.0, "software": 0.45, "data": 0.35 },
+      "interests": ["puzzles", "systems", "people"],
+      "basedOn": [
+        { "id": "operating-systems", "weight": 2 },
+        { "id": "systems-programming", "weight": 2 },
+        { "id": "computer-architecture", "weight": 1 },
+        { "id": "discrete-math", "weight": 1 }
+      ]
+    },
+    {
+      "id": "databases", "code": "CS302", "name": "Database Systems", "ects": 6, "level": "Intermediate",
+      "path": "data", "icon": "DB", "tone": "indigo",
+      "description": "Design reliable data models, query complex datasets, and build the foundations behind modern applications.",
+      "skills": ["Data modelling", "SQL", "Transactions"],
+      "schedule": { "day": "Mon", "start": "10:00", "end": "12:00" },
+      "pathways": { "security": 0.45, "software": 0.75, "data": 0.95 },
+      "interests": ["data", "building", "systems"],
+      "basedOn": [
+        { "id": "data-structures", "weight": 2 },
+        { "id": "discrete-math", "weight": 1 },
+        { "id": "information-systems", "weight": 1 }
+      ]
+    },
+    {
+      "id": "software-engineering", "code": "CS318", "name": "Software Engineering", "ects": 6, "level": "Intermediate",
+      "path": "software", "icon": "{ }", "tone": "blue",
+      "description": "Work through the full product lifecycle: requirements, architecture, teamwork, testing, and delivery.",
+      "skills": ["Requirements", "Architecture", "Testing"],
+      "schedule": { "day": "Thu", "start": "09:00", "end": "11:00" },
+      "pathways": { "security": 0.4, "software": 1.0, "data": 0.45 },
+      "interests": ["building", "people"],
+      "basedOn": [
+        { "id": "oop", "weight": 2 },
+        { "id": "data-structures", "weight": 1 },
+        { "id": "programming-languages", "weight": 1 },
+        { "id": "information-systems", "weight": 1 }
+      ]
+    },
+    {
+      "id": "machine-learning", "code": "CS360", "name": "Introduction to Machine Learning", "ects": 6, "level": "Advanced",
+      "path": "data", "icon": "◌", "tone": "amber",
+      "description": "Teach computers to learn patterns from examples and evaluate when a model can be trusted.",
+      "skills": ["Python", "Statistics", "Model evaluation"],
+      "schedule": { "day": "Fri", "start": "11:00", "end": "13:00" },
+      "pathways": { "security": 0.3, "software": 0.5, "data": 1.0 },
+      "interests": ["data", "puzzles"],
+      "basedOn": [
+        { "id": "linear-algebra", "weight": 2 },
+        { "id": "probability", "weight": 2 },
+        { "id": "artificial-intelligence", "weight": 2 },
+        { "id": "statistics", "weight": 1 },
+        { "id": "calculus-2", "weight": 1 }
+      ]
+    },
+    {
+      "id": "cryptography", "code": "CS345", "name": "Applied Cryptography", "ects": 6, "level": "Advanced",
+      "path": "security", "icon": "CR", "tone": "violet",
+      "description": "See how encryption, signatures and secure protocols work, and how they fail when used carelessly.",
+      "skills": ["Encryption", "Secure protocols", "Number theory"],
+      "schedule": { "day": "Wed", "start": "10:00", "end": "12:00" },
+      "pathways": { "security": 0.95, "software": 0.3, "data": 0.45 },
+      "interests": ["puzzles", "systems"],
+      "basedOn": [
+        { "id": "discrete-math", "weight": 2 },
+        { "id": "algorithms", "weight": 2 },
+        { "id": "theory-of-computation", "weight": 1 },
+        { "id": "linear-algebra", "weight": 1 },
+        { "id": "probability", "weight": 1 }
+      ]
+    },
+    {
+      "id": "web-development", "code": "CS325", "name": "Web Application Development", "ects": 6, "level": "Beginner",
+      "path": "software", "icon": "</>", "tone": "blue",
+      "description": "Build full web applications: pages people enjoy using, a server behind them, and the APIs in between.",
+      "skills": ["HTML, CSS & JS", "HTTP & APIs", "Accessibility"],
+      "schedule": { "day": "Mon", "start": "11:00", "end": "13:00" },
+      "pathways": { "security": 0.45, "software": 0.9, "data": 0.4 },
+      "interests": ["building", "people"],
+      "basedOn": [
+        { "id": "oop", "weight": 2 },
+        { "id": "intro-programming", "weight": 1 },
+        { "id": "information-systems", "weight": 1 }
+      ]
+    },
+    {
+      "id": "web-analytics", "code": "CS365", "name": "Data Mining & Web Analytics", "ects": 6, "level": "Intermediate",
+      "path": "data", "icon": "WA", "tone": "amber",
+      "description": "Turn clicks, searches and visits into insight: web metrics, clustering, recommendation and A/B tests.",
+      "skills": ["Web metrics", "Clustering", "A/B testing"],
+      "schedule": { "day": "Thu", "start": "14:00", "end": "16:00" },
+      "pathways": { "security": 0.35, "software": 0.45, "data": 0.95 },
+      "interests": ["data", "people", "puzzles"],
+      "basedOn": [
+        { "id": "statistics", "weight": 2 },
+        { "id": "probability", "weight": 1 },
+        { "id": "artificial-intelligence", "weight": 1 },
+        { "id": "intro-programming", "weight": 1 }
+      ]
+    },
+    {
+      "id": "distributed-systems", "code": "CS410", "name": "Distributed Systems", "ects": 6, "level": "Advanced",
+      "path": "software", "icon": "DS", "tone": "teal",
+      "description": "Design systems that keep working across many machines: replication, consensus, and failure handling.",
+      "skills": ["Concurrency", "Fault tolerance", "Cloud services"],
+      "schedule": { "day": "Wed", "start": "14:00", "end": "16:00" },
+      "pathways": { "security": 0.6, "software": 0.85, "data": 0.55 },
+      "interests": ["systems", "building", "puzzles"],
+      "basedOn": [
+        { "id": "operating-systems", "weight": 2 },
+        { "id": "parallel-programming", "weight": 2 },
+        { "id": "algorithms", "weight": 1 },
+        { "id": "systems-programming", "weight": 1 }
+      ]
+    },
+    {
+      "id": "network-security", "code": "CS442", "name": "Network Security", "ects": 6, "level": "Advanced",
+      "path": "security", "icon": "NS", "tone": "teal",
+      "description": "Defend real networks with firewalls, intrusion detection and TLS, and learn how attackers move through them.",
+      "skills": ["Firewalls", "Intrusion detection", "TLS"],
+      "schedule": { "day": "Tue", "start": "10:00", "end": "12:00" },
+      "pathways": { "security": 1.0, "software": 0.35, "data": 0.4 },
+      "interests": ["systems", "puzzles", "people"],
+      "requires": ["networks"],
+      "basedOn": [
+        { "id": "operating-systems", "weight": 2 },
+        { "id": "computer-architecture", "weight": 1 },
+        { "id": "systems-programming", "weight": 1 }
+      ]
+    },
+    {
+      "id": "hci", "code": "CS330", "name": "Human–Computer Interaction", "ects": 5, "level": "Beginner",
+      "path": "software", "icon": "HC", "tone": "indigo",
+      "description": "Research what people need, prototype interfaces, and test them with real users.",
+      "skills": ["User research", "Prototyping", "Usability testing"],
+      "schedule": { "day": "Fri", "start": "09:00", "end": "11:00" },
+      "pathways": { "security": 0.25, "software": 0.75, "data": 0.5 },
+      "interests": ["people", "building"],
+      "basedOn": [
+        { "id": "computer-graphics", "weight": 1 },
+        { "id": "information-systems", "weight": 1 },
+        { "id": "english", "weight": 1 }
+      ]
+    }
+  ]
+}

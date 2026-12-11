@@ -1,0 +1,72 @@
+{
+  "_note": "Upcoming exams with a readiness check-in. 'freq' is how many of the last 10 past papers asked about the topic. 'relatedCourses' feed the predictive model. Tips are sample content.",
+  "exams": [
+    {
+      "courseId": "networks",
+      "code": "CS215",
+      "name": "Computer Networks",
+      "ects": 6,
+      "examDate": "2027-01-26",
+      "lecturer": "Dr. N. Papadopoulos",
+      "pastPapers": 10,
+      "relatedCourses": ["operating-systems", "computer-architecture", "probability"],
+      "topics": [
+        { "id": "transport", "name": "TCP & UDP", "freq": 10 },
+        { "id": "ip", "name": "IP addressing & subnetting", "freq": 9 },
+        { "id": "routing", "name": "Routing", "freq": 8 },
+        { "id": "link", "name": "Link layer & ARP", "freq": 7 },
+        { "id": "dns", "name": "DNS", "freq": 6 },
+        { "id": "http", "name": "HTTP & the web", "freq": 5 }
+      ],
+      "questions": [
+        {
+          "topic": "ip",
+          "prompt": "A laptop has the address 192.168.1.12/24. Which address identifies the network it belongs to?",
+          "options": ["192.168.1.0", "192.168.1.12", "192.168.0.0", "255.255.255.0"],
+          "correct": 0,
+          "explain": "With a /24 mask the first three octets are the network part, so the network address is 192.168.1.0."
+        },
+        {
+          "topic": "transport",
+          "prompt": "Which transport protocol should you use when every piece of data must arrive, in order, and checked for errors?",
+          "options": ["UDP", "TCP", "ICMP", "ARP"],
+          "correct": 1,
+          "explain": "TCP sets up a connection, acknowledges and retransmits lost segments, and delivers data in order."
+        },
+        {
+          "topic": "routing",
+          "prompt": "A router receives a packet for a network it is not directly connected to. What does it consult to choose where to send it?",
+          "options": ["The DNS cache", "Its routing table", "The ARP request queue", "The packet checksum"],
+          "correct": 1,
+          "explain": "Routers look up the destination in their routing table to choose the next hop."
+        },
+        {
+          "topic": "link",
+          "prompt": "A host knows the IP address of a machine on its own local network but not its MAC address. Which protocol finds it?",
+          "options": ["DHCP", "ARP", "DNS", "ICMP"],
+          "correct": 1,
+          "explain": "ARP broadcasts “who has this IP?” on the local network and the owner replies with its MAC address."
+        },
+        {
+          "topic": "dns",
+          "prompt": "What does a DNS lookup for the A record of www.example.com return?",
+          "options": ["An IPv4 address", "A MAC address", "The web server's port number", "The site's TLS certificate"],
+          "correct": 0,
+          "explain": "An A record maps a host name to an IPv4 address (AAAA records hold IPv6 addresses)."
+        },
+        {
+          "topic": "http",
+          "prompt": "Which HTTP status code means the server could not find the requested resource?",
+          "options": ["200", "301", "404", "500"],
+          "correct": 2,
+          "explain": "404 Not Found: the server is reachable but has nothing at that path. 500 is a server error, 301 a redirect."
+        }
+      ],
+      "tips": [
+        { "who": "Passed with 8 · June 2025", "text": "Subnetting comes up in almost every exam. Practise finding network and broadcast addresses until it is automatic." },
+        { "who": "Passed with 7 · February 2025", "text": "Know TCP vs UDP inside out: the handshake, flow control and when each is used. Easy marks." },
+        { "who": "Passed with 6.5 · September 2024", "text": "Solve the last three years of past papers. The routing-table questions repeat with different numbers." }
+      ]
+    }
+  ]
+}

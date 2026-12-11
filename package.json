@@ -1,0 +1,21 @@
+{
+  "name": "unipilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniPilot: an AI study companion for Uni Students (course recommender, exam readiness model, Claude-written guidance).",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch-path=server.js --watch-path=src --watch-path=public --watch-path=data server.js",
+    "test": "node --test",
+    "audit": "npm audit --omit=dev",
+    "generate:history": "node scripts/generate-exam-history.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

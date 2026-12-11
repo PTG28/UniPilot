@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { scoreCourse, rankCourses, gradeToScore } from '../src/recommender.js';
+
+const course = (id, pathways, interests, basedOn) => ({ id, name: id, pathways, interests, basedOn });
+const catalog = [
+  course('sec', { security: 1, software: 0.3, data: 0.2 }, ['puzzles', 'systems'], [{ id: 'os', weight: 1 }]),
+  course('web', { security: 0.3, software: 1, data: 0.3 }, ['building', 'people'], [{ id: 'oop', weight: 1 }]),
+  course('ml', { security: 0.2, software: 0.4, data: 1 }, ['data', 'puzzles'], [{ id: 'stats', weight: 1 }])
+];
+const grades = new Map([
+  ['os', { name: 'Operating Systems', grade: 9 }],
+  ['oop', { name: 'OOP', grade: 6 }],
+  ['stats', { name: 'Statistics', grade: 5 }]
+]);
+
+test('grades map 5 -> 0 and 10 -> 1, clamped', () => {
+  assert.equal(gradeToScore(5), 0);
+  assert.equal(gradeToScore(10), 1);
+  assert.equal(gradeToScore(3), 0);
+  assert.equal(gradeToScore(7.5), 0.5);
+});
+
+test('the chosen pathway puts its own courses first', () => {
+  for (const [pathway, expected] of [['security', 'sec'], ['software', 'web'], ['data', 'ml']]) {
+    const top = rankCourses(catalog, { pathway, interests: [], useGrades: false }, grades)[0];
+    assert.equal(top.course.id, expected, `pathway ${pathway}`);
+  }
+});
+
+test('interests change the ranking', () => {
+  const prefs = { pathway: 'software', interests: ['data'], useGrades: false };
+  const withData = rankCourses(catalog, prefs, grades).map((r) => r.course.id);
+  const withPeople = rankCourses(catalog, { ...prefs, interests: ['people'] }, grades).map((r) => r.course.id);
+  assert.ok(withData.indexOf('ml') < withPeople.indexOf('ml'));
+});
+
+test('turning grades off ignores grades', () => {
+  const prefs = { pathway: 'security', interests: ['puzzles'], useGrades: false };
+  const strong = scoreCourse(catalog[0], prefs, grades);
+  const weak = scoreCourse(catalog[0], prefs, new Map([['os', { name: 'Operating Systems', grade: 5 }]]));
+  assert.equal(strong.fit, weak.fit);
+  assert.equal(strong.breakdown.grades, null);
+});
+
+test('better grades in related courses raise the fit', () => {
+  const prefs = { pathway: 'security', interests: ['puzzles'], useGrades: true };
+  const strong = scoreCourse(catalog[0], prefs, grades);
+  const weak = scoreCourse(catalog[0], prefs, new Map([['os', { name: 'Operating Systems', grade: 5.5 }]]));
+  assert.ok(strong.fit > weak.fit);
+  assert.deepEqual(strong.evidence, [{ id: 'os', name: 'Operating Systems', grade: 9 }]);
+});
+
+test('fit stays within 0-100', () => {
+  for (const c of catalog) {
+    const { fit } = scoreCourse(c, { pathway: 'data', interests: ['puzzles', 'data'], useGrades: true }, grades);
+    assert.ok(fit >= 0 && fit <= 100);
+  }
+});
