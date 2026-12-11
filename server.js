@@ -35,7 +35,8 @@ const handler = createApp({
 });
 
 const port = intFrom(env.PORT, 4317);
-const host = env.HOST?.trim() || undefined;
+// `npm run dev` passes --local so the dev server is reachable from this computer only.
+const host = env.HOST?.trim() || (process.argv.includes('--local') ? '127.0.0.1' : undefined);
 const server = createServer(handler);
 server.requestTimeout = 90_000;
 server.headersTimeout = 15_000;
@@ -47,8 +48,8 @@ server.on('error', (err) => {
 });
 
 server.listen(port, host, () => {
-  const shown = host && host !== '127.0.0.1' ? host : 'unipilot.localhost';
-  console.log(`UniPilot running at http://${shown}:${port}`);
+  if (host === '127.0.0.1') console.log(`UniPilot running at http://unipilot.localhost:${port}`);
+  else console.log(`UniPilot listening on ${host ?? 'all interfaces'}, port ${port}`);
   console.log(ai.configured ? `AI: on (${ai.model})` : 'AI: off (set ANTHROPIC_API_KEY to turn on Claude-written text)');
 });
 

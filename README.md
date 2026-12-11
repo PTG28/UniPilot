@@ -111,9 +111,14 @@ Everything in `data/` is sample content for the demo: the transcript stands in f
 
 ## Deploy to Hostinger
 
-1. The code is on GitHub at `github.com/PTG28/unipilot`. Hostinger redeploys on every push to `main`, and Dependabot opens weekly update PRs from `.github/dependabot.yml`. Commit `package-lock.json`; never commit `.env`.
-2. hPanel → Websites → Add website → **Node.js Web App** → import from GitHub (or upload a zip without `node_modules/` and `.env`). The site must run as a Node.js Web App: the pages are now in `public/` and are served by `server.js`. A site first set up for the static mockup (files copied straight to `public_html`) would show the server's source files instead of the app.
-3. Build settings: Framework preset **Other**, Node.js version **24**, package manager **npm**, entry file **`server.js`**, no build command. If there is an install command field, use `npm ci --omit=dev`.
+1. The code is on GitHub at `github.com/PTG28/UniPilot`. Hostinger redeploys on every push to `main`, and Dependabot opens weekly update PRs from `.github/dependabot.yml`. Commit `package-lock.json`; never commit `.env`.
+2. The site must run as a **Node.js Web App**: the pages are in `public/` and are served by `server.js`. A static website (repo files copied to `public_html`) can't be switched to Node.js in place. To reuse its domain:
+   1. In the static website's dashboard, Advanced → GIT → **Disconnect from repository**, so pushes stop copying files into `public_html`.
+   2. Download a backup of that website if you want to keep anything from it.
+   3. If the domain is the plan's main domain, set another domain as main first.
+   4. Remove that website (leave "Delete email service" unticked). This can't be undone; the domain and its DNS records stay in the account.
+   5. Websites → Create site (or Add website) → **Web App** → choose the same domain (or "Continue with temporary domain" to try it first) → **Import your Git repository** → GitHub → `PTG28/UniPilot`, branch `main`.
+3. Build settings: Framework preset **Other**, Node.js version **24** (Hostinger's default is 22; the app needs 24), package manager **npm**, root directory the repo root, entry file **`server.js`**, no build command or output directory. Auto-deploy on push is turned on automatically.
 4. Environment variables:
 
    | Name | Value |
@@ -125,7 +130,7 @@ Everything in `data/` is sample content for the demo: the transcript stands in f
    | `AI_DAILY_LIMIT` | `200` (or lower to cap spending) |
    | `AI_REQUESTS_PER_10_MIN` | `8` |
 
-   Leave `PORT` and `HOST` unset; Hostinger provides the port.
+   Hostinger pre-fills the names from `.env.example`: fill in the values above, and change `TRUST_PROXY` from `false` to `true`. Leave `PORT` and `HOST` unset; Hostinger provides the port.
 5. After deploying, open the site, run the exam check-in once and press "Ask Emile" in the advisor to confirm the AI works. Watch the runtime logs for `[ai]` errors.
 
 Before uploading, you can record file fingerprints so injected files can be spotted later (keep the file outside the project):

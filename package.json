@@ -7,7 +7,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch-path=server.js --watch-path=src --watch-path=public --watch-path=data server.js",
+    "dev": "node --watch-path=server.js --watch-path=src --watch-path=public --watch-path=data server.js --local",
     "test": "node --test",
     "audit": "npm audit --omit=dev",
     "generate:history": "node scripts/generate-exam-history.js"
