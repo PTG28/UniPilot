@@ -22,7 +22,7 @@ Each student's choices, plan and check-in history are saved in the browser.
 
 **Versions:**
 - **V2 (HW2)** is this version, live at **https://unipilot.eu**. The reviewers' feedback, and what we changed and why, are in **[REPORT.md](REPORT.md)**.
-- **V1 (HW1)** was a static clickable mockup (open `index.html`, no server). It is still online as a separate static Hostinger site, and its code is in the git history up to commit `a787cfc`.
+- **V1 (HW1)** was a static clickable mockup (open `index.html`, no server). It is still online at https://cool-lightslategray-cobra-06.hostingersite.com (a separate static Hostinger site), and its code is in the git history up to commit `a787cfc`.
 
 ## Why this idea: go-to-market strategy
 

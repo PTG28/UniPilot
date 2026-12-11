@@ -1,6 +1,7 @@
 # UniPilot: user feedback report and V2 (HW2)
 
-**Try V2 live: [unipilot.eu](https://unipilot.eu)**
+- **V2, live:** [unipilot.eu](https://unipilot.eu)
+- **V1, the HW1 mockup the reviewers used:** [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com)
 
 This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has four parts:
 
@@ -13,7 +14,7 @@ The original Greek answers are in the [appendix](#appendix-original-answers-in-g
 
 ## 1. How we collected feedback
 
-**What the reviewers used.** All teams reviewed **V1**, the clickable mockup we submitted for HW1 (commit [`a787cfc`](https://github.com/PTG28/UniPilot/tree/a787cfc)). V1 was a static page with fixed demo content:
+**What the reviewers used.** All teams reviewed **V1**, the clickable mockup we submitted for HW1. It is still online at [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com), and its code is commit [`a787cfc`](https://github.com/PTG28/UniPilot/tree/a787cfc). V1 was a static page with fixed demo content:
 
 - one demo student;
 - six courses, with fit scores typed in by hand;
@@ -321,7 +322,7 @@ Everything a real launch would get from Uni Students or the department is sample
 The app says "Sample data" in the footer and in the Demo students menu.
 
 ### How to try the V2 changes
-V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online as a separate static site, so the two versions can be compared.
+V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online at [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com), so the two versions can be compared.
 
 1. Open the **Demo students** menu (the profile at the bottom left, or the avatar at the top right) and pick **Dimitris**.
 2. In the **Semester planner**:
