@@ -21,8 +21,8 @@ UniPilot is an extension for the **Uni Students** app. Uni Students shows which 
 Each student's choices, plan and check-in history are saved in the browser.
 
 **Versions:**
-- **V2 (HW2)** is this version. The reviewers' feedback, and what we changed and why, are in **[REPORT.md](REPORT.md)**.
-- **V1 (HW1)** was a static clickable mockup (open `index.html`, no server). It is kept in the git history, up to commit `a787cfc`.
+- **V2 (HW2)** is this version, live at **https://unipilot.eu**. The reviewers' feedback, and what we changed and why, are in **[REPORT.md](REPORT.md)**.
+- **V1 (HW1)** was a static clickable mockup (open `index.html`, no server). It is still online as a separate static Hostinger site, and its code is in the git history up to commit `a787cfc`.
 
 ## Why this idea: go-to-market strategy
 
@@ -148,27 +148,38 @@ Edit the JSON files to change the students, courses, exam dates or questions. A 
 
 ## Deploy to Hostinger
 
-1. The code is on GitHub at `github.com/PTG28/UniPilot`. Hostinger redeploys on every push to `main`, and Dependabot opens weekly update PRs from `.github/dependabot.yml`. Commit `package-lock.json`; never commit `.env`.
-2. The site must run as a **Node.js Web App**: the pages are in `public/` and are served by `server.js`. A static website (repo files copied to `public_html`) can't be switched to Node.js in place. To reuse its domain:
-   1. In the static website's dashboard, Advanced → GIT → **Disconnect from repository**, so pushes stop copying files into `public_html`.
-   2. Download a backup of that website if you want to keep anything from it.
-   3. If the domain is the plan's main domain, set another domain as main first.
-   4. Remove that website (leave "Delete email service" unticked). This can't be undone; the domain and its DNS records stay in the account.
-   5. Websites → Create site (or Add website) → **Web App** → choose the same domain (or "Continue with temporary domain" to try it first) → **Import your Git repository** → GitHub → `PTG28/UniPilot`, branch `main`.
-3. Build settings: Framework preset **Other**, Node.js version **24** (Hostinger's default is 22; the app needs 24), package manager **npm**, root directory the repo root, entry file **`server.js`**, no build command or output directory. Auto-deploy on push is turned on automatically.
-4. Environment variables:
+The code is on GitHub at `github.com/PTG28/UniPilot`. Dependabot opens weekly update PRs from `.github/dependabot.yml`. Commit `package-lock.json`; never commit `.env`.
+
+V2 runs as its own **Node.js Web App** on Hostinger. It is separate from the static website that still serves V1: the pages are in `public/` and are served by `server.js`, which a static website can't run.
+
+1. **Create the Web App.** In Hostinger: Websites → Add website → **Web App** → **Import your Git repository** → GitHub → `PTG28/UniPilot`, branch `main`. Hostinger then redeploys on every push to `main`.
+2. **Build settings:**
+   - Framework preset: **Other**
+   - Node.js version: **24** (Hostinger's default is 22; the app needs 24)
+   - Package manager: **npm**
+   - Root directory: the repo root
+   - Entry file: **`server.js`**
+   - No build command or output directory
+3. **Environment variables:**
 
    | Name | Value |
    | --- | --- |
    | `ANTHROPIC_API_KEY` | your Claude API key |
    | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
    | `TRUST_PROXY` | `true` |
-   | `SITE_ORIGINS` | your site's address, e.g. `https://unipilot.example.com` |
+   | `SITE_ORIGINS` | `https://unipilot.eu,https://www.unipilot.eu` (add the temporary Hostinger address too, while you still use it) |
    | `AI_DAILY_LIMIT` | `200` (or lower to cap spending) |
    | `AI_REQUESTS_PER_10_MIN` | `8` |
 
-   Hostinger pre-fills the names from `.env.example`: fill in the values above, and change `TRUST_PROXY` from `false` to `true`. Leave `PORT` and `HOST` unset; Hostinger provides the port.
-5. After deploying, open the site, run the exam check-in once and press "Ask Emile" in the advisor to confirm the AI works. Watch the runtime logs for `[ai]` errors.
+   Hostinger pre-fills the names from `.env.example`. Fill in the values above, and change `TRUST_PROXY` from `false` to `true`. Leave `PORT` and `HOST` unset; Hostinger provides the port.
+
+   `SITE_ORIGINS` must list every address the site is opened at. A visit from an address that isn't listed gets "Requests from other sites are not allowed." on the check-in and the AI buttons. Restart or redeploy the app after changing a variable.
+4. **Connect the domain.** `unipilot.eu` is registered at Namecheap.
+   1. In Hostinger: the Web App's dashboard → **Connect domain** → `unipilot.eu`. Hostinger shows the nameservers (or the IP address) to use.
+   2. In Namecheap: Domain List → `unipilot.eu` → Manage → Nameservers → **Custom DNS**, and enter Hostinger's nameservers.
+      - Alternative: keep Namecheap's DNS and, under Advanced DNS, replace the parking records with an `A` record for `@` pointing to the IP Hostinger shows, plus a `CNAME` for `www` pointing to `unipilot.eu`.
+   3. Changes can take up to 24 hours to spread. Hostinger adds the HTTPS certificate once the domain points to it.
+5. **Check it works.** Open https://unipilot.eu, run the exam check-in once and press "Ask Emile" in the advisor to confirm the AI works. Watch the runtime logs for `[ai]` errors.
 
 Before uploading, you can record file fingerprints so injected files can be spotted later (keep the file outside the project):
 
