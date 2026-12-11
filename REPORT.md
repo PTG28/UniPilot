@@ -1,5 +1,7 @@
 # UniPilot: user feedback report and V2 (HW2)
 
+**Try V2 live: [unipilot.eu](https://unipilot.eu)**
+
 This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has four parts:
 
 1. [How we collected feedback](#1-how-we-collected-feedback)
@@ -319,7 +321,7 @@ Everything a real launch would get from Uni Students or the department is sample
 The app says "Sample data" in the footer and in the Demo students menu.
 
 ### How to try the V2 changes
-V2 is live at **https://unipilot.eu**. V1 is still online as a separate static site, so the two versions can be compared.
+V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online as a separate static site, so the two versions can be compared.
 
 1. Open the **Demo students** menu (the profile at the bottom left, or the avatar at the top right) and pick **Dimitris**.
 2. In the **Semester planner**:
