@@ -27,7 +27,7 @@
       </nav>
       <div class="rail-bottom">
         <div class="help-card"><img class="mascot-help" src="assets/emile.webp" alt="Emile, your UniPilot study companion"><strong>A little clarity goes a long way.</strong><p>Your plan is yours. UniPilot helps you explore the options.</p></div>
-        <div class="profile"><div class="avatar" id="rail-initials">··</div><div><b id="rail-name">Loading…</b><small id="rail-dept"></small></div></div>
+        <button class="profile profile-button" id="profile-button" data-student-menu="rail" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel" title="Switch demo student"><span class="avatar" id="rail-initials">··</span><span class="profile-text"><b id="rail-name">Loading…</b><small id="rail-dept"></small></span><span class="profile-switch" aria-hidden="true">⇅</span></button>
       </div>
     </aside>
 
@@ -41,7 +41,7 @@
             <button class="icon-button" id="notif-button" aria-label="Notifications" aria-expanded="false" aria-controls="notif-panel">♧<i class="notification" id="notif-dot" hidden></i></button>
             <div class="notif-panel" id="notif-panel" hidden><div class="notif-head">Notifications</div><div id="notif-list"></div></div>
           </div>
-          <div class="avatar small" id="top-initials">··</div>
+          <button class="avatar small avatar-button" id="top-initials" data-student-menu="top" aria-label="Switch demo student" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel">··</button>
         </div>
       </header>
 
@@ -115,7 +115,7 @@
             <select id="interest-filter" aria-label="Filter by career path"><option value="all">All pathways</option><option value="security">Cybersecurity</option><option value="software">Software development</option><option value="data">Data &amp; AI</option></select>
             <select id="level-filter" aria-label="Filter by difficulty"><option value="all">Any difficulty</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           </div>
-          <div class="results-label"><span id="course-count">Loading courses…</span><span>Sorted by your fit for <b id="explorer-pathway">—</b> <span class="sort-icon">↓</span></span></div>
+          <div class="results-label"><span id="course-count">Loading courses…</span><span>Sorted by your fit for <b id="explorer-pathway">—</b> <span class="sort-icon">↓</span> · courses you can’t take yet come last</span></div>
           <div class="course-list" id="course-list"></div>
         </section>
 
@@ -163,6 +163,15 @@
             <div><div class="section-heading compact"><h2>My selected courses</h2><span class="muted">Saved in this browser</span></div><div class="planner-selected" id="planner-selected"></div></div>
             <div><div class="section-heading compact"><h2>Suggested next</h2><button class="text-button" data-goto="courses">Browse →</button></div><div id="planner-suggestions"></div></div>
           </div>
+          <div class="planner-week card">
+            <div class="section-heading compact"><h2>Your week</h2><span class="muted">Planned courses, Monday to Friday · clashes in amber</span></div>
+            <div class="timetable-scroll"><div class="timetable" id="timetable" role="table" aria-label="Weekly timetable of your planned courses"></div></div>
+          </div>
+          <div class="gpa-card card">
+            <div class="section-heading compact"><h2>What-if GPA</h2><span class="muted">Enter the grade you expect in each planned course</span></div>
+            <div class="gpa-rows" id="gpa-rows"></div>
+            <p class="gpa-result" id="gpa-result" aria-live="polite"></p>
+          </div>
         </section>
 
         <section class="page" id="page-exam">
@@ -170,8 +179,9 @@
           <div class="exam-layout">
             <div class="exam-main card">
               <div class="exam-course-head">
-                <div><span class="exam-label" id="exam-label">UP NEXT</span><h2 id="exam-name">Loading…</h2><p id="exam-meta"></p></div>
-                <span class="course-symbol teal large">CN</span>
+                <div><span class="exam-label" id="exam-label">UP NEXT</span><h2 id="exam-name">Loading…</h2><p id="exam-meta"></p>
+                  <label class="exam-picker" id="exam-picker" hidden><span>Check another course</span><select id="exam-select" aria-label="Choose the course to check"></select></label></div>
+                <span class="course-symbol teal large" id="exam-icon">··</span>
               </div>
               <div class="exam-progress-row"><span>Readiness check</span><span id="quiz-progress">Not started</span></div>
               <div class="progress exam-progress"><i id="quiz-bar"></i></div>
@@ -189,11 +199,16 @@
         </section>
       </div>
 
-      <footer class="footer"><span>✦ UniPilot <span class="footer-muted">· Your academic compass</span></span><span>Demo profile · Sample data · Your plan is saved only in this browser</span></footer>
+      <footer class="footer"><span>✦ UniPilot <span class="footer-muted">· Your academic compass</span></span><span>Demo student · Sample data · Your plan is saved only in this browser</span></footer>
     </main>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+  <div class="student-panel" id="student-panel" role="dialog" aria-label="Demo students" hidden>
+    <div class="notif-head">DEMO STUDENTS</div>
+    <div id="student-list"></div>
+    <p class="student-note">UniPilot is an extension of Uni Students: in the real app you sign in through Uni Students and see your own grades. Until we can connect to it, try UniPilot as one of these sample students.</p>
+  </div>
   <div class="modal-backdrop" id="course-modal"><div class="course-modal card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" aria-label="Close">×</button><div id="modal-content"></div></div></div>
   <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="courses"><span>▤</span>Courses</button><button data-page="advisor"><span>✧</span>Advisor</button><button data-page="planner"><span>▦</span>Planner</button><button data-page="exam"><span>◷</span>Exam</button></nav>
   <script src="app.js"></script>

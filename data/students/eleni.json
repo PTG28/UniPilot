@@ -1,0 +1,70 @@
+{
+  "_note": "Sample student standing in for a record synced from the Uni Students app. Edit freely for the demo.",
+  "id": "eleni",
+  "order": 2,
+  "name": "Eleni M.",
+  "firstName": "Eleni",
+  "initials": "EM",
+  "department": "Computer Science",
+  "year": "3rd year",
+  "about": "Top grades in maths and statistics; still owes Operating Systems",
+  "source": "Uni Students",
+  "syncedAt": "2026-12-10",
+  "requiredEcts": 240,
+  "currentTerm": "Winter 2026–27",
+  "planningTerm": "Spring 2027",
+  "enrolled": [
+    { "id": "networks", "name": "Computer Networks", "ects": 6 },
+    { "id": "artificial-intelligence", "name": "Artificial Intelligence", "ects": 6 }
+  ],
+  "defaultPlan": ["machine-learning", "web-analytics"],
+  "terms": [
+    {
+      "name": "Winter 2024–25",
+      "courses": [
+        { "id": "intro-programming", "name": "Introduction to Programming", "ects": 6, "grade": 7.0, "status": "passed" },
+        { "id": "discrete-math", "name": "Discrete Mathematics", "ects": 6, "grade": 8.5, "status": "passed" },
+        { "id": "calculus-1", "name": "Calculus I", "ects": 6, "grade": 9.0, "status": "passed" },
+        { "id": "intro-cs", "name": "Introduction to Computer Science", "ects": 6, "grade": 7.5, "status": "passed" },
+        { "id": "economics", "name": "Principles of Economics", "ects": 6, "grade": 8.0, "status": "passed" }
+      ]
+    },
+    {
+      "name": "Spring 2025",
+      "courses": [
+        { "id": "oop", "name": "Object-Oriented Programming", "ects": 6, "grade": 6.5, "status": "passed" },
+        { "id": "linear-algebra", "name": "Linear Algebra", "ects": 6, "grade": 9.2, "status": "passed" },
+        { "id": "calculus-2", "name": "Calculus II", "ects": 6, "grade": 8.8, "status": "passed" },
+        { "id": "logic-design", "name": "Digital Logic Design", "ects": 6, "grade": 6.0, "status": "passed" },
+        { "id": "english", "name": "Academic English", "ects": 6, "grade": 8.5, "status": "passed" }
+      ]
+    },
+    {
+      "name": "Winter 2025–26",
+      "courses": [
+        { "id": "data-structures", "name": "Data Structures", "ects": 6, "grade": 7.0, "status": "passed" },
+        { "id": "probability", "name": "Probability", "ects": 6, "grade": 9.4, "status": "passed" },
+        { "id": "computer-architecture", "name": "Computer Architecture", "ects": 6, "grade": 5.5, "status": "passed" },
+        { "id": "numerical-analysis", "name": "Numerical Analysis", "ects": 6, "grade": 8.9, "status": "passed" },
+        { "id": "management", "name": "Introduction to Management", "ects": 6, "grade": 7.5, "status": "passed" }
+      ]
+    },
+    {
+      "name": "Spring 2026",
+      "courses": [
+        { "id": "algorithms", "name": "Algorithms", "ects": 6, "grade": 7.4, "status": "passed" },
+        { "id": "operating-systems", "name": "Operating Systems", "ects": 6, "grade": 4.0, "status": "failed" },
+        { "id": "statistics", "name": "Statistics", "ects": 6, "grade": 9.6, "status": "passed" },
+        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 6, "grade": 8.2, "status": "passed" },
+        { "id": "programming-languages", "name": "Programming Languages", "ects": 6, "grade": 6.5, "status": "passed" }
+      ]
+    },
+    {
+      "name": "September 2026 resits",
+      "resit": true,
+      "courses": [
+        { "id": "operating-systems", "name": "Operating Systems", "ects": 6, "grade": 4.5, "status": "failed" }
+      ]
+    }
+  ]
+}

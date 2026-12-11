@@ -57,3 +57,11 @@ test('fit stays within 0-100', () => {
     assert.ok(fit >= 0 && fit <= 100);
   }
 });
+
+test('courses with unmet prerequisites rank after the ones you can take', () => {
+  const locked = { ...catalog[0], id: 'sec2', requires: ['networks'] };
+  const ranked = rankCourses([locked, ...catalog.slice(1)], { pathway: 'security', interests: ['puzzles'], useGrades: true }, grades);
+  assert.equal(ranked.at(-1).course.id, 'sec2');
+  assert.deepEqual(ranked.at(-1).score.unmet, ['networks']);
+  assert.ok(ranked.at(-1).score.fit > ranked[0].score.fit, 'its fit is still the highest, it is just not available yet');
+});

@@ -458,3 +458,74 @@ button:disabled{cursor:default;opacity:.55}
   .notif-panel{position:fixed;left:12px;right:12px;top:60px;width:auto}
   .study-steps li{grid-template-columns:1fr;gap:2px}
 }
+/* --- V2: demo students, exam picker, history, timetable, what-if GPA --- */
+.profile-button{width:100%;border:0;border-top:1px solid #202a3e;border-radius:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.profile-button:hover .profile-switch,.profile-button[aria-expanded="true"] .profile-switch{color:var(--mint)}
+.profile-text{flex:1;min-width:0}
+.profile-switch{color:var(--faint);font-size:13px;padding-right:4px}
+.avatar-button{border:0;padding:0;cursor:pointer}
+.avatar-button:hover,.avatar-button[aria-expanded="true"]{box-shadow:0 0 0 2px var(--mint)}
+.student-panel{position:fixed;width:330px;background:var(--panel);border:1px solid #2a3750;border-radius:12px;padding:8px;z-index:40;box-shadow:0 14px 34px #0008}
+.student-panel.from-rail{left:16px;bottom:78px}
+.student-panel.from-top{right:24px;top:62px}
+.student-item{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;color:var(--text);text-align:left;padding:9px 8px;border-radius:9px;cursor:pointer}
+.student-item:hover,.student-item:focus-visible{background:#17223a}
+.student-item.current{background:#14283a}
+.student-item .avatar{flex:none}
+.student-item .checkmark{margin-left:auto;color:var(--mint);font-size:12px}
+.student-text{flex:1;min-width:0}
+.student-text b{display:block;font-size:11px}
+.student-text small{display:block;font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.student-note{font-size:9.5px;color:#8f9bb0;line-height:1.55;margin:6px 8px 4px;padding-top:8px;border-top:1px solid #222d43}
+.exam-picker{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:#8895aa}
+.exam-picker select{border:1px solid #29354b;border-radius:8px;background:#131e31;color:#d6deea;padding:6px 10px;font-size:11px;max-width:100%}
+.course-symbol.large{width:43px;height:43px;font-size:11px}
+.difficulty.easy{color:var(--mint)}
+.difficulty.medium{color:var(--blue)}
+.difficulty.hard{color:var(--red)}
+.difficulty-row{display:flex;justify-content:center;gap:6px;margin:0 0 10px}
+.difficulty-row span{font-size:9.5px;font-weight:600;border-radius:20px;background:#17223a;padding:3px 9px}
+.progress-note{font-size:10px;color:#c3d3ee;background:#152036;border:1px solid #2a3d5c;border-radius:8px;padding:8px 10px;margin:0 0 12px}
+.progress-note b{color:var(--mint)}
+.resit-note{font-size:10px;color:var(--amber);margin:-6px auto 14px}
+.checkin-history{text-align:left;margin-top:16px;border-top:1px solid #263149;padding-top:12px}
+.checkin-history b{font-size:10px;color:#dce3ee}
+.checkin-history ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.checkin-history li{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:10px;color:#aab6c9}
+.checkin-history li em{font-style:normal;color:var(--mint)}
+.quiz-result .checkin-history{margin:0 0 14px}
+.quiz-result .topic-row.review{align-items:flex-start}
+.topic-row .revise{display:block;font-size:10px;color:#c3d3ee;margin-top:4px;line-height:1.5}
+.topic-row .revise b{color:#f1cb82;font-weight:600}
+.course-row.blocked{opacity:.75}
+.warning-row.clash-advice small{display:block;font-size:9px;opacity:.7;margin-top:4px}
+.planner-week,.gpa-card{padding:18px;margin-top:18px}
+.timetable-scroll{overflow-x:auto}
+.timetable{--slots:16;display:grid;grid-template-columns:44px repeat(5,minmax(96px,1fr));grid-template-rows:26px repeat(var(--slots),20px);min-width:540px}
+.tt-day{font-size:9px;font-weight:700;letter-spacing:1px;color:#8896ad;text-align:center;align-self:center}
+.tt-time{font-size:9px;color:var(--faint);padding-top:2px}
+.tt-cell{border-top:1px solid #1d273b;border-left:1px solid #1d273b}
+.tt-empty{align-self:center;justify-self:center;font-size:11px;color:#8794aa;z-index:1}
+.tt-block{z-index:1;margin:2px;border-radius:7px;padding:5px 7px;overflow:hidden;display:flex;flex-direction:column;gap:1px;border-left:3px solid currentColor;font-size:9px;line-height:1.3}
+.tt-block b{font-size:10px}
+.tt-block span{color:#dce3ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-block small{color:#a7b3c6}
+.tt-clash{outline:1px dashed var(--amber);outline-offset:-1px}
+.tt-clash.tt-left{justify-self:start;width:calc(50% - 4px)}
+.tt-clash.tt-right{justify-self:end;width:calc(50% - 4px)}
+.gpa-rows{display:grid;gap:8px}
+.gpa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;padding:8px 0;border-bottom:1px solid #212d43}
+.gpa-row small{display:block;font-size:9px;color:#8592a8;margin-top:2px}
+.gpa-row input{width:76px;border:1px solid #29364c;background:#131e31;color:var(--text);border-radius:7px;padding:6px 8px;font-size:12px;text-align:center}
+.gpa-row input[aria-invalid="true"]{border-color:var(--red)}
+.gpa-result{font-size:12px;color:#c9d3e2;margin:12px 0 0}
+.gpa-result b{font-family:var(--display);font-size:15px}
+.gpa-result .positive{color:var(--mint)}
+.gpa-result .negative{color:var(--amber)}
+@media(max-width:760px){
+  .student-panel.from-top,.student-panel.from-rail{left:12px;right:12px;top:60px;bottom:auto;width:auto}
+  .exam-picker{flex-wrap:wrap}
+  .checkin-history li{grid-template-columns:1fr auto}
+  .checkin-history li em{grid-column:2}
+  .planner-week .section-heading,.gpa-card .section-heading{flex-direction:column;align-items:flex-start;gap:4px}
+}

@@ -106,6 +106,7 @@ export function evaluateCheckin(exam, answers, student, model) {
       topicId: q.topic,
       topic: topic.name,
       freq: topic.freq,
+      difficulty: q.difficulty ?? 'medium',
       prompt: q.prompt,
       chosen: answers[i],
       correctAnswer: q.correct,
@@ -114,6 +115,7 @@ export function evaluateCheckin(exam, answers, student, model) {
     };
   });
 
+  // Each question counts as much as its topic's frequency in past papers.
   const totalFreq = questions.reduce((s, q) => s + q.freq, 0);
   const coveredFreq = questions.filter((q) => q.correct).reduce((s, q) => s + q.freq, 0);
   const checkin = coveredFreq / totalFreq;
@@ -121,18 +123,34 @@ export function evaluateCheckin(exam, answers, student, model) {
   const features = { checkin, gpa: student.gpa, relatedAvg: student.relatedAvg };
   const predicted = model.predict(features);
 
-  const whatIf = questions
-    .filter((q) => !q.correct)
-    .map((q) => {
-      const improved = model.predict({ ...features, checkin: checkin + q.freq / totalFreq });
+  // Per topic: how many of its questions were right, and what to revise.
+  const topics = exam.topics
+    .map((t) => {
+      const qs = questions.filter((q) => q.topicId === t.id);
+      return { id: t.id, name: t.name, freq: t.freq, read: t.read ?? null, correct: qs.filter((q) => q.correct).length, total: qs.length };
+    })
+    .filter((t) => t.total > 0);
+
+  // What-if: the predicted grade if every missed question in a topic were right.
+  const whatIf = topics
+    .filter((t) => t.correct < t.total)
+    .map((t) => {
+      const missedFreq = questions.filter((q) => q.topicId === t.id && !q.correct).reduce((s, q) => s + q.freq, 0);
+      const improved = model.predict({ ...features, checkin: checkin + missedFreq / totalFreq });
       return {
-        topicId: q.topicId,
-        topic: q.topic,
+        topicId: t.id,
+        topic: t.name,
         predictedGrade: round1(clampGrade(improved)),
         gain: round1(clampGrade(improved) - clampGrade(predicted))
       };
     })
     .sort((a, b) => b.gain - a.gain);
+
+  const byDifficulty = {};
+  for (const level of ['easy', 'medium', 'hard']) {
+    const qs = questions.filter((q) => q.difficulty === level);
+    if (qs.length) byDifficulty[level] = { correct: qs.filter((q) => q.correct).length, total: qs.length };
+  }
 
   const readiness = Math.round(checkin * 100);
   return {
@@ -143,6 +161,8 @@ export function evaluateCheckin(exam, answers, student, model) {
     predictedGrade: round1(clampGrade(predicted)),
     passChance: Math.min(99, Math.max(1, Math.round(model.passProbability(predicted) * 100))),
     questions,
+    topics,
+    byDifficulty,
     whatIf,
     features: {
       checkin: Math.round(checkin * 100) / 100,

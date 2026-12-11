@@ -71,3 +71,21 @@ test('what-if lists missed topics with the grade gain of fixing them', () => {
   assert.deepEqual(result.whatIf.map((w) => w.topicId), ['a', 'b']);
   assert.ok(result.whatIf[0].gain > result.whatIf[1].gain);
 });
+
+test('groups questions by topic and difficulty', () => {
+  const model = buildExamModel(history);
+  const twoPerTopic = {
+    topics: [{ id: 'a', name: 'A', freq: 10, read: 'Chapter 1' }, { id: 'b', name: 'B', freq: 5, read: 'Chapter 2' }],
+    questions: [
+      { topic: 'a', difficulty: 'easy', prompt: 'a1', options: ['x', 'y'], correct: 0, explain: '' },
+      { topic: 'a', difficulty: 'hard', prompt: 'a2', options: ['x', 'y'], correct: 1, explain: '' },
+      { topic: 'b', difficulty: 'easy', prompt: 'b1', options: ['x', 'y'], correct: 0, explain: '' },
+      { topic: 'b', difficulty: 'medium', prompt: 'b2', options: ['x', 'y'], correct: 0, explain: '' }
+    ]
+  };
+  const r = evaluateCheckin(twoPerTopic, [0, 0, 0, 1], student, model);
+  assert.deepEqual(r.topics.map((t) => [t.id, t.correct, t.total, t.read]), [['a', 1, 2, 'Chapter 1'], ['b', 1, 2, 'Chapter 2']]);
+  assert.deepEqual(r.byDifficulty, { easy: { correct: 2, total: 2 }, medium: { correct: 0, total: 1 }, hard: { correct: 0, total: 1 } });
+  // One what-if entry per weak topic, the more frequent topic first.
+  assert.deepEqual(r.whatIf.map((w) => w.topicId), ['a', 'b']);
+});

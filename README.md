@@ -2,12 +2,27 @@
 
 UniPilot is an extension for the **Uni Students** app. Uni Students shows which courses a student passed or failed each semester. UniPilot reads those grades and adds AI guidance, with Emile as its mascot:
 
-- **Course recommender** (Overview, Course explorer, AI advisor): ranks next term's electives by a *fit score* computed from the student's grades in related courses, their chosen pathway and their interests. Every score is broken down and explained.
-- **Exam readiness model** (Exam coach): a short check-in on the topics that appear most in past papers feeds a regression model trained on past students' results. It predicts **readiness**, a **likely grade if the exam were today** and the **chance to pass**, and shows which topic would raise the grade most.
+- **Course recommender** (Overview, Course explorer, AI advisor):
+  - Ranks next term's electives by a *fit score*, computed from the student's grades in related courses, their chosen pathway and their interests.
+  - Every score is broken down and explained.
+  - Courses whose prerequisites the student hasn't passed are listed last, with the reason.
+- **Exam readiness model** (Exam coach):
+  - Covers every course the student has an exam in, including resits.
+  - A 12-question check-in (easy, medium and hard) on the topics that appear most in past papers feeds a regression model trained on past students' results.
+  - It predicts **readiness**, a **likely grade if the exam were today** and the **chance to pass**.
+  - It shows what to revise for each weak topic, and keeps a history of past check-ins.
 - **Claude-written guidance**: Claude (Anthropic's model) turns those computed facts into a personal explanation of each recommended course and a day-by-day study plan. Without an API key, the app still works and shows rule-based text instead.
-- **Semester planner**: add and remove courses, see the ECTS total against the 24–30 range, time clashes, missing prerequisites and courses still owed. The plan is saved in the browser.
+- **Semester planner**:
+  - Add and remove courses, and see the ECTS total against the 24–30 range.
+  - A Monday–Friday timetable, plus a suggestion of **which lecture to attend when two clash**, based on past students' feedback.
+  - A **what-if GPA** calculator, missing prerequisites and courses still owed.
+- **Demo students**: three sample students (open the menu from the profile or the avatar). In the real product, students would sign in through Uni Students.
 
-This is the working version of the HW1 clickable mockup. The static mockup (open `index.html`, no server) is kept in the git history, up to commit `a787cfc`.
+Each student's choices, plan and check-in history are saved in the browser.
+
+**Versions:**
+- **V2 (HW2)** is this version. The reviewers' feedback, and what we changed and why, are in **[REPORT.md](REPORT.md)**.
+- **V1 (HW1)** was a static clickable mockup (open `index.html`, no server). It is kept in the git history, up to commit `a787cfc`.
 
 ## Why this idea: go-to-market strategy
 
@@ -42,7 +57,7 @@ Open **http://unipilot.localhost:4317**. The dev server restarts when you change
 npm test
 ```
 
-runs 21 tests: the recommender, the regression model, and the server (validation, rate limits, path traversal, AI routes with a fake AI).
+runs 28 tests: the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, AI routes with a fake AI).
 
 ## How the AI works
 
@@ -56,20 +71,31 @@ For each course:
 | Grades | 0.35 | 0 | Weighted average of the student's grades in the courses it builds on (`basedOn`), 5/10 → 0, 10/10 → 1 |
 | Interests | 0.20 | 0.40 | Share of the chosen interests the course matches |
 
-`fit = 100 × weighted sum`. The Overview's "next direction" is the pathway whose top three courses have the highest average fit.
+`fit = 100 × weighted sum`.
+
+The Overview's "next direction" is the pathway whose top three courses have the highest average fit. Courses the student has passed, is taking or owes are never suggested. Courses with a prerequisite the student hasn't passed (`requires` in `data/courses.json`) are ranked after the ones they can take.
 
 ### 2. Exam readiness model (`src/predictor.js`)
 
-- **Readiness** = share of typical exam content answered correctly. Each question is weighted by how many of the last 10 papers asked about its topic.
-- **Predicted grade**: an ordinary least-squares regression trained when the server starts on `data/exam-history.json` (160 past students):
+- **Readiness** = share of typical exam content answered correctly. Each question is weighted by how many of the last 10 papers asked about its topic. There are 12 questions per course: 2 per topic, marked easy, medium or hard.
+- **Predicted grade**: one ordinary least-squares regression per course, trained when the server starts on `data/exam-history.json`:
   `grade = b0 + b1·readiness + b2·GPA + b3·average grade in related courses`.
-  On the sample data it explains about 67% of the variance (R² ≈ 0.67).
+  - Computer Networks: 160 past students, R² ≈ 0.67.
+  - Theory of Computation: 140 past students, R² ≈ 0.62.
 - **Chance to pass** = P(grade ≥ 5), assuming the model's errors are normally distributed with the standard deviation left over after fitting (≈ 1 grade point).
-- **What would move your grade most**: the model's prediction if each missed topic were answered correctly.
+- **What would move your grade most**: the model's prediction if each weak topic were fully mastered. Each weak topic also names the textbook section to read (`read` in `data/exams.json`).
 
 The exam page has a "How this prediction works" section showing the fitted formula.
 
-### 3. Claude (`src/ai.js`)
+### 3. Which lecture to attend (`src/planner.js`)
+
+When two planned courses meet at the same time, each gets an "attend in person" score:
+- start from the share of past students who say its lectures are essential;
+- subtract 20 points if its lectures are recorded.
+
+The planner suggests attending the course with the higher score; a tie goes to the course with the higher fit. It also says how to catch up on the other course (recordings, notes rating). The feedback figures are in `attendance` in `data/courses.json`.
+
+### 4. Claude (`src/ai.js`)
 
 - The server builds the facts itself (scores, grades, missed topics, days left); the browser only sends its choices or its answers, which are validated. Claude is told to use only those facts.
 - Model: `claude-opus-5-5` (change with `ANTHROPIC_MODEL`), effort `low`, JSON output that must match a schema, server-side refusal fallback turned on.
@@ -81,33 +107,44 @@ The exam page has a "How this prediction works" section showing the fitted formu
 | Method | Path | What it does |
 | --- | --- | --- |
 | GET | `/api/health` | Server and AI status |
-| GET | `/api/profile` | Dashboard data computed from the transcript |
-| GET | `/api/recommendations?pathway=security&interests=puzzles,systems&grades=1` | Ranked courses with fit breakdown |
-| POST | `/api/ai/advisor` | `{pathway, interests, useGrades}` → Claude's explanations |
-| GET | `/api/exams/networks` | Check-in questions (answers stay on the server) |
-| POST | `/api/exams/networks/check` | `{answers: [..]}` → readiness, predicted grade, pass chance |
-| POST | `/api/ai/study-plan/networks` | `{answers: [..]}` → Claude's study plan |
+| GET | `/api/students` | The sample students to choose from |
+| GET | `/api/profile?student=petros` | Dashboard data computed from the transcript, plus the student's exams |
+| GET | `/api/recommendations?student=petros&pathway=security&interests=puzzles,systems&grades=1` | Ranked courses with fit breakdown, prerequisites and lecture feedback |
+| POST | `/api/ai/advisor` | `{student, pathway, interests, useGrades}` → Claude's explanations |
+| GET | `/api/exams/networks` | Check-in questions (answers stay on the server); also `/api/exams/theory-of-computation` |
+| POST | `/api/exams/networks/check` | `{student, answers: [..]}` → readiness, predicted grade, pass chance, per-topic results |
+| POST | `/api/ai/study-plan/networks` | `{student, answers: [..]}` → Claude's study plan |
+
+`student` is optional everywhere; without it the first sample student is used. An unknown student id is rejected with 400.
 
 ## Project structure
 
 ```
 server.js            entry point (Hostinger "Entry file")
 src/app.js           routes
-src/recommender.js   course fit scores
+src/recommender.js   course fit scores and prerequisite ordering
 src/predictor.js     regression model and check-in grading
+src/planner.js       which lecture to attend when two courses clash
 src/ai.js            Claude calls, cache and daily limit
 src/data.js          loads data/ and computes GPA, progress, owed courses
 src/http.js          security headers, JSON body limit, static files, rate limiter
 src/validate.js      strict input validation
 public/              front end (index.html, app.js, styles.css, favicon, Emile images)
-data/                sample data: student transcript, course catalog, exam bank, past results
+data/                sample data: course catalog, exam bank, past results
+data/students/       one transcript per sample student
 scripts/             generator for the sample past-results file
 test/                node:test tests
 ```
 
 ## Sample data
 
-Everything in `data/` is sample content for the demo: the transcript stands in for the Uni Students sync, and `exam-history.json` is synthetic (seeded, reproducible: `npm run generate:history`). Edit the JSON files to change the student, courses, exam date or questions; the server picks up changes on restart.
+Everything in `data/` is sample content for the demo:
+
+- the three transcripts in `data/students/` stand in for the Uni Students sync;
+- the lecture feedback (`attendance`) and the course codes and times in `courses.json` are made up;
+- `exam-history.json` is synthetic (seeded, reproducible: `npm run generate:history`).
+
+Edit the JSON files to change the students, courses, exam dates or questions. A new file in `data/students/` adds a student. The server picks up changes on restart.
 
 ## Deploy to Hostinger
 

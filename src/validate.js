@@ -10,15 +10,35 @@ function onlyKeys(body, allowed) {
   for (const key of Object.keys(body)) if (!allowed.includes(key)) throw bad(`Unknown field: ${key.slice(0, 40)}`);
 }
 
-/** Preferences from a JSON body: { pathway, interests, useGrades }. */
+function onlyParams(params, allowed) {
+  for (const key of params.keys()) if (!allowed.includes(key)) throw bad(`Unknown parameter: ${key.slice(0, 40)}`);
+}
+
+/**
+ * Which sample student a request is about. Missing means the default student;
+ * anything else must be the id of a sample student.
+ */
+export function parseStudent(value, students, defaultId) {
+  if (value === undefined || value === null) return defaultId;
+  if (typeof value !== 'string' || !students.has(value)) throw bad('Unknown student.');
+  return value;
+}
+
+/** ?student=petros (the only parameter allowed). */
+export function parseStudentQuery(params, students, defaultId) {
+  onlyParams(params, ['student']);
+  return parseStudent(params.get('student'), students, defaultId);
+}
+
+/** Preferences from a JSON body: { student?, pathway, interests, useGrades }. */
 export function parsePrefsBody(body, { pathways, interests }) {
-  onlyKeys(body, ['pathway', 'interests', 'useGrades']);
+  onlyKeys(body, ['student', 'pathway', 'interests', 'useGrades']);
   return checkPrefs(body.pathway, body.interests, body.useGrades, { pathways, interests });
 }
 
-/** Preferences from a query string: ?pathway=security&interests=puzzles,systems&grades=1 */
+/** Preferences from a query string: ?student=petros&pathway=security&interests=puzzles,systems&grades=1 */
 export function parsePrefsQuery(params, { pathways, interests }) {
-  for (const key of params.keys()) if (!['pathway', 'interests', 'grades'].includes(key)) throw bad(`Unknown parameter: ${key.slice(0, 40)}`);
+  onlyParams(params, ['student', 'pathway', 'interests', 'grades']);
   const raw = params.get('interests');
   const list = raw ? raw.split(',') : [];
   const grades = params.get('grades');
@@ -34,9 +54,9 @@ function checkPrefs(pathway, list, useGrades, { pathways, interests }) {
   return { pathway, interests: [...new Set(list)].sort(), useGrades };
 }
 
-/** { answers: [0..3, ...] } with exactly one answer per question. */
+/** { student?, answers: [0..3, ...] } with exactly one answer per question. */
 export function parseAnswersBody(body, exam) {
-  onlyKeys(body, ['answers']);
+  onlyKeys(body, ['student', 'answers']);
   const { answers } = body;
   if (!Array.isArray(answers) || answers.length !== exam.questions.length) throw bad('Answer every question.');
   answers.forEach((a, i) => {

@@ -6,6 +6,8 @@
 //               (weighted average, mapped so 5/10 -> 0 and 10/10 -> 1)
 //   interests - share of the student's chosen interests the course matches
 // When the student turns grades off, the grade weight is moved to the others.
+// Courses whose prerequisites the student hasn't passed are ranked after the
+// ones they can take now (their fit is still shown).
 
 export const WEIGHTS = {
   withGrades: { pathway: 0.45, grades: 0.35, interests: 0.2 },
@@ -44,6 +46,7 @@ export function scoreCourse(course, prefs, grades) {
 
   return {
     fit: pct(raw),
+    unmet: (course.requires ?? []).filter((id) => !grades.has(id)),
     breakdown: {
       pathway: pct(pathwayScore),
       grades: prefs.useGrades ? pct(gradeScore) : null,
@@ -59,12 +62,16 @@ export function scoreCourse(course, prefs, grades) {
 export function rankCourses(catalog, prefs, grades) {
   return catalog
     .map((course) => ({ course, score: scoreCourse(course, prefs, grades) }))
-    .sort((a, b) => b.score.fit - a.score.fit || a.course.name.localeCompare(b.course.name));
+    .sort((a, b) =>
+      a.score.unmet.length === 0 && b.score.unmet.length > 0 ? -1
+        : b.score.unmet.length === 0 && a.score.unmet.length > 0 ? 1
+          : b.score.fit - a.score.fit || a.course.name.localeCompare(b.course.name));
 }
 
 /**
  * Average fit of the top three courses for each pathway, best first, with the
- * student's best grades among the courses those three build on.
+ * student's best grades among the courses those three build on. Courses the
+ * student can't take yet only count when a pathway has fewer than three others.
  */
 export function pathwayFits(catalog, prefs, grades, pathwayIds) {
   return pathwayIds

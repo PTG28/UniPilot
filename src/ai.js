@@ -173,8 +173,9 @@ ${JSON.stringify(facts, null, 2)}
 
 Write a study plan for the time left before the exam:
 - "summary": one or two sentences (at most 45 words) on where the student stands, using the readiness, predicted grade and chance to pass.
-- "steps": 3 to 5 steps in time order. "when" is a short label that fits inside the days left (for example "Days 1–3" or "Final week"). "task" (at most 30 words) names specific topics: missed topics that appear most often in past papers come first, and the last step before the exam is one full past paper under timed conditions.
+- "steps": 3 to 5 steps in time order. "when" is a short label that fits inside the days left (for example "Days 1–3" or "Final week"). "task" (at most 30 words) names specific topics: weak topics that appear most often in past papers come first, each with its textbookSection, and the last step before the exam is one full past paper under timed conditions.
 - "encouragement": one short sentence.
+If exam.resit is set, the student has failed this course before: be encouraging and focus on what changes this time.
 If daysLeft is 0 or less, the exam date has passed: plan for the next exam session instead and use labels like "Week 1".`;
         const out = await callClaude(prompt, studyPlanSchema);
         const steps = Array.isArray(out.steps)

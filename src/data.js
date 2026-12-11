@@ -1,8 +1,8 @@
-// Loads the JSON data files once at start-up and derives the student's
-// statistics (GPA, progress, per-term GPA, courses still owed) from the
-// transcript, so nothing on the dashboard is hard-coded.
+// Loads the JSON data files once at start-up and derives each sample
+// student's statistics (GPA, progress, per-term GPA, courses still owed) from
+// their transcript, so nothing on the dashboard is hard-coded.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const round2 = (x) => Math.round(x * 100) / 100;
@@ -41,15 +41,20 @@ export function computeProfile(student) {
   const gpa = weightedGpa(passed);
 
   return {
+    id: student.id,
     name: student.name,
     firstName: student.firstName,
     initials: student.initials,
     department: student.department,
+    year: student.year,
+    about: student.about,
     source: student.source,
     syncedAt: student.syncedAt,
     currentTerm: student.currentTerm,
     planningTerm: student.planningTerm,
     gpa: round2(gpa),
+    // Sum of grade x ECTS over passed courses: lets the planner work out a what-if GPA.
+    gradePoints: round2(passed.reduce((s, c) => s + c.grade * c.ects, 0)),
     gpaChange: recent.length && earlier.length ? round2(weightedGpa(recent) - weightedGpa(earlier)) : null,
     passedCourses: passed.length,
     passedEcts,
@@ -76,19 +81,12 @@ export function passedGrades(student) {
   return grades;
 }
 
-export function loadData(dir) {
-  const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
-  const student = read('student.json');
-  const catalog = read('courses.json');
-  const exams = read('exams.json').exams;
-  const history = read('exam-history.json');
-
+function loadStudent(student) {
   const grades = passedGrades(student);
   const profile = computeProfile(student);
-  const examsById = new Map(exams.map((e) => [e.courseId, e]));
 
-  // Features of this student that the exam model needs.
-  const studentFeaturesFor = (exam) => {
+  // Features of this student that an exam model needs.
+  const featuresFor = (exam) => {
     const related = exam.relatedCourses.filter((id) => grades.has(id)).map((id) => grades.get(id).grade);
     return {
       gpa: profile.gpa,
@@ -96,13 +94,27 @@ export function loadData(dir) {
     };
   };
 
+  return { student, profile, grades, featuresFor };
+}
+
+export function loadData(dir) {
+  const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
+  const catalog = read('courses.json');
+  const exams = read('exams.json').exams;
+  const history = read('exam-history.json');
+
+  // Every file in data/students/ is one sample student; "order" sets the list order.
+  const students = readdirSync(join(dir, 'students'))
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => read(join('students', f)))
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+  if (!students.length) throw new Error('No sample students in data/students/.');
+
   return {
-    student,
-    profile,
-    grades,
     catalog,
-    examsById,
-    historyByCourse: new Map([[history.courseId, history.records]]),
-    studentFeaturesFor
+    examsById: new Map(exams.map((e) => [e.courseId, e])),
+    historyByCourse: new Map(Object.entries(history.courses)),
+    students: new Map(students.map((s) => [s.id, loadStudent(s)])),
+    defaultStudentId: students[0].id
   };
 }

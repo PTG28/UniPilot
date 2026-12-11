@@ -1,5 +1,5 @@
 {
-  "_note": "Elective courses on offer for the planning term. 'pathways' is how central the course is to each career path (0-1); 'basedOn' lists completed courses whose grades predict success, with a weight.",
+  "_note": "Elective courses on offer for the planning term. 'pathways' is how central the course is to each career path (0-1); 'basedOn' lists completed courses whose grades predict success, with a weight. 'requires' lists prerequisites that must be passed. 'attendance' is sample feedback from past students: lecturesEssential = % who said attending the lectures was essential.",
   "interests": {
     "puzzles": "Solving puzzles",
     "building": "Building things",
@@ -15,10 +15,12 @@
   "courses": [
     {
       "id": "cybersecurity", "code": "CS341", "name": "Cybersecurity Fundamentals", "ects": 6, "level": "Intermediate",
-      "path": "security", "icon": "⌑", "tone": "violet",
+      "path": "security", "icon": "CY", "tone": "violet",
       "description": "Explore how digital systems are attacked and defended, from secure design to practical threat analysis.",
       "skills": ["Threat modelling", "Secure design", "Privacy"],
       "schedule": { "day": "Tue", "start": "14:00", "end": "16:00" },
+      "requires": ["operating-systems"],
+      "attendance": { "lecturesEssential": 72, "recorded": false, "notesRating": 3.8, "responses": 58 },
       "pathways": { "security": 1.0, "software": 0.45, "data": 0.35 },
       "interests": ["puzzles", "systems", "people"],
       "basedOn": [
@@ -34,6 +36,8 @@
       "description": "Design reliable data models, query complex datasets, and build the foundations behind modern applications.",
       "skills": ["Data modelling", "SQL", "Transactions"],
       "schedule": { "day": "Mon", "start": "10:00", "end": "12:00" },
+      "requires": ["data-structures"],
+      "attendance": { "lecturesEssential": 81, "recorded": false, "notesRating": 3.4, "responses": 64 },
       "pathways": { "security": 0.45, "software": 0.75, "data": 0.95 },
       "interests": ["data", "building", "systems"],
       "basedOn": [
@@ -48,6 +52,8 @@
       "description": "Work through the full product lifecycle: requirements, architecture, teamwork, testing, and delivery.",
       "skills": ["Requirements", "Architecture", "Testing"],
       "schedule": { "day": "Thu", "start": "09:00", "end": "11:00" },
+      "requires": ["oop"],
+      "attendance": { "lecturesEssential": 55, "recorded": true, "notesRating": 4.1, "responses": 47 },
       "pathways": { "security": 0.4, "software": 1.0, "data": 0.45 },
       "interests": ["building", "people"],
       "basedOn": [
@@ -59,10 +65,12 @@
     },
     {
       "id": "machine-learning", "code": "CS360", "name": "Introduction to Machine Learning", "ects": 6, "level": "Advanced",
-      "path": "data", "icon": "◌", "tone": "amber",
+      "path": "data", "icon": "ML", "tone": "amber",
       "description": "Teach computers to learn patterns from examples and evaluate when a model can be trusted.",
       "skills": ["Python", "Statistics", "Model evaluation"],
       "schedule": { "day": "Fri", "start": "11:00", "end": "13:00" },
+      "requires": ["probability", "linear-algebra"],
+      "attendance": { "lecturesEssential": 68, "recorded": true, "notesRating": 4.4, "responses": 52 },
       "pathways": { "security": 0.3, "software": 0.5, "data": 1.0 },
       "interests": ["data", "puzzles"],
       "basedOn": [
@@ -79,6 +87,8 @@
       "description": "See how encryption, signatures and secure protocols work, and how they fail when used carelessly.",
       "skills": ["Encryption", "Secure protocols", "Number theory"],
       "schedule": { "day": "Wed", "start": "10:00", "end": "12:00" },
+      "requires": ["discrete-math"],
+      "attendance": { "lecturesEssential": 77, "recorded": false, "notesRating": 3.6, "responses": 31 },
       "pathways": { "security": 0.95, "software": 0.3, "data": 0.45 },
       "interests": ["puzzles", "systems"],
       "basedOn": [
@@ -95,6 +105,8 @@
       "description": "Build full web applications: pages people enjoy using, a server behind them, and the APIs in between.",
       "skills": ["HTML, CSS & JS", "HTTP & APIs", "Accessibility"],
       "schedule": { "day": "Mon", "start": "11:00", "end": "13:00" },
+      "requires": ["intro-programming"],
+      "attendance": { "lecturesEssential": 46, "recorded": true, "notesRating": 4.3, "responses": 71 },
       "pathways": { "security": 0.45, "software": 0.9, "data": 0.4 },
       "interests": ["building", "people"],
       "basedOn": [
@@ -109,6 +121,8 @@
       "description": "Turn clicks, searches and visits into insight: web metrics, clustering, recommendation and A/B tests.",
       "skills": ["Web metrics", "Clustering", "A/B testing"],
       "schedule": { "day": "Thu", "start": "14:00", "end": "16:00" },
+      "requires": ["statistics"],
+      "attendance": { "lecturesEssential": 52, "recorded": true, "notesRating": 4, "responses": 39 },
       "pathways": { "security": 0.35, "software": 0.45, "data": 0.95 },
       "interests": ["data", "people", "puzzles"],
       "basedOn": [
@@ -124,6 +138,8 @@
       "description": "Design systems that keep working across many machines: replication, consensus, and failure handling.",
       "skills": ["Concurrency", "Fault tolerance", "Cloud services"],
       "schedule": { "day": "Wed", "start": "14:00", "end": "16:00" },
+      "requires": ["operating-systems"],
+      "attendance": { "lecturesEssential": 63, "recorded": false, "notesRating": 3.9, "responses": 28 },
       "pathways": { "security": 0.6, "software": 0.85, "data": 0.55 },
       "interests": ["systems", "building", "puzzles"],
       "basedOn": [
@@ -139,6 +155,7 @@
       "description": "Defend real networks with firewalls, intrusion detection and TLS, and learn how attackers move through them.",
       "skills": ["Firewalls", "Intrusion detection", "TLS"],
       "schedule": { "day": "Tue", "start": "10:00", "end": "12:00" },
+      "attendance": { "lecturesEssential": 70, "recorded": false, "notesRating": 3.7, "responses": 25 },
       "pathways": { "security": 1.0, "software": 0.35, "data": 0.4 },
       "interests": ["systems", "puzzles", "people"],
       "requires": ["networks"],
@@ -153,7 +170,8 @@
       "path": "software", "icon": "HC", "tone": "indigo",
       "description": "Research what people need, prototype interfaces, and test them with real users.",
       "skills": ["User research", "Prototyping", "Usability testing"],
-      "schedule": { "day": "Fri", "start": "09:00", "end": "11:00" },
+      "schedule": { "day": "Fri", "start": "10:00", "end": "12:00" },
+      "attendance": { "lecturesEssential": 58, "recorded": false, "notesRating": 4.2, "responses": 33 },
       "pathways": { "security": 0.25, "software": 0.75, "data": 0.5 },
       "interests": ["people", "building"],
       "basedOn": [

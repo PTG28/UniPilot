@@ -1,71 +1,226 @@
 {
-  "_note": "Upcoming exams with a readiness check-in. 'freq' is how many of the last 10 past papers asked about the topic. 'relatedCourses' feed the predictive model. Tips are sample content.",
+  "_note": "Exams with a readiness check-in. 'freq' is how many of the last 10 past papers asked about the topic; 'read' is the textbook section to revise. Each question has a difficulty (easy, medium, hard). 'relatedCourses' feed the predictive model. Tips are sample content.",
   "exams": [
     {
       "courseId": "networks",
       "code": "CS215",
       "name": "Computer Networks",
+      "icon": "CN",
+      "tone": "teal",
       "ects": 6,
       "examDate": "2027-01-26",
       "lecturer": "Dr. N. Papadopoulos",
       "pastPapers": 10,
       "relatedCourses": ["operating-systems", "computer-architecture", "probability"],
       "topics": [
-        { "id": "transport", "name": "TCP & UDP", "freq": 10 },
-        { "id": "ip", "name": "IP addressing & subnetting", "freq": 9 },
-        { "id": "routing", "name": "Routing", "freq": 8 },
-        { "id": "link", "name": "Link layer & ARP", "freq": 7 },
-        { "id": "dns", "name": "DNS", "freq": 6 },
-        { "id": "http", "name": "HTTP & the web", "freq": 5 }
+        { "id": "transport", "name": "TCP & UDP", "freq": 10, "read": "Kurose & Ross, Computer Networking (8th ed.), ch. 3: Transport layer" },
+        { "id": "ip", "name": "IP addressing & subnetting", "freq": 9, "read": "Kurose & Ross, ch. 4.3: The Internet Protocol (IPv4 addressing)" },
+        { "id": "routing", "name": "Routing", "freq": 8, "read": "Kurose & Ross, ch. 5.2: Routing algorithms" },
+        { "id": "link", "name": "Link layer & ARP", "freq": 7, "read": "Kurose & Ross, ch. 6.4: Switched local area networks (MAC addresses, ARP)" },
+        { "id": "dns", "name": "DNS", "freq": 6, "read": "Kurose & Ross, ch. 2.4: DNS, the Internet's directory service" },
+        { "id": "http", "name": "HTTP & the web", "freq": 5, "read": "Kurose & Ross, ch. 2.2: The Web and HTTP" }
       ],
       "questions": [
         {
-          "topic": "ip",
-          "prompt": "A laptop has the address 192.168.1.12/24. Which address identifies the network it belongs to?",
-          "options": ["192.168.1.0", "192.168.1.12", "192.168.0.0", "255.255.255.0"],
-          "correct": 0,
-          "explain": "With a /24 mask the first three octets are the network part, so the network address is 192.168.1.0."
-        },
-        {
-          "topic": "transport",
+          "topic": "transport", "difficulty": "easy",
           "prompt": "Which transport protocol should you use when every piece of data must arrive, in order, and checked for errors?",
           "options": ["UDP", "TCP", "ICMP", "ARP"],
           "correct": 1,
           "explain": "TCP sets up a connection, acknowledges and retransmits lost segments, and delivers data in order."
         },
         {
-          "topic": "routing",
+          "topic": "transport", "difficulty": "hard",
+          "prompt": "A TCP Reno sender has a congestion window of 8 segments when its retransmission timer expires. What is its congestion window right after?",
+          "options": ["4 segments", "8 segments", "1 segment", "16 segments"],
+          "correct": 2,
+          "explain": "On a timeout TCP sets the slow-start threshold to half the window (4) and restarts slow start from 1 segment. Three duplicate ACKs would halve the window instead."
+        },
+        {
+          "topic": "ip", "difficulty": "easy",
+          "prompt": "A laptop has the address 192.168.1.12/24. Which address identifies the network it belongs to?",
+          "options": ["192.168.1.0", "192.168.1.12", "192.168.0.0", "255.255.255.0"],
+          "correct": 0,
+          "explain": "With a /24 mask the first three octets are the network part, so the network address is 192.168.1.0."
+        },
+        {
+          "topic": "ip", "difficulty": "medium",
+          "prompt": "How many usable host addresses does the subnet 10.0.0.0/27 have?",
+          "options": ["32", "14", "62", "30"],
+          "correct": 3,
+          "explain": "A /27 leaves 5 host bits: 2⁵ = 32 addresses, minus the network and broadcast addresses, gives 30."
+        },
+        {
+          "topic": "routing", "difficulty": "medium",
           "prompt": "A router receives a packet for a network it is not directly connected to. What does it consult to choose where to send it?",
           "options": ["The DNS cache", "Its routing table", "The ARP request queue", "The packet checksum"],
           "correct": 1,
           "explain": "Routers look up the destination in their routing table to choose the next hop."
         },
         {
-          "topic": "link",
+          "topic": "routing", "difficulty": "hard",
+          "prompt": "In distance-vector routing, which problem can make two routers keep raising their cost to a network that has gone down?",
+          "options": ["Head-of-line blocking", "Slow start", "Count to infinity", "Packet fragmentation"],
+          "correct": 2,
+          "explain": "Each router believes the other still has a path, so the costs climb step by step. Poisoned reverse and a maximum hop count limit it."
+        },
+        {
+          "topic": "link", "difficulty": "easy",
           "prompt": "A host knows the IP address of a machine on its own local network but not its MAC address. Which protocol finds it?",
           "options": ["DHCP", "ARP", "DNS", "ICMP"],
           "correct": 1,
           "explain": "ARP broadcasts “who has this IP?” on the local network and the owner replies with its MAC address."
         },
         {
-          "topic": "dns",
+          "topic": "link", "difficulty": "medium",
+          "prompt": "What does a learning switch do with a frame whose destination MAC address is not in its table yet?",
+          "options": ["Drops the frame", "Sends it to the default gateway only", "Floods it out of every port except the one it came in on", "Returns it to the sender"],
+          "correct": 2,
+          "explain": "Without a table entry the switch floods the frame. When the destination replies, the switch learns which port it is on."
+        },
+        {
+          "topic": "dns", "difficulty": "easy",
           "prompt": "What does a DNS lookup for the A record of www.example.com return?",
           "options": ["An IPv4 address", "A MAC address", "The web server's port number", "The site's TLS certificate"],
           "correct": 0,
           "explain": "An A record maps a host name to an IPv4 address (AAAA records hold IPv6 addresses)."
         },
         {
-          "topic": "http",
+          "topic": "dns", "difficulty": "medium",
+          "prompt": "Your local DNS server has nothing cached for www.example.com. In an iterative lookup, which server does it usually ask first?",
+          "options": ["An authoritative server for example.com", "A root DNS server", "Your home router", "The website's HTTP server"],
+          "correct": 1,
+          "explain": "It starts at a root server, which points to the .com TLD servers, which point to example.com's authoritative servers."
+        },
+        {
+          "topic": "http", "difficulty": "easy",
           "prompt": "Which HTTP status code means the server could not find the requested resource?",
           "options": ["200", "301", "404", "500"],
           "correct": 2,
           "explain": "404 Not Found: the server is reachable but has nothing at that path. 500 is a server error, 301 a redirect."
+        },
+        {
+          "topic": "http", "difficulty": "medium",
+          "prompt": "What do HTTP/1.1 persistent connections change compared with non-persistent HTTP?",
+          "options": ["Responses are sent over UDP", "Several requests and responses share one TCP connection", "The server remembers each user's login", "Every object needs its own TCP handshake"],
+          "correct": 1,
+          "explain": "Keeping the TCP connection open avoids a new handshake (and slow start) for every object on the page."
         }
       ],
       "tips": [
         { "who": "Passed with 8 · June 2025", "text": "Subnetting comes up in almost every exam. Practise finding network and broadcast addresses until it is automatic." },
         { "who": "Passed with 7 · February 2025", "text": "Know TCP vs UDP inside out: the handshake, flow control and when each is used. Easy marks." },
         { "who": "Passed with 6.5 · September 2024", "text": "Solve the last three years of past papers. The routing-table questions repeat with different numbers." }
+      ]
+    },
+    {
+      "courseId": "theory-of-computation",
+      "code": "CS224",
+      "name": "Theory of Computation",
+      "icon": "TC",
+      "tone": "violet",
+      "ects": 6,
+      "examDate": "2027-02-03",
+      "lecturer": "Dr. E. Alexiou",
+      "pastPapers": 10,
+      "relatedCourses": ["discrete-math", "algorithms", "programming-languages"],
+      "topics": [
+        { "id": "automata", "name": "Finite automata & regular expressions", "freq": 10, "read": "Sipser, Introduction to the Theory of Computation (3rd ed.), ch. 1.1–1.3" },
+        { "id": "cfg", "name": "Context-free grammars & PDAs", "freq": 9, "read": "Sipser, ch. 2.1–2.2: Context-free grammars and pushdown automata" },
+        { "id": "pumping", "name": "Pumping lemma", "freq": 8, "read": "Sipser, ch. 1.4: Nonregular languages" },
+        { "id": "decidability", "name": "Decidability & reductions", "freq": 8, "read": "Sipser, ch. 4 (Decidability) and ch. 5 (Reducibility)" },
+        { "id": "turing", "name": "Turing machines", "freq": 7, "read": "Sipser, ch. 3: The Church–Turing thesis" },
+        { "id": "complexity", "name": "P, NP & NP-completeness", "freq": 6, "read": "Sipser, ch. 7: Time complexity" }
+      ],
+      "questions": [
+        {
+          "topic": "automata", "difficulty": "easy",
+          "prompt": "Which strings does the regular expression (ab)* describe?",
+          "options": ["Any string of a's and b's", "ε, ab, abab, ababab, …", "Strings with as many a's as b's", "Only the string ab"],
+          "correct": 1,
+          "explain": "The star repeats the block ab zero or more times: the empty string, ab, abab and so on."
+        },
+        {
+          "topic": "automata", "difficulty": "medium",
+          "prompt": "What is the smallest number of states a DFA needs to accept the binary strings whose number of 1s is divisible by 3?",
+          "options": ["2", "3", "4", "6"],
+          "correct": 1,
+          "explain": "It only has to remember the number of 1s modulo 3: three states, one for each remainder."
+        },
+        {
+          "topic": "cfg", "difficulty": "easy",
+          "prompt": "Which kind of machine recognises exactly the context-free languages?",
+          "options": ["Finite automaton", "Turing machine", "Pushdown automaton", "Linear-bounded automaton"],
+          "correct": 2,
+          "explain": "A pushdown automaton is a finite automaton with a stack. It recognises exactly the languages that context-free grammars generate."
+        },
+        {
+          "topic": "cfg", "difficulty": "medium",
+          "prompt": "Which grammar generates { aⁿbⁿ | n ≥ 0 }?",
+          "options": ["S → aSb | ε", "S → aS | bS | ε", "S → ab | ε", "S → aSa | b"],
+          "correct": 0,
+          "explain": "Each step adds one a on the left and one b on the right, and ε ends the derivation, so the counts always match."
+        },
+        {
+          "topic": "pumping", "difficulty": "medium",
+          "prompt": "Which of these languages is not regular?",
+          "options": ["Strings over {a, b} that end in b", "{ aⁿbⁿ | n ≥ 0 }", "Strings of a's of even length", "a*b*"],
+          "correct": 1,
+          "explain": "Recognising aⁿbⁿ means counting an unbounded number of a's, which a finite automaton cannot do. The pumping lemma proves it."
+        },
+        {
+          "topic": "pumping", "difficulty": "hard",
+          "prompt": "To prove with the pumping lemma that L is not regular, what must you show for your chosen string s in L with |s| ≥ p?",
+          "options": ["One way to split s = xyz with xyⁱz ∉ L for some i", "Every split s = xyz with |xy| ≤ p and |y| > 0 has some i with xyⁱz ∉ L", "s cannot be split into three parts", "xyⁱz ∈ L for every i"],
+          "correct": 1,
+          "explain": "The lemma says every long string can be pumped for some split, so the contradiction must hold for all allowed splits, not just one."
+        },
+        {
+          "topic": "decidability", "difficulty": "medium",
+          "prompt": "Which of these problems is undecidable?",
+          "options": ["Whether a DFA accepts a given string", "Whether a context-free grammar generates a given string", "Whether a Turing machine halts on a given input", "Whether a DFA's language is empty"],
+          "correct": 2,
+          "explain": "The halting problem is undecidable (Turing's diagonal argument). The other three have algorithms."
+        },
+        {
+          "topic": "decidability", "difficulty": "hard",
+          "prompt": "To prove a problem B undecidable by reduction, you reduce…",
+          "options": ["B to a known undecidable problem A", "a known undecidable problem A to B", "B to a decidable problem", "B to a smaller instance of itself"],
+          "correct": 1,
+          "explain": "If A reduces to B, a decider for B would give a decider for A. Since A has none, B cannot have one either."
+        },
+        {
+          "topic": "turing", "difficulty": "easy",
+          "prompt": "What can a Turing machine do that a pushdown automaton cannot?",
+          "options": ["Read its input from left to right", "Use accept and reject states", "Read and write anywhere on an unbounded tape", "Use a stack"],
+          "correct": 2,
+          "explain": "A PDA can only push and pop on a stack. A Turing machine can move both ways and overwrite any cell of its tape."
+        },
+        {
+          "topic": "turing", "difficulty": "medium",
+          "prompt": "What is a Turing machine called if it halts on every input, accepting or rejecting?",
+          "options": ["A recogniser", "A decider", "An enumerator", "A transducer"],
+          "correct": 1,
+          "explain": "A decider always halts. A recogniser may run forever on strings it does not accept."
+        },
+        {
+          "topic": "complexity", "difficulty": "easy",
+          "prompt": "Which statement about P and NP is known to be true?",
+          "options": ["P = NP", "P ≠ NP", "P ⊆ NP", "NP ⊆ P"],
+          "correct": 2,
+          "explain": "Anything solvable in polynomial time can also be checked in polynomial time, so P ⊆ NP. Whether P = NP is still open."
+        },
+        {
+          "topic": "complexity", "difficulty": "hard",
+          "prompt": "SAT is NP-complete. What would follow if someone found a polynomial-time algorithm for SAT?",
+          "options": ["Only SAT would become easy", "P = NP", "P ≠ NP", "Every undecidable problem would become decidable"],
+          "correct": 1,
+          "explain": "Every NP problem reduces to SAT in polynomial time, so a fast SAT algorithm would solve all of NP in polynomial time."
+        }
+      ],
+      "tips": [
+        { "who": "Passed with 7.5 · February 2026", "text": "Draw the automaton before you write anything formal. Half of every DFA question is finding the right states." },
+        { "who": "Passed with 6 · September 2025", "text": "Learn the pumping-lemma proof for aⁿbⁿ by heart, then adapt it. The exam almost always has one." },
+        { "who": "Passed with 8 · June 2025", "text": "In reductions, always write down which problem you reduce to which. Getting the direction wrong cost me marks the first time." }
       ]
     }
   ]
