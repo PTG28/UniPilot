@@ -6,7 +6,8 @@
 // GET  /api/health                 server and AI status
 // GET  /api/students               the sample students to choose from
 // GET  /api/profile                student dashboard data from their Uni Students record
-// GET  /api/recommendations        ranked courses (?pathway=&interests=&grades=)
+// GET  /api/recommendations        next term's courses ranked for the student, and a plan
+//                                  that follows the degree rules (?pathway=&interests=&grades=)
 // POST /api/ai/advisor             Claude explanations for the top matches
 // GET  /api/exams/:id              check-in questions (answers stay on the server)
 // POST /api/exams/:id/check        grade the check-in and predict the exam
@@ -15,6 +16,7 @@
 import { HttpError, SECURITY_HEADERS, sendJson, readJsonBody, clientIp, createRateLimiter } from './http.js';
 import { parsePrefsBody, parsePrefsQuery, parseAnswersBody, parseStudent, parseStudentQuery } from './validate.js';
 import { rankCourses, pathwayFits } from './recommender.js';
+import { offeredIn, prerequisiteStatus, suggestPlan } from './degree.js';
 import { buildExamModel, evaluateCheckin } from './predictor.js';
 import { attendPriority } from './planner.js';
 
@@ -28,48 +30,62 @@ export function daysUntil(isoDate, now = new Date()) {
 
 export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigins = [], limits = {} }) {
   const { catalog, examsById, students, defaultStudentId } = data;
-  const meta = { pathways: catalog.pathways, interests: catalog.interests };
+  const meta = {
+    pathways: catalog.pathways,
+    interests: catalog.interests,
+    levels: catalog.levels,
+    modules: catalog.modules,
+    rules: catalog.programme.rules,
+    programme: { university: catalog.programme.university, department: catalog.programme.department }
+  };
   const apiLimiter = createRateLimiter({ windowMs: 60_000, max: limits.apiPerMinute ?? 120 });
   const aiLimiter = createRateLimiter({ windowMs: 10 * 60_000, max: limits.aiPer10Min ?? 8 });
   const examModels = new Map([...data.historyByCourse].map(([id, records]) => [id, buildExamModel(records)]));
 
-  // Course names for prerequisites the student hasn't taken: from any transcript or exam.
-  const knownNames = new Map();
-  for (const s of students.values()) for (const t of s.student.terms) for (const c of t.courses) knownNames.set(c.id, c.name);
-  for (const e of examsById.values()) knownNames.set(e.courseId, e.name);
-
   const studentById = (id) => students.get(id);
+  const enrolledIds = (s) => new Set(s.profile.enrolled.map((e) => e.id));
+  const owedIds = (s) => new Set(s.profile.owed.map((o) => o.id));
 
   // ---------- helpers that build responses ----------
 
+  /** Prerequisites with the student's status; passing ONE of them is enough. */
   function requirementStatus(s, course) {
-    return (course.requires ?? []).map((id) => ({
-      id,
-      name: s.grades.get(id)?.name ?? knownNames.get(id) ?? id,
-      status: s.grades.has(id) ? 'passed' : s.profile.enrolled.some((e) => e.id === id) ? 'in progress' : 'not passed yet'
+    return prerequisiteStatus(course, s.grades, enrolledIds(s)).items.map((i) => ({
+      ...i,
+      name: catalog.byId.get(i.id)?.name ?? i.id,
+      abbr: catalog.byId.get(i.id)?.abbr ?? null
     }));
   }
 
   function publicCourse(s, course, score, prefs) {
     const interestLabels = score.matchedInterests.map((i) => catalog.interests[i]);
     const reasons = [];
+    if (course.level === 'core') reasons.push(owedIds(s).has(course.id) ? 'Compulsory · owed' : 'Compulsory');
+    if (course.level === 'restricted') reasons.push('Restricted elective');
     if (prefs.useGrades) score.evidence.slice(0, 2).forEach((e) => reasons.push(`${e.name} ${e.grade.toFixed(1)}`));
-    if (score.breakdown.pathway >= 90) reasons.push(`Core ${catalog.pathways[prefs.pathway]} course`);
+    if (score.breakdown.pathway >= 90) reasons.push(`Key ${catalog.pathways[prefs.pathway]} course`);
     interestLabels.slice(0, 2).forEach((l) => reasons.push(l));
     return {
       id: course.id,
       code: course.code,
       name: course.name,
+      nameEl: course.nameEl,
       ects: course.ects,
       level: course.level,
-      path: course.path,
+      semester: course.semester,
+      term: course.term,
+      modules: course.modules.map((m) => ({ id: m, name: catalog.modules[m] })),
+      owed: owedIds(s).has(course.id),
+      taughtInEnglish: Boolean(course.taughtInEnglish),
+      noLectures: course.noLectures,
       icon: course.icon,
       tone: course.tone,
       description: course.description,
       skills: course.skills,
-      schedule: course.schedule,
+      schedule: course.schedule ?? null,
       requires: requirementStatus(s, course),
-      eligible: score.unmet.length === 0,
+      eligible: score.met,
+      pending: score.pending,
       attendance: course.attendance ? { ...course.attendance, priority: attendPriority(course.attendance) } : null,
       fit: score.fit,
       breakdown: score.breakdown,
@@ -79,20 +95,33 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     };
   }
 
-  /** Catalogue courses the student hasn't passed, isn't taking now and doesn't owe. */
-  function openCourses(s) {
-    const taken = new Set([...s.grades.keys(), ...s.profile.enrolled.map((e) => e.id), ...s.profile.owed.map((o) => o.id)]);
-    return catalog.courses.filter((c) => !taken.has(c.id));
+  /**
+   * Courses taught in the student's planning term that they haven't passed and
+   * aren't taking now. Compulsory courses they owe are included (and marked).
+   */
+  function nextTermCourses(s) {
+    const taken = new Set([...s.grades.keys(), ...enrolledIds(s)]);
+    return catalog.courses.filter((c) => !taken.has(c.id) && offeredIn(c, s.profile.planningSeason));
   }
 
   function recommendations(s, prefs) {
-    const courses = openCourses(s);
-    const ranked = rankCourses(courses, prefs, s.grades);
+    const courses = nextTermCourses(s);
+    const inProgress = enrolledIds(s);
+    const owed = owedIds(s);
+    const ranked = rankCourses(courses, prefs, s.grades, inProgress);
+    const plan = suggestPlan(
+      s.profile.degree,
+      ranked.map(({ course, score }) => ({ course, fit: score.fit, met: score.met, owed: owed.has(course.id) })),
+      { yearOfStudy: s.profile.yearOfStudy, term: s.profile.planningTerm }
+    );
+    // Career paths are about the courses a student chooses, so compulsory ones don't count.
+    const choices = courses.filter((c) => c.level !== 'core');
     return {
       prefs,
-      pathways: pathwayFits(courses, prefs, s.grades, Object.keys(catalog.pathways))
+      pathways: pathwayFits(choices, prefs, s.grades, Object.keys(catalog.pathways), inProgress)
         .map((p) => ({ ...p, label: catalog.pathways[p.pathway] })),
-      courses: ranked.map(({ course, score }) => publicCourse(s, course, score, prefs))
+      courses: ranked.map(({ course, score }) => publicCourse(s, course, score, prefs)),
+      plan
     };
   }
 
@@ -106,7 +135,6 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       ects: exam.ects,
       examDate: exam.examDate,
       daysLeft: daysUntil(exam.examDate),
-      lecturer: exam.lecturer,
       pastPapers: exam.pastPapers,
       reason
     };
@@ -117,8 +145,8 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     return [...examsById.values()]
       .filter((e) => examModels.has(e.courseId))
       .map((e) => {
-        const reason = s.profile.enrolled.some((c) => c.id === e.courseId) ? 'enrolled'
-          : s.profile.owed.some((o) => o.id === e.courseId) ? 'resit' : null;
+        const reason = s.profile.owed.some((o) => o.id === e.courseId) ? 'resit'
+          : s.profile.enrolled.some((c) => c.id === e.courseId) ? 'enrolled' : null;
         return reason ? examSummary(e, reason) : null;
       })
       .filter(Boolean)
@@ -207,7 +235,9 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       const s = studentById(parseStudent(body.student, students, defaultStudentId));
       const cacheKey = `advisor:${s.profile.id}:${prefs.pathway}:${prefs.interests.join(',')}:${prefs.useGrades ? 1 : 0}`;
       takeAiQuota(req, cacheKey);
-      const top = recommendations(s, prefs).courses.slice(0, 3);
+      // Matches are the courses the student chooses: electives they can take next term.
+      const top = recommendations(s, prefs).courses.filter((c) => c.level !== 'core' && c.eligible).slice(0, 3);
+      const d = s.profile.degree;
       const facts = {
         student: {
           firstName: s.profile.firstName,
@@ -215,6 +245,12 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
           year: s.profile.year,
           gpa: s.profile.gpa,
           coursesStillOwed: s.profile.owed.map((o) => o.name)
+        },
+        degree: {
+          restrictedElectivesPassed: d.restricted.value,
+          restrictedElectivesNeeded: d.rules.minRestricted,
+          ectsEarned: d.totalEcts.value,
+          ectsNeeded: d.rules.totalEcts
         },
         preferences: {
           pathway: catalog.pathways[prefs.pathway],
@@ -224,7 +260,8 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
         matches: top.map((c) => ({
           courseId: c.id,
           name: c.name,
-          level: c.level,
+          type: catalog.levels[c.level],
+          modules: c.modules.map((m) => m.name),
           fitPercent: c.fit,
           scoreParts: c.breakdown,
           relatedGrades: c.evidence.map((e) => ({ course: e.name, grade: e.grade })),

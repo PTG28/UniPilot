@@ -147,6 +147,7 @@ h1{font-size:30px;line-height:1.2;margin:7px 0}
 .course-row-side{display:flex;align-items:center;gap:15px}
 .fit-large{font-size:13px;color:var(--mint);font-family:var(--display);font-weight:800}
 .fit-large small{display:block;font:9px var(--font);color:#77869e;text-align:center}
+.fit-large.core{color:#a9c4ff;font-size:11px;white-space:nowrap}
 .add-button{background:transparent;border:1px solid #35445c;border-radius:7px;padding:7px 10px;font-size:10px;color:#ccd5e4}
 .add-button.added{color:#79dfb9;border-color:#29594d;background:#162d2c}
 .empty-state{text-align:center;padding:40px;color:#96a2b8;border:1px dashed #344058;border-radius:10px}
@@ -522,6 +523,49 @@ button:disabled{cursor:default;opacity:.55}
 .gpa-result b{font-family:var(--display);font-size:15px}
 .gpa-result .positive{color:var(--mint)}
 .gpa-result .negative{color:var(--amber)}
+/* Degree rules: course types, modules, prerequisites and the requirements card */
+.level-chip{display:inline-block;vertical-align:middle;margin-left:6px;font-size:9px;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:2px 8px}
+.level-chip.core{color:#a9c4ff;background:#1a2a4a}
+.level-chip.restricted{color:#ffc98a;background:#3a2a17}
+.level-chip.elective{color:#aebbd0;background:#1d293d}
+.level-chip.owed{color:#f6b3ba;background:#3a1d24}
+.course-row-tags{flex-wrap:wrap}
+.course-row-tags span.module-tag,.modal-reasons span.module-tag{color:#c5b6ff;background:#221d3d}
+.modal-chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.modal-chips .level-chip{margin-left:0}
+.modal-greek{margin-top:3px!important;color:#6f7d95!important}
+.prereq-intro{margin-bottom:6px}
+.prereq-list{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:4px;font-size:11px;color:#c9d3e2}
+.prereq-list li.ok{color:var(--mint)}
+.prereq-list small{color:#8592a8;margin-left:4px}
+.reason-chip{display:inline-block;font-size:9px;border-radius:20px;padding:1px 7px;margin-right:2px}
+.reason-chip.core{color:#a9c4ff;background:#1a2a4a}
+.reason-chip.restricted{color:#ffc98a;background:#3a2a17}
+.reason-chip.elective{color:#aebbd0;background:#1d293d}
+.planner-suggest button.added{color:#8fa0b8;border-color:#2a3850;background:#141e31}
+.plan-note{font-size:10px;color:#8b98ae;line-height:1.5;margin:10px 2px 0}
+.also-heading{margin-top:20px}
+.also-heading h3{font-size:13px;margin:0}
+.degree-card{padding:18px;margin-top:18px}
+.degree-verdict{font-size:12px;color:#d7deea;margin:0 0 12px;line-height:1.5}
+.degree-verdict b{color:var(--mint)}
+.degree-rows{display:grid;gap:10px}
+.degree-row{display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr minmax(150px,auto);gap:14px;align-items:center;font-size:11px;color:#c9d3e2}
+.degree-row.met .degree-label{color:var(--mint)}
+.degree-bar{position:relative;height:8px;border-radius:8px;background:#1b2639;overflow:hidden}
+.degree-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width .4s}
+.degree-bar i.after{background:#2f5f63}
+.degree-bar i.now{background:var(--mint)}
+.degree-value{text-align:right;color:#8f9cb2;white-space:nowrap}
+.degree-value b{color:var(--text)}
+.degree-row.no-bar .degree-value{grid-column:3}
+.degree-foot{font-size:10px;color:#7d8aa1;margin:12px 0 0;line-height:1.5}
+@media(max-width:760px){
+  .degree-row{grid-template-columns:1fr auto}
+  .degree-bar{grid-column:1/-1;grid-row:2}
+  .degree-row.no-bar .degree-value{grid-column:2}
+  .degree-card .section-heading{flex-direction:column;align-items:flex-start;gap:4px}
+}
 @media(max-width:760px){
   .student-panel.from-top,.student-panel.from-rail{left:12px;right:12px;top:60px;bottom:auto;width:auto}
   .exam-picker{flex-wrap:wrap}

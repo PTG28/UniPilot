@@ -14,7 +14,7 @@ import { join } from 'node:path';
 // Per course: how many records, the seed, and the "true" relationship the
 // sample data is drawn from (the regression should roughly recover it).
 const COURSES = {
-  networks: { records: 160, seed: 20260126, intercept: -2.5, checkin: 4.2, gpa: 0.55, related: 0.25, noise: 0.9 },
+  'communication-networks': { records: 160, seed: 20260126, intercept: -2.5, checkin: 4.2, gpa: 0.55, related: 0.25, noise: 0.9 },
   'theory-of-computation': { records: 140, seed: 20270203, intercept: -3.4, checkin: 5.0, gpa: 0.55, related: 0.3, noise: 1.0 }
 };
 

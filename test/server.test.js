@@ -70,11 +70,18 @@ test('never serves files outside public/', async () => {
 
 test('profile is computed from the transcript', async () => {
   const body = await (await fetch(base + '/api/profile')).json();
-  assert.equal(body.profile.id, 'petros');
-  assert.equal(body.profile.passedCourses, 28);
-  assert.equal(body.profile.passedEcts, 168);
-  assert.equal(body.profile.owed[0].id, 'theory-of-computation');
-  assert.deepEqual(body.exams.map((e) => [e.courseId, e.reason]), [['networks', 'enrolled'], ['theory-of-computation', 'resit']]);
+  const p = body.profile;
+  assert.equal(p.id, 'petros');
+  assert.equal(p.passedCourses, 26);
+  assert.equal(p.passedEcts, 180);
+  assert.equal(p.requiredEcts, 240);
+  assert.equal(p.gpa, 7.71); // AUEB: plain average of course grades
+  assert.deepEqual(p.owed.map((o) => [o.id, o.level, o.term]), [['theory-of-computation', 'core', 'spring']]);
+  assert.deepEqual([p.degree.core.value, p.degree.core.required, p.degree.restricted.value], [21, 22, 5]);
+  assert.deepEqual(p.degree.core.missing.map((m) => [m.id, m.status]), [['theory-of-computation', 'owed']]);
+  assert.deepEqual(body.exams.map((e) => [e.courseId, e.reason]), [['theory-of-computation', 'resit']]);
+  assert.deepEqual(body.meta.rules.minRestricted, 4);
+  assert.equal(Object.keys(body.meta.modules).length, 8);
 });
 
 test('each sample student gets their own profile and exams', async () => {
@@ -84,33 +91,90 @@ test('each sample student gets their own profile and exams', async () => {
 
   const eleni = await (await fetch(base + '/api/profile?student=eleni')).json();
   assert.equal(eleni.profile.owed[0].id, 'operating-systems');
-  assert.deepEqual(eleni.exams.map((e) => e.courseId), ['networks']);
+  assert.equal(eleni.profile.degree.language.met, false);
+  assert.deepEqual(eleni.exams.map((e) => [e.courseId, e.reason]), [['communication-networks', 'enrolled']]);
 
+  // Dimitris is retaking Communication Networks now and still owes Theory of Computation: two resits.
   const dimitris = await (await fetch(base + '/api/profile?student=dimitris')).json();
-  assert.deepEqual(dimitris.exams.map((e) => [e.courseId, e.reason]), [['networks', 'resit'], ['theory-of-computation', 'enrolled']]);
+  assert.deepEqual(dimitris.exams.map((e) => [e.courseId, e.reason]), [['communication-networks', 'resit'], ['theory-of-computation', 'resit']]);
+  assert.deepEqual(dimitris.profile.degree.core.missing.map((m) => [m.id, m.status]), [['theory-of-computation', 'owed'], ['communication-networks', 'retaking']]);
 
   for (const q of ['student=nobody', 'student=', 'student=petros&admin=1']) {
     assert.equal((await fetch(`${base}/api/profile?${q}`)).status, 400, q);
   }
 });
 
+const recs = async (query) => (await fetch(`${base}/api/recommendations?${query}`)).json();
+const electivesOf = (body) => body.courses.filter((c) => c.level !== 'core' && c.eligible);
+
 test('recommendations follow the chosen pathway', async () => {
-  const sec = await (await fetch(base + '/api/recommendations?pathway=security&interests=puzzles,systems&grades=1')).json();
-  const data = await (await fetch(base + '/api/recommendations?pathway=data&interests=data&grades=1')).json();
-  assert.equal(sec.courses[0].path, 'security');
-  assert.equal(data.courses[0].path, 'data');
-  assert.equal(sec.courses.length, 10);
-  assert.ok(sec.courses.every((c) => typeof c.attendance.priority === 'number'));
+  const sec = await recs('student=eleni&pathway=security&interests=&grades=0');
+  const data = await recs('student=eleni&pathway=data&interests=&grades=0');
+  // Module 8 is Cybersecurity, module 1 Data Science and Machine Learning.
+  assert.ok(electivesOf(sec).slice(0, 3).every((c) => c.modules.some((m) => m.id === 8)));
+  assert.ok(electivesOf(data).slice(0, 3).every((c) => c.modules.some((m) => m.id === 1)));
+  assert.equal(sec.pathways[0].pathway, 'security');
+  assert.ok(sec.courses.filter((c) => c.schedule).every((c) => typeof c.attendance.priority === 'number'));
 });
 
-test('courses with unmet prerequisites are ranked after the ones you can take', async () => {
-  const body = await (await fetch(base + '/api/recommendations?student=eleni&pathway=security&interests=puzzles,systems&grades=1')).json();
-  const firstBlocked = body.courses.findIndex((c) => !c.eligible);
-  assert.ok(firstBlocked > 0);
-  assert.ok(body.courses.slice(firstBlocked).every((c) => !c.eligible));
-  const cyber = body.courses.find((c) => c.id === 'cybersecurity');
-  assert.equal(cyber.eligible, false);
-  assert.deepEqual(cyber.requires, [{ id: 'operating-systems', name: 'Operating Systems', status: 'not passed yet' }]);
+test('only next term\'s courses the student still needs are suggested', async () => {
+  const data = loadData(join(root, 'data'));
+  const petros = data.students.get('petros');
+  const body = await recs('student=petros&pathway=security&interests=&grades=1');
+  assert.ok(body.courses.length > 10);
+  for (const c of body.courses) {
+    assert.ok(['spring', 'both'].includes(c.term), `${c.id} is not taught in Spring 2027`);
+    assert.ok(!petros.grades.has(c.id), `${c.id} is already passed`);
+    assert.ok(!petros.profile.enrolled.some((e) => e.id === c.id), `${c.id} is being taken now`);
+  }
+  // The compulsory course he owes is taught in spring, so it is suggested and marked.
+  const toc = body.courses.find((c) => c.id === 'theory-of-computation');
+  assert.deepEqual([toc.level, toc.owed, toc.eligible], ['core', true, true]);
+});
+
+test('prerequisites: one passed course is enough, and blocked courses come last', async () => {
+  const eleni = await recs('student=eleni&pathway=data&interests=&grades=1');
+  const groups = eleni.courses.map((c) => (c.eligible ? 0 : c.pending ? 1 : 2));
+  assert.deepEqual(groups, [...groups].sort((a, b) => a - b));
+  // Data Analysis needs Statistics in Informatics, which Eleni is taking now.
+  const analysis = eleni.courses.find((c) => c.id === 'data-analysis');
+  assert.deepEqual([analysis.eligible, analysis.pending], [false, true]);
+  assert.deepEqual(analysis.requires.map((r) => [r.id, r.status]), [['statistics-in-informatics', 'in progress']]);
+
+  const dimitris = await recs('student=dimitris&pathway=data&interests=&grades=1');
+  const blocked = dimitris.courses.find((c) => c.id === 'data-analysis');
+  assert.deepEqual([blocked.eligible, blocked.pending], [false, false]);
+  // Network Performance needs Probability or Communication Networks: Probability is enough.
+  const perf = dimitris.courses.find((c) => c.id === 'network-performance');
+  assert.deepEqual(perf.requires.map((r) => [r.id, r.status]), [['probability', 'passed'], ['communication-networks', 'in progress']]);
+  assert.equal(perf.eligible, true);
+});
+
+test('the suggested plan follows the degree rules', async () => {
+  // Petros: compulsory course owed, 4 restricted done, 60 ECTS left: finish in one term if possible.
+  const petros = await recs('student=petros&pathway=security&interests=&grades=1');
+  assert.deepEqual(petros.plan.courses[0], { id: 'theory-of-computation', reason: 'owed' });
+  assert.equal(petros.plan.afterPlan.ectsStillNeeded, 0);
+
+  // Eleni: owes Operating Systems, still needs Distributed Systems and 3 restricted electives.
+  const eleni = await recs('student=eleni&pathway=data&interests=data&grades=1');
+  const reasons = eleni.plan.courses.map((c) => c.reason);
+  assert.deepEqual(reasons.slice(0, 2), ['owed', 'core']);
+  assert.deepEqual(eleni.plan.courses.slice(0, 2).map((c) => c.id), ['operating-systems', 'distributed-systems']);
+  assert.ok(reasons.slice(2).every((r) => r === 'restricted'));
+  assert.equal(eleni.plan.ects, 30);
+  assert.equal(eleni.plan.afterPlan.restrictedStillNeeded, 1);
+
+  for (const body of [petros, eleni, await recs('student=dimitris&pathway=software&interests=building&grades=1')]) {
+    const picked = body.plan.courses.map((p) => body.courses.find((c) => c.id === p.id));
+    assert.ok(picked.every((c) => c.eligible && !c.noLectures));
+    assert.ok(picked.length <= body.plan.advisedMaxCourses);
+    assert.equal(picked.reduce((s, c) => s + c.ects, 0), body.plan.ects);
+    assert.ok(body.plan.ects <= body.plan.maxEcts);
+    for (const a of picked) for (const b of picked) {
+      if (a !== b && a.schedule && b.schedule) assert.ok(a.schedule.day !== b.schedule.day || a.schedule.end <= b.schedule.start || b.schedule.end <= a.schedule.start, `${a.id} clashes with ${b.id}`);
+    }
+  }
 });
 
 test('rejects bad recommendation queries', async () => {
@@ -120,12 +184,12 @@ test('rejects bad recommendation queries', async () => {
 });
 
 test('check-in answers stay on the server until graded', async () => {
-  const exam = await (await fetch(base + '/api/exams/networks')).json();
+  const exam = await (await fetch(base + '/api/exams/communication-networks')).json();
   assert.equal(exam.questions.length, 12);
   assert.ok(exam.questions.every((q) => !('correct' in q) && !('explain' in q)));
   assert.deepEqual([...new Set(exam.questions.map((q) => q.difficulty))].sort(), ['easy', 'hard', 'medium']);
 
-  const res = await post('/api/exams/networks/check', { answers: answerKey('networks') });
+  const res = await post('/api/exams/communication-networks/check', { answers: answerKey('communication-networks') });
   const result = await res.json();
   assert.equal(result.correctCount, 12);
   assert.equal(result.readiness, 100);
@@ -145,7 +209,7 @@ test('the second course has its own check-in and model', async () => {
 });
 
 test('validates check-in bodies strictly', async () => {
-  const key = answerKey('networks');
+  const key = answerKey('communication-networks');
   const cases = [
     [{ answers: [0, 1] }, 400],
     [{ answers: [...key.slice(0, 11), 9] }, 400],
@@ -157,12 +221,12 @@ test('validates check-in bodies strictly', async () => {
     ['not json', 400]
   ];
   for (const [body, status] of cases) {
-    assert.equal((await post('/api/exams/networks/check', body)).status, status, JSON.stringify(body));
+    assert.equal((await post('/api/exams/communication-networks/check', body)).status, status, JSON.stringify(body));
   }
   assert.equal((await post('/api/exams/nope/check', { answers: [] })).status, 404);
-  const big = await post('/api/exams/networks/check', JSON.stringify({ answers: [0], pad: 'A'.repeat(10_000) }));
+  const big = await post('/api/exams/communication-networks/check', JSON.stringify({ answers: [0], pad: 'A'.repeat(10_000) }));
   assert.equal(big.status, 413);
-  const wrongType = await fetch(base + '/api/exams/networks/check', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' });
+  const wrongType = await fetch(base + '/api/exams/communication-networks/check', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' });
   assert.equal(wrongType.status, 415);
 });
 
@@ -171,9 +235,11 @@ test('AI routes build facts on the server and are rate limited per visitor', asy
   assert.equal(res.status, 200);
   const { facts } = aiCalls.at(-1);
   assert.equal(facts.matches.length, 3);
-  assert.ok(facts.matches[0].relatedGrades.length > 0);
+  assert.ok(facts.matches.every((m) => m.type !== 'Compulsory'), 'matches are courses the student chooses');
+  assert.ok(facts.matches.some((m) => m.relatedGrades.length > 0));
+  assert.deepEqual([facts.degree.restrictedElectivesNeeded, facts.degree.ectsNeeded], [4, 240]);
 
-  const plan = await post('/api/ai/study-plan/networks', { answers: missFirst('networks', 2) });
+  const plan = await post('/api/ai/study-plan/communication-networks', { answers: missFirst('communication-networks', 2) });
   assert.equal(plan.status, 200);
   const transport = aiCalls.at(-1).facts.checkin.topics.find((t) => t.topic === 'TCP & UDP');
   assert.equal(transport.questionsRight, '0/2');
@@ -194,23 +260,20 @@ test('rejects unknown methods and routes', async () => {
   assert.equal((await fetch(base + '/', { method: 'DELETE' })).status, 405);
 });
 
-test('never suggests a course the student has passed, is taking or still owes', async () => {
+test('the planner never suggests a course twice, even if the catalogue lists it twice', async () => {
   const data = loadData(join(root, 'data'));
   const petros = data.students.get('petros');
-  const passedId = [...petros.grades.keys()][0];
-  const template = data.catalog.courses[0];
-  data.catalog.courses.push(
-    { ...template, id: passedId },
-    { ...template, id: petros.profile.enrolled[0].id },
-    { ...template, id: petros.profile.owed[0].id }
-  );
+  const spring = data.catalog.courses.find((c) => c.term === 'spring' && c.level === 'elective');
+  const passedId = [...petros.grades.keys()].find((id) => data.catalog.byId.get(id)?.term === 'spring');
+  data.catalog.courses.push({ ...spring, id: passedId });
   const other = createServer(createApp({ data, ai: fakeAi({ configured: false }), staticFiles: new Map() }));
   await new Promise((resolve) => other.listen(0, '127.0.0.1', resolve));
   try {
-    const res = await fetch(`http://127.0.0.1:${other.address().port}/api/recommendations?pathway=security&interests=&grades=1`);
-    const ids = (await res.json()).courses.map((c) => c.id);
-    assert.equal(ids.length, 10);
-    for (const id of [passedId, petros.profile.enrolled[0].id, petros.profile.owed[0].id]) assert.ok(!ids.includes(id), id);
+    const body = await (await fetch(`http://127.0.0.1:${other.address().port}/api/recommendations?pathway=data&interests=&grades=1`)).json();
+    const ids = body.courses.map((c) => c.id);
+    assert.ok(!ids.includes(passedId), passedId);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(new Set(body.plan.courses.map((c) => c.id)).size, body.plan.courses.length);
   } finally {
     other.close();
   }

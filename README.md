@@ -2,10 +2,16 @@
 
 UniPilot is an extension for the **Uni Students** app. Uni Students shows which courses a student passed or failed each semester. UniPilot reads those grades and adds AI guidance, with Emile as its mascot:
 
+- **The real AUEB Computer Science programme** (Studies Guide 2026–27): all 68 courses with their codes, semesters, ECTS, type (compulsory, restricted elective, elective), the 8 modules and the prerequisites. UniPilot follows the degree rules:
+  - all **22 compulsory** courses;
+  - at least **4 restricted electives** (orange in the guide);
+  - at least **64 ECTS** from restricted electives and electives, and **240 ECTS** in total (courses from other departments count up to 24);
+  - a **C2 certificate or English IV**;
+  - a course with prerequisites needs **one** of them passed in an earlier semester.
 - **Course recommender** (Overview, Course explorer, AI advisor):
-  - Ranks next term's electives by a *fit score*, computed from the student's grades in related courses, their chosen pathway and their interests.
+  - Ranks the courses taught **next term** (spring courses for Spring 2027) by a *fit score*, computed from the student's grades in related courses, their chosen pathway and their interests.
   - Every score is broken down and explained.
-  - Courses whose prerequisites the student hasn't passed are listed last, with the reason.
+  - Courses whose prerequisites the student hasn't passed are listed last, with the reason; courses that open if the student passes a course they are taking now come just before them.
 - **Exam readiness model** (Exam coach):
   - Covers every course the student has an exam in, including resits.
   - A 12-question check-in (easy, medium and hard) on the topics that appear most in past papers feeds a regression model trained on past students' results.
@@ -13,9 +19,11 @@ UniPilot is an extension for the **Uni Students** app. Uni Students shows which 
   - It shows what to revise for each weak topic, and keeps a history of past check-ins.
 - **Claude-written guidance**: Claude (Anthropic's model) turns those computed facts into a personal explanation of each recommended course and a day-by-day study plan. Without an API key, the app still works and shows rule-based text instead.
 - **Semester planner**:
-  - Add and remove courses, and see the ECTS total against the 24–30 range.
+  - A **plan for next term that follows the degree rules**: compulsory courses the student owes, then compulsory courses not taken yet, then restricted electives until there are 4, then the best-fitting electives. Each course says why it is there. "Use this plan" copies it.
+  - Add and remove courses; warnings for the yearly ECTS limit, more than 6 courses, missing prerequisites and compulsory courses left out.
+  - A **degree requirements** card: each rule now, after this term, and after the plan.
   - A Monday–Friday timetable, plus a suggestion of **which lecture to attend when two clash**, based on past students' feedback.
-  - A **what-if GPA** calculator, missing prerequisites and courses still owed.
+  - A **what-if GPA** calculator (AUEB's GPA is the plain average of course grades).
 - **Demo students**: three sample students (open the menu from the profile or the avatar). In the real product, students would sign in through Uni Students.
 
 Each student's choices, plan and check-in history are saved in the browser.
@@ -57,7 +65,7 @@ Open **http://unipilot.localhost:4317**. The dev server restarts when you change
 npm test
 ```
 
-runs 28 tests: the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, AI routes with a fake AI).
+runs 38 tests: the degree rules and the suggested plan, the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, AI routes with a fake AI).
 
 ## How the AI works
 
@@ -67,27 +75,46 @@ For each course:
 
 | Part | Weight (grades on) | Weight (grades off) | How it is scored (0–1) |
 | --- | --- | --- | --- |
-| Pathway | 0.45 | 0.60 | How central the course is to the chosen path (`pathways` in `data/courses.json`) |
+| Pathway | 0.45 | 0.60 | How central the course is to the chosen path: the best of its modules (`pathwayModules` in `data/courses.json`; e.g. Cybersecurity → module 8 = 1, Systems and Networks = 0.6) |
 | Grades | 0.35 | 0 | Weighted average of the student's grades in the courses it builds on (`basedOn`), 5/10 → 0, 10/10 → 1 |
 | Interests | 0.20 | 0.40 | Share of the chosen interests the course matches |
 
 `fit = 100 × weighted sum`.
 
-The Overview's "next direction" is the pathway whose top three courses have the highest average fit. Courses the student has passed, is taking or owes are never suggested. Courses with a prerequisite the student hasn't passed (`requires` in `data/courses.json`) are ranked after the ones they can take.
+Courses that build on a prerequisite (`requires`) use it with double weight in the grades part.
 
-### 2. Exam readiness model (`src/predictor.js`)
+The Overview's "next direction" is the pathway whose top three non-compulsory courses have the highest average fit. Only courses taught in the planning term are ranked; courses the student has passed or is taking now are never suggested, while a compulsory course they owe is suggested again (marked "You owe it"). Courses are grouped: prerequisites met first, then "opens if you pass a course you are taking now", then blocked.
+
+### 2. Degree rules and the suggested plan (`src/degree.js`)
+
+The rules come from the guide and live in `programme.rules` in `data/courses.json`:
+
+| Rule | Value |
+| --- | --- |
+| Compulsory courses | all 22 |
+| Restricted electives | at least 4 of 10 |
+| ECTS from restricted electives + electives | at least 64 |
+| Total ECTS | at least 240 (other departments' courses count up to 24) |
+| Language | C2 certificate or English IV |
+| Most ECTS a term | 38 / 46 / 54 / 60 in years 1 / 2 / 3 / 4+ |
+| Courses a term | at most 6 advised |
+| Module | 5 of its courses (optional; a course counts for one module) |
+
+`degreeProgress` works out each rule now and after the current term. `suggestPlan` picks next term's courses in this order: owed compulsory, other compulsory, restricted electives while fewer than 4, then the best fits. It only takes courses whose prerequisites are met, skips timetable clashes and courses without lectures (thesis, project), and stays within 6 courses and the yearly ECTS limit. The target is 30 ECTS, or everything left to graduate when that fits in one term.
+
+### 3. Exam readiness model (`src/predictor.js`)
 
 - **Readiness** = share of typical exam content answered correctly. Each question is weighted by how many of the last 10 papers asked about its topic. There are 12 questions per course: 2 per topic, marked easy, medium or hard.
 - **Predicted grade**: one ordinary least-squares regression per course, trained when the server starts on `data/exam-history.json`:
   `grade = b0 + b1·readiness + b2·GPA + b3·average grade in related courses`.
-  - Computer Networks: 160 past students, R² ≈ 0.67.
+  - Communication Networks: 160 past students, R² ≈ 0.67.
   - Theory of Computation: 140 past students, R² ≈ 0.62.
 - **Chance to pass** = P(grade ≥ 5), assuming the model's errors are normally distributed with the standard deviation left over after fitting (≈ 1 grade point).
 - **What would move your grade most**: the model's prediction if each weak topic were fully mastered. Each weak topic also names the textbook section to read (`read` in `data/exams.json`).
 
 The exam page has a "How this prediction works" section showing the fitted formula.
 
-### 3. Which lecture to attend (`src/planner.js`)
+### 4. Which lecture to attend (`src/planner.js`)
 
 When two planned courses meet at the same time, each gets an "attend in person" score:
 - start from the share of past students who say its lectures are essential;
@@ -95,7 +122,7 @@ When two planned courses meet at the same time, each gets an "attend in person" 
 
 The planner suggests attending the course with the higher score; a tie goes to the course with the higher fit. It also says how to catch up on the other course (recordings, notes rating). The feedback figures are in `attendance` in `data/courses.json`.
 
-### 4. Claude (`src/ai.js`)
+### 5. Claude (`src/ai.js`)
 
 - The server builds the facts itself (scores, grades, missed topics, days left); the browser only sends its choices or its answers, which are validated. Claude is told to use only those facts.
 - Model: `claude-opus-5-5` (change with `ANTHROPIC_MODEL`), effort `low`, JSON output that must match a schema, server-side refusal fallback turned on.
@@ -108,12 +135,12 @@ The planner suggests attending the course with the higher score; a tie goes to t
 | --- | --- | --- |
 | GET | `/api/health` | Server and AI status |
 | GET | `/api/students` | The sample students to choose from |
-| GET | `/api/profile?student=petros` | Dashboard data computed from the transcript, plus the student's exams |
-| GET | `/api/recommendations?student=petros&pathway=security&interests=puzzles,systems&grades=1` | Ranked courses with fit breakdown, prerequisites and lecture feedback |
+| GET | `/api/profile?student=petros` | Dashboard data and degree progress computed from the transcript, the student's exams, and the degree rules |
+| GET | `/api/recommendations?student=petros&pathway=security&interests=puzzles,systems&grades=1` | Next term's courses ranked, with type, modules, fit breakdown, prerequisites and lecture feedback, plus the suggested `plan` |
 | POST | `/api/ai/advisor` | `{student, pathway, interests, useGrades}` → Claude's explanations |
-| GET | `/api/exams/networks` | Check-in questions (answers stay on the server); also `/api/exams/theory-of-computation` |
-| POST | `/api/exams/networks/check` | `{student, answers: [..]}` → readiness, predicted grade, pass chance, per-topic results |
-| POST | `/api/ai/study-plan/networks` | `{student, answers: [..]}` → Claude's study plan |
+| GET | `/api/exams/communication-networks` | Check-in questions (answers stay on the server); also `/api/exams/theory-of-computation` |
+| POST | `/api/exams/communication-networks/check` | `{student, answers: [..]}` → readiness, predicted grade, pass chance, per-topic results |
+| POST | `/api/ai/study-plan/communication-networks` | `{student, answers: [..]}` → Claude's study plan |
 
 `student` is optional everywhere; without it the first sample student is used. An unknown student id is rejected with 400.
 
@@ -123,10 +150,11 @@ The planner suggests attending the course with the higher score; a tie goes to t
 server.js            entry point (Hostinger "Entry file")
 src/app.js           routes
 src/recommender.js   course fit scores and prerequisite ordering
+src/degree.js        AUEB degree rules, prerequisites, progress and the suggested plan
 src/predictor.js     regression model and check-in grading
 src/planner.js       which lecture to attend when two courses clash
 src/ai.js            Claude calls, cache and daily limit
-src/data.js          loads data/ and computes GPA, progress, owed courses
+src/data.js          loads data/ and computes GPA, degree progress, owed courses
 src/http.js          security headers, JSON body limit, static files, rate limiter
 src/validate.js      strict input validation
 public/              front end (index.html, app.js, styles.css, favicon, Emile images)
@@ -138,10 +166,12 @@ test/                node:test tests
 
 ## Sample data
 
-Everything in `data/` is sample content for the demo:
+`data/courses.json` is the **real** AUEB Computer Science programme from the Undergraduate Studies Guide 2026–27 (pages 24–27, 31 and 33): course codes, Greek and English names, semesters, ECTS, type, modules, prerequisites and the degree rules.
+
+The rest is sample content for the demo:
 
 - the three transcripts in `data/students/` stand in for the Uni Students sync;
-- the lecture feedback (`attendance`) and the course codes and times in `courses.json` are made up;
+- in `courses.json`, the descriptions, skills, interests, the weekly time of each spring course and the lecture feedback (`attendance`) are made up;
 - `exam-history.json` is synthetic (seeded, reproducible: `npm run generate:history`).
 
 Edit the JSON files to change the students, courses, exam dates or questions. A new file in `data/students/` adds a student. The server picks up changes on restart.

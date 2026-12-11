@@ -65,3 +65,16 @@ test('courses with unmet prerequisites rank after the ones you can take', () => 
   assert.deepEqual(ranked.at(-1).score.unmet, ['networks']);
   assert.ok(ranked.at(-1).score.fit > ranked[0].score.fit, 'its fit is still the highest, it is just not available yet');
 });
+
+test('one passed prerequisite is enough; courses that open after this term rank before blocked ones', () => {
+  const prefs = { pathway: 'security', interests: [], useGrades: false };
+  const oneOf = { ...catalog[1], id: 'one-of', requires: ['networks', 'os'] };
+  const pending = { ...catalog[0], id: 'pending', requires: ['networks'] };
+  const blocked = { ...catalog[0], id: 'blocked', requires: ['compilers'] };
+  const ranked = rankCourses([blocked, pending, oneOf], prefs, grades, new Set(['networks']));
+  assert.deepEqual(ranked.map((r) => [r.course.id, r.score.met, r.score.pending]), [
+    ['one-of', true, false], // passed os, one of the two
+    ['pending', false, true], // networks is being taken now
+    ['blocked', false, false]
+  ]);
+});

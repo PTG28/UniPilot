@@ -1,5 +1,63 @@
 {
-  "_note": "Elective courses on offer for the planning term. 'pathways' is how central the course is to each career path (0-1); 'basedOn' lists completed courses whose grades predict success, with a weight. 'requires' lists prerequisites that must be passed. 'attendance' is sample feedback from past students: lecturesEssential = % who said attending the lectures was essential.",
+  "_source": "AUEB Department of Informatics, Undergraduate Studies Guide 2026–27 (Greek version, which applies where the two differ): course table on pages 25–27, course levels and prerequisites on page 24, registration limits on page 31, degree requirements on page 33.",
+  "_note": "Official fields: code, names, level (core = ΥΠ, restricted = ΕΠ, elective = Ε), semester, ects, modules, requires. \"requires\" lists the prerequisites; the guide asks for ONE of them to be passed in an earlier semester. Sample fields (not from the guide): description, skills, interests, basedOn, schedule (one weekly slot) and attendance (past students' feedback).",
+  "programme": {
+    "university": "Athens University of Economics and Business",
+    "department": "Computer Science",
+    "rules": {
+      "coreCourses": 22,
+      "minRestricted": 4,
+      "minElectiveEcts": 64,
+      "totalEcts": 240,
+      "maxFreeElectiveEcts": 24,
+      "maxEctsByYear": {
+        "1": 38,
+        "2": 46,
+        "3": 54,
+        "4": 60
+      },
+      "advisedMaxCourses": 6,
+      "moduleCourses": 5
+    }
+  },
+  "levels": {
+    "core": "Compulsory",
+    "restricted": "Restricted elective",
+    "elective": "Elective"
+  },
+  "modules": {
+    "1": "Data Science and Machine Learning",
+    "2": "Operations Research",
+    "3": "Applied Mathematics",
+    "4": "Theoretical Computer Science",
+    "5": "Systems and Networks",
+    "6": "Software Systems",
+    "7": "Data and Knowledge Management",
+    "8": "Cybersecurity"
+  },
+  "pathways": {
+    "security": "Cybersecurity",
+    "software": "Software development",
+    "data": "Data & AI"
+  },
+  "pathwayModules": {
+    "security": {
+      "4": 0.3,
+      "5": 0.6,
+      "8": 1
+    },
+    "software": {
+      "5": 0.5,
+      "6": 1,
+      "7": 0.6
+    },
+    "data": {
+      "1": 1,
+      "2": 0.3,
+      "3": 0.4,
+      "7": 0.7
+    }
+  },
   "interests": {
     "puzzles": "Solving puzzles",
     "building": "Building things",
@@ -7,177 +65,1822 @@
     "data": "Working with data",
     "people": "Helping people"
   },
-  "pathways": {
-    "security": "Cybersecurity",
-    "software": "Software development",
-    "data": "Data & AI"
-  },
   "courses": [
     {
-      "id": "cybersecurity", "code": "CS341", "name": "Cybersecurity Fundamentals", "ects": 6, "level": "Intermediate",
-      "path": "security", "icon": "CY", "tone": "violet",
-      "description": "Explore how digital systems are attacked and defended, from secure design to practical threat analysis.",
-      "skills": ["Threat modelling", "Secure design", "Privacy"],
-      "schedule": { "day": "Tue", "start": "14:00", "end": "16:00" },
-      "requires": ["operating-systems"],
-      "attendance": { "lecturesEssential": 72, "recorded": false, "notesRating": 3.8, "responses": 58 },
-      "pathways": { "security": 1.0, "software": 0.45, "data": 0.35 },
-      "interests": ["puzzles", "systems", "people"],
-      "basedOn": [
-        { "id": "operating-systems", "weight": 2 },
-        { "id": "systems-programming", "weight": 2 },
-        { "id": "computer-architecture", "weight": 1 },
-        { "id": "discrete-math", "weight": 1 }
+      "id": "discrete-mathematics",
+      "code": "3117",
+      "name": "Discrete Mathematics",
+      "nameEl": "Διακριτά Μαθηματικά",
+      "level": "core",
+      "semester": 1,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "intro-computer-science",
+      "code": "3135",
+      "name": "Introduction to Computer Science",
+      "nameEl": "Εισαγωγή στην Επιστήμη των Υπολογιστών",
+      "abbr": "ΕΕΥ",
+      "level": "core",
+      "semester": 1,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "intro-economics",
+      "code": "3151",
+      "name": "Introduction to Economics",
+      "nameEl": "Εισαγωγή στην Οικονομική Επιστήμη",
+      "level": "core",
+      "semester": 1,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "intro-programming",
+      "code": "3125",
+      "name": "Introduction to Computer Programming",
+      "nameEl": "Εισαγωγή στον Προγραμματισμό Υπολογιστών",
+      "abbr": "PYTHON",
+      "level": "core",
+      "semester": 1,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "mathematics-1",
+      "code": "3119",
+      "name": "Mathematics I",
+      "nameEl": "Μαθηματικά Ι",
+      "level": "core",
+      "semester": 1,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "intro-management",
+      "code": "3254",
+      "name": "Introduction to Management",
+      "nameEl": "Εισαγωγή στη Διοίκηση Επιχειρήσεων",
+      "level": "core",
+      "semester": 2,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "description": "How organisations plan, decide and lead, from strategy to day-to-day management.",
+      "skills": [
+        "Planning",
+        "Organisations",
+        "Leadership"
+      ],
+      "interests": [
+        "people"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 47,
+        "recorded": false,
+        "notesRating": 3.7,
+        "responses": 31
+      }
+    },
+    {
+      "id": "mathematics-2",
+      "code": "3214",
+      "name": "Mathematics II",
+      "nameEl": "Μαθηματικά ΙΙ",
+      "level": "core",
+      "semester": 2,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "description": "Calculus of several variables and linear algebra: the maths behind optimisation, graphics and machine learning.",
+      "skills": [
+        "Multivariable calculus",
+        "Matrices"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 38,
+        "recorded": false,
+        "notesRating": 4.7,
+        "responses": 73
+      }
+    },
+    {
+      "id": "probability",
+      "code": "3311",
+      "name": "Probability",
+      "nameEl": "Πιθανότητες",
+      "level": "core",
+      "semester": 2,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "description": "Random events, distributions and expected values: the base for statistics, networks and AI.",
+      "skills": [
+        "Distributions",
+        "Expectation"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 62,
+        "recorded": false,
+        "notesRating": 4.1,
+        "responses": 38
+      }
+    },
+    {
+      "id": "programming-java",
+      "code": "3222",
+      "name": "Computer Programming in Java",
+      "nameEl": "Προγραμματισμός Υπολογιστών με JAVA",
+      "abbr": "JAVA",
+      "level": "core",
+      "semester": 2,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "description": "Object-oriented programming in Java: classes, inheritance, collections and testing.",
+      "skills": [
+        "Java",
+        "OOP"
+      ],
+      "interests": [
+        "building"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 46,
+        "recorded": false,
+        "notesRating": 3.8,
+        "responses": 40
+      }
+    },
+    {
+      "id": "digital-system-design",
+      "code": "3262",
+      "name": "Digital System Design",
+      "nameEl": "Σχεδίαση Ψηφιακών Συστημάτων",
+      "level": "core",
+      "semester": 2,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "description": "How a computer works at the level of logic gates: circuits, arithmetic units and memory.",
+      "skills": [
+        "Logic circuits",
+        "Boolean algebra"
+      ],
+      "interests": [
+        "systems",
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 75,
+        "recorded": false,
+        "notesRating": 3.4,
+        "responses": 54
+      }
+    },
+    {
+      "id": "data-structures",
+      "code": "3335",
+      "name": "Data Structures",
+      "nameEl": "Δομές Δεδομένων",
+      "abbr": "ΔΔ",
+      "level": "core",
+      "semester": 3,
+      "ects": 7,
+      "modules": [],
+      "requires": [
+        "intro-programming",
+        "programming-java"
       ]
     },
     {
-      "id": "databases", "code": "CS302", "name": "Database Systems", "ects": 6, "level": "Intermediate",
-      "path": "data", "icon": "DB", "tone": "indigo",
-      "description": "Design reliable data models, query complex datasets, and build the foundations behind modern applications.",
-      "skills": ["Data modelling", "SQL", "Transactions"],
-      "schedule": { "day": "Mon", "start": "10:00", "end": "12:00" },
-      "requires": ["data-structures"],
-      "attendance": { "lecturesEssential": 81, "recorded": false, "notesRating": 3.4, "responses": 64 },
-      "pathways": { "security": 0.45, "software": 0.75, "data": 0.95 },
-      "interests": ["data", "building", "systems"],
-      "basedOn": [
-        { "id": "data-structures", "weight": 2 },
-        { "id": "discrete-math", "weight": 1 },
-        { "id": "information-systems", "weight": 1 }
+      "id": "computer-systems-organization",
+      "code": "3365",
+      "name": "Computer Systems Organization",
+      "nameEl": "Οργάνωση Συστημάτων Υπολογιστών",
+      "abbr": "ΟΣΥ",
+      "level": "core",
+      "semester": 3,
+      "ects": 7,
+      "modules": [],
+      "requires": [
+        "intro-computer-science",
+        "digital-system-design"
       ]
     },
     {
-      "id": "software-engineering", "code": "CS318", "name": "Software Engineering", "ects": 6, "level": "Intermediate",
-      "path": "software", "icon": "{ }", "tone": "blue",
-      "description": "Work through the full product lifecycle: requirements, architecture, teamwork, testing, and delivery.",
-      "skills": ["Requirements", "Architecture", "Testing"],
-      "schedule": { "day": "Thu", "start": "09:00", "end": "11:00" },
-      "requires": ["oop"],
-      "attendance": { "lecturesEssential": 55, "recorded": true, "notesRating": 4.1, "responses": 47 },
-      "pathways": { "security": 0.4, "software": 1.0, "data": 0.45 },
-      "interests": ["building", "people"],
-      "basedOn": [
-        { "id": "oop", "weight": 2 },
-        { "id": "data-structures", "weight": 1 },
-        { "id": "programming-languages", "weight": 1 },
-        { "id": "information-systems", "weight": 1 }
+      "id": "programming-cpp",
+      "code": "3321",
+      "name": "Computer Programming in C++",
+      "nameEl": "Προγραμματισμός Υπολογιστών με C++",
+      "abbr": "C++",
+      "level": "core",
+      "semester": 3,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "intro-programming",
+        "programming-java"
       ]
     },
     {
-      "id": "machine-learning", "code": "CS360", "name": "Introduction to Machine Learning", "ects": 6, "level": "Advanced",
-      "path": "data", "icon": "ML", "tone": "amber",
-      "description": "Teach computers to learn patterns from examples and evaluate when a model can be trusted.",
-      "skills": ["Python", "Statistics", "Model evaluation"],
-      "schedule": { "day": "Fri", "start": "11:00", "end": "13:00" },
-      "requires": ["probability", "linear-algebra"],
-      "attendance": { "lecturesEssential": 68, "recorded": true, "notesRating": 4.4, "responses": 52 },
-      "pathways": { "security": 0.3, "software": 0.5, "data": 1.0 },
-      "interests": ["data", "puzzles"],
-      "basedOn": [
-        { "id": "linear-algebra", "weight": 2 },
-        { "id": "probability", "weight": 2 },
-        { "id": "artificial-intelligence", "weight": 2 },
-        { "id": "statistics", "weight": 1 },
-        { "id": "calculus-2", "weight": 1 }
+      "id": "computational-mathematics",
+      "code": "3230",
+      "name": "Computational Mathematics",
+      "nameEl": "Υπολογιστικά Μαθηματικά",
+      "level": "core",
+      "semester": 3,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "mathematics-1",
+        "intro-programming"
       ]
     },
     {
-      "id": "cryptography", "code": "CS345", "name": "Applied Cryptography", "ects": 6, "level": "Advanced",
-      "path": "security", "icon": "CR", "tone": "violet",
-      "description": "See how encryption, signatures and secure protocols work, and how they fail when used carelessly.",
-      "skills": ["Encryption", "Secure protocols", "Number theory"],
-      "schedule": { "day": "Wed", "start": "10:00", "end": "12:00" },
-      "requires": ["discrete-math"],
-      "attendance": { "lecturesEssential": 77, "recorded": false, "notesRating": 3.6, "responses": 31 },
-      "pathways": { "security": 0.95, "software": 0.3, "data": 0.45 },
-      "interests": ["puzzles", "systems"],
-      "basedOn": [
-        { "id": "discrete-math", "weight": 2 },
-        { "id": "algorithms", "weight": 2 },
-        { "id": "theory-of-computation", "weight": 1 },
-        { "id": "linear-algebra", "weight": 1 },
-        { "id": "probability", "weight": 1 }
+      "id": "algorithms",
+      "code": "3432",
+      "name": "Algorithms",
+      "nameEl": "Αλγόριθμοι",
+      "level": "core",
+      "semester": 4,
+      "ects": 7,
+      "modules": [],
+      "requires": [
+        "intro-programming",
+        "programming-java",
+        "discrete-mathematics"
+      ],
+      "description": "Design and analyse efficient algorithms: divide and conquer, greedy methods, dynamic programming and graphs.",
+      "skills": [
+        "Algorithm design",
+        "Complexity",
+        "Graphs"
+      ],
+      "interests": [
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 61,
+        "recorded": false,
+        "notesRating": 3.8,
+        "responses": 71
+      }
+    },
+    {
+      "id": "theory-of-computation",
+      "code": "3434",
+      "name": "Theory of Computation",
+      "nameEl": "Θεωρία Υπολογισμού",
+      "level": "core",
+      "semester": 4,
+      "ects": 7,
+      "modules": [],
+      "requires": [
+        "discrete-mathematics"
+      ],
+      "description": "Automata, grammars and Turing machines: what computers can and cannot compute.",
+      "skills": [
+        "Automata",
+        "Formal languages",
+        "Proofs"
+      ],
+      "interests": [
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 81,
+        "recorded": false,
+        "notesRating": 3.4,
+        "responses": 112
+      }
+    },
+    {
+      "id": "databases",
+      "code": "3436",
+      "name": "Databases",
+      "nameEl": "Βάσεις Δεδομένων",
+      "abbr": "ΒΔ",
+      "level": "core",
+      "semester": 4,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "intro-programming",
+        "programming-java"
+      ],
+      "description": "Relational design, SQL and transactions for reliable, data-backed applications.",
+      "skills": [
+        "SQL",
+        "Data modelling"
+      ],
+      "interests": [
+        "data",
+        "building"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 48,
+        "recorded": true,
+        "notesRating": 4,
+        "responses": 60
+      }
+    },
+    {
+      "id": "operating-systems",
+      "code": "3464",
+      "name": "Operating Systems",
+      "nameEl": "Λειτουργικά Συστήματα",
+      "abbr": "ΛΣ",
+      "level": "core",
+      "semester": 4,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "intro-programming",
+        "programming-java"
+      ],
+      "description": "Processes, memory, file systems and concurrency: how an operating system runs a computer.",
+      "skills": [
+        "Concurrency",
+        "Memory",
+        "Unix"
+      ],
+      "interests": [
+        "systems"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 41,
+        "recorded": true,
+        "notesRating": 4.4,
+        "responses": 73
+      }
+    },
+    {
+      "id": "software-engineering",
+      "code": "3648",
+      "name": "Software Engineering",
+      "nameEl": "Τεχνολογία Λογισμικού",
+      "level": "core",
+      "semester": 5,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "programming-java",
+        "data-structures"
       ]
     },
     {
-      "id": "web-development", "code": "CS325", "name": "Web Application Development", "ects": 6, "level": "Beginner",
-      "path": "software", "icon": "</>", "tone": "blue",
-      "description": "Build full web applications: pages people enjoy using, a server behind them, and the APIs in between.",
-      "skills": ["HTML, CSS & JS", "HTTP & APIs", "Accessibility"],
-      "schedule": { "day": "Mon", "start": "11:00", "end": "13:00" },
-      "requires": ["intro-programming"],
-      "attendance": { "lecturesEssential": 46, "recorded": true, "notesRating": 4.3, "responses": 71 },
-      "pathways": { "security": 0.45, "software": 0.9, "data": 0.4 },
-      "interests": ["building", "people"],
-      "basedOn": [
-        { "id": "oop", "weight": 2 },
-        { "id": "intro-programming", "weight": 1 },
-        { "id": "information-systems", "weight": 1 }
+      "id": "communication-networks",
+      "code": "3571",
+      "name": "Communication Networks",
+      "nameEl": "Δίκτυα Επικοινωνιών",
+      "level": "core",
+      "semester": 5,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "computer-systems-organization",
+        "operating-systems"
       ]
     },
     {
-      "id": "web-analytics", "code": "CS365", "name": "Data Mining & Web Analytics", "ects": 6, "level": "Intermediate",
-      "path": "data", "icon": "WA", "tone": "amber",
-      "description": "Turn clicks, searches and visits into insight: web metrics, clustering, recommendation and A/B tests.",
-      "skills": ["Web metrics", "Clustering", "A/B testing"],
-      "schedule": { "day": "Thu", "start": "14:00", "end": "16:00" },
-      "requires": ["statistics"],
-      "attendance": { "lecturesEssential": 52, "recorded": true, "notesRating": 4, "responses": 39 },
-      "pathways": { "security": 0.35, "software": 0.45, "data": 0.95 },
-      "interests": ["data", "people", "puzzles"],
-      "basedOn": [
-        { "id": "statistics", "weight": 2 },
-        { "id": "probability", "weight": 1 },
-        { "id": "artificial-intelligence", "weight": 1 },
-        { "id": "intro-programming", "weight": 1 }
+      "id": "artificial-intelligence",
+      "code": "3531",
+      "name": "Artificial Intelligence",
+      "nameEl": "Τεχνητή Νοημοσύνη",
+      "abbr": "ΤΝ",
+      "level": "core",
+      "semester": 5,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "mathematics-2",
+        "algorithms"
       ]
     },
     {
-      "id": "distributed-systems", "code": "CS410", "name": "Distributed Systems", "ects": 6, "level": "Advanced",
-      "path": "software", "icon": "DS", "tone": "teal",
-      "description": "Design systems that keep working across many machines: replication, consensus, and failure handling.",
-      "skills": ["Concurrency", "Fault tolerance", "Cloud services"],
-      "schedule": { "day": "Wed", "start": "14:00", "end": "16:00" },
-      "requires": ["operating-systems"],
-      "attendance": { "lecturesEssential": 63, "recorded": false, "notesRating": 3.9, "responses": 28 },
-      "pathways": { "security": 0.6, "software": 0.85, "data": 0.55 },
-      "interests": ["systems", "building", "puzzles"],
-      "basedOn": [
-        { "id": "operating-systems", "weight": 2 },
-        { "id": "parallel-programming", "weight": 2 },
-        { "id": "algorithms", "weight": 1 },
-        { "id": "systems-programming", "weight": 1 }
+      "id": "logic",
+      "code": "3515",
+      "name": "Logic",
+      "nameEl": "Λογική",
+      "level": "restricted",
+      "semester": 5,
+      "ects": 7,
+      "modules": [
+        4,
+        7
+      ],
+      "requires": []
+    },
+    {
+      "id": "statistics-in-informatics",
+      "code": "3155",
+      "name": "Statistics in Informatics",
+      "nameEl": "Στατιστική στην Πληροφορική",
+      "level": "restricted",
+      "semester": 5,
+      "ects": 7,
+      "modules": [
+        1,
+        3
+      ],
+      "requires": [
+        "probability",
+        "mathematics-2"
       ]
     },
     {
-      "id": "network-security", "code": "CS442", "name": "Network Security", "ects": 6, "level": "Advanced",
-      "path": "security", "icon": "NS", "tone": "teal",
-      "description": "Defend real networks with firewalls, intrusion detection and TLS, and learn how attackers move through them.",
-      "skills": ["Firewalls", "Intrusion detection", "TLS"],
-      "schedule": { "day": "Tue", "start": "10:00", "end": "12:00" },
-      "attendance": { "lecturesEssential": 70, "recorded": false, "notesRating": 3.7, "responses": 25 },
-      "pathways": { "security": 1.0, "software": 0.35, "data": 0.4 },
-      "interests": ["systems", "puzzles", "people"],
-      "requires": ["networks"],
-      "basedOn": [
-        { "id": "operating-systems", "weight": 2 },
-        { "id": "computer-architecture", "weight": 1 },
-        { "id": "systems-programming", "weight": 1 }
+      "id": "distributed-systems",
+      "code": "3664",
+      "name": "Distributed Systems",
+      "nameEl": "Κατανεμημένα Συστήματα",
+      "level": "core",
+      "semester": 6,
+      "ects": 8,
+      "modules": [],
+      "requires": [
+        "programming-java",
+        "operating-systems"
+      ],
+      "description": "Systems that run on many machines: communication, replication, consistency and fault tolerance.",
+      "skills": [
+        "Replication",
+        "Fault tolerance",
+        "MapReduce"
+      ],
+      "interests": [
+        "systems",
+        "building"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 40,
+        "recorded": false,
+        "notesRating": 3.3,
+        "responses": 79
+      }
+    },
+    {
+      "id": "information-systems-analysis-design",
+      "code": "3541",
+      "name": "Information Systems Analysis and Design",
+      "nameEl": "Ανάλυση και Σχεδίαση Πληροφοριακών Συστημάτων",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 8,
+      "modules": [
+        6,
+        7
+      ],
+      "requires": [
+        "intro-programming",
+        "programming-java"
+      ],
+      "description": "Turn what an organisation needs into a well-designed information system, with requirements and UML.",
+      "skills": [
+        "Requirements",
+        "UML",
+        "System design"
+      ],
+      "interests": [
+        "people",
+        "building"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 77,
+        "recorded": true,
+        "notesRating": 4,
+        "responses": 64
+      }
+    },
+    {
+      "id": "numerical-linear-algebra",
+      "code": "3513",
+      "name": "Numerical Linear Algebra",
+      "nameEl": "Αριθμητική Γραμμική Άλγεβρα",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        1,
+        3
+      ],
+      "requires": [
+        "mathematics-2",
+        "computational-mathematics"
+      ],
+      "description": "Solve large linear systems and eigenvalue problems accurately and fast on a computer.",
+      "skills": [
+        "Matrix methods",
+        "Numerical stability"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 77,
+        "recorded": true,
+        "notesRating": 4.1,
+        "responses": 61
+      }
+    },
+    {
+      "id": "cybersecurity",
+      "code": "3662",
+      "name": "Cybersecurity",
+      "nameEl": "Κυβερνοασφάλεια",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        8
+      ],
+      "requires": [
+        "operating-systems",
+        "programming-java"
+      ],
+      "description": "How digital systems are attacked and defended: threats, applied cryptography, secure design and privacy.",
+      "skills": [
+        "Threat modelling",
+        "Cryptography",
+        "Secure design"
+      ],
+      "interests": [
+        "puzzles",
+        "systems",
+        "people"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 70,
+        "recorded": true,
+        "notesRating": 3.2,
+        "responses": 34
+      }
+    },
+    {
+      "id": "computer-networks",
+      "code": "3672",
+      "name": "Computer Networks",
+      "nameEl": "Δίκτυα Υπολογιστών",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        5,
+        6,
+        8
+      ],
+      "requires": [
+        "intro-computer-science",
+        "operating-systems"
+      ],
+      "description": "The Internet in depth: TCP/IP, routing, congestion control and network programming, with labs.",
+      "skills": [
+        "TCP/IP",
+        "Routing",
+        "Network programming"
+      ],
+      "interests": [
+        "systems",
+        "building"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 40,
+        "recorded": false,
+        "notesRating": 3.9,
+        "responses": 40
+      }
+    },
+    {
+      "id": "software-verification",
+      "code": "3642",
+      "name": "Software Verification, Validation and Maintenance",
+      "nameEl": "Επαλήθευση, Επικύρωση και Συντήρηση Λογισμικού",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        6,
+        8
+      ],
+      "requires": [
+        "intro-programming",
+        "programming-java"
+      ],
+      "description": "Make software trustworthy: testing, static analysis, formal verification and maintaining large code bases.",
+      "skills": [
+        "Testing",
+        "Static analysis",
+        "Refactoring"
+      ],
+      "interests": [
+        "building",
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 67,
+        "recorded": false,
+        "notesRating": 2.8,
+        "responses": 110
+      }
+    },
+    {
+      "id": "optimization-theory",
+      "code": "3511",
+      "name": "Optimization Theory and Models",
+      "nameEl": "Θεωρία και Υποδείγματα Βελτιστοποίησης",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        2,
+        3
+      ],
+      "requires": [
+        "mathematics-1",
+        "mathematics-2"
+      ],
+      "description": "Model decisions as optimisation problems and solve them: linear programming, duality and integer models.",
+      "skills": [
+        "Linear programming",
+        "Modelling"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 78,
+        "recorded": false,
+        "notesRating": 4.7,
+        "responses": 89
+      }
+    },
+    {
+      "id": "machine-learning",
+      "code": "3745",
+      "name": "Machine Learning",
+      "nameEl": "Μηχανική Μάθηση",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        1,
+        7,
+        8
+      ],
+      "requires": [
+        "mathematics-2",
+        "artificial-intelligence"
+      ],
+      "description": "Learn models from data: regression, classification, neural networks and how to evaluate them.",
+      "skills": [
+        "Supervised learning",
+        "Neural networks",
+        "Python"
+      ],
+      "interests": [
+        "data",
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 65,
+        "recorded": false,
+        "notesRating": 3,
+        "responses": 52
+      }
+    },
+    {
+      "id": "data-management-systems",
+      "code": "3543",
+      "name": "Data Management and Analysis Systems",
+      "nameEl": "Συστήματα Διαχείρισης και Ανάλυσης Δεδομένων",
+      "level": "restricted",
+      "semester": 6,
+      "ects": 7,
+      "modules": [
+        1,
+        6,
+        7
+      ],
+      "requires": [
+        "data-structures",
+        "databases"
+      ],
+      "description": "Store and analyse data at scale: query processing, NoSQL stores and big-data platforms.",
+      "skills": [
+        "Query processing",
+        "NoSQL",
+        "Spark"
+      ],
+      "interests": [
+        "data",
+        "systems"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 76,
+        "recorded": false,
+        "notesRating": 3.6,
+        "responses": 71
+      }
+    },
+    {
+      "id": "network-security",
+      "code": "3761",
+      "name": "Network Security",
+      "nameEl": "Ασφάλεια Δικτύων",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        5,
+        8
+      ],
+      "requires": [
+        "communication-networks",
+        "computer-networks"
       ]
     },
     {
-      "id": "hci", "code": "CS330", "name": "Human–Computer Interaction", "ects": 5, "level": "Beginner",
-      "path": "software", "icon": "HC", "tone": "indigo",
-      "description": "Research what people need, prototype interfaces, and test them with real users.",
-      "skills": ["User research", "Prototyping", "Usability testing"],
-      "schedule": { "day": "Fri", "start": "10:00", "end": "12:00" },
-      "attendance": { "lecturesEssential": 58, "recorded": false, "notesRating": 4.2, "responses": 33 },
-      "pathways": { "security": 0.25, "software": 0.75, "data": 0.5 },
-      "interests": ["people", "building"],
+      "id": "wireless-networks",
+      "code": "3771",
+      "name": "Wireless Networks and Mobile Communications",
+      "nameEl": "Ασύρματα Δίκτυα και Κινητές Επικοινωνίες",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        5
+      ],
+      "requires": [
+        "communication-networks",
+        "computer-networks"
+      ]
+    },
+    {
+      "id": "computer-graphics",
+      "code": "3781",
+      "name": "Computer Graphics",
+      "nameEl": "Γραφικά Υπολογιστών",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        6
+      ],
+      "requires": [
+        "mathematics-1",
+        "programming-cpp"
+      ],
+      "taughtInEnglish": true
+    },
+    {
+      "id": "special-topics-algorithms",
+      "code": "3632",
+      "name": "Special Topics on Algorithms",
+      "nameEl": "Ειδικά Θέματα Αλγορίθμων",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        2,
+        4
+      ],
+      "requires": [
+        "data-structures",
+        "algorithms"
+      ]
+    },
+    {
+      "id": "topics-discrete-mathematics",
+      "code": "3612",
+      "name": "Topics in Discrete Mathematics",
+      "nameEl": "Ειδικά Θέματα Διακριτών Μαθηματικών",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        3,
+        4
+      ],
+      "requires": [
+        "discrete-mathematics"
+      ]
+    },
+    {
+      "id": "applied-probability",
+      "code": "3614",
+      "name": "Applied Probability and Randomized Algorithms",
+      "nameEl": "Εφαρμοσμένες Πιθανότητες και Πιθανοτικοί Αλγόριθμοι",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        2,
+        3,
+        4
+      ],
+      "requires": [
+        "probability",
+        "mathematics-2"
+      ]
+    },
+    {
+      "id": "accounting-information-systems",
+      "code": "7116",
+      "name": "Accounting Information Systems via the Internet",
+      "nameEl": "Λογιστικά Πληροφ. Συστ. μέσω Διαδικτύου (ΛΟΧΡΗ)",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [],
+      "requires": []
+    },
+    {
+      "id": "statistical-ml-methods",
+      "code": "6127",
+      "name": "Statistical and Machine Learning Methods",
+      "nameEl": "Μέθοδοι Στατιστικής και Μηχανικής Μάθησης (ΣΤΑ)",
+      "level": "elective",
+      "semester": 7,
+      "ects": 8,
+      "modules": [
+        1
+      ],
+      "requires": [
+        "statistics-in-informatics"
+      ]
+    },
+    {
+      "id": "compilers",
+      "code": "3634",
+      "name": "Compilers",
+      "nameEl": "Μεταγλωττιστές",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        5,
+        6
+      ],
+      "requires": [
+        "data-structures",
+        "theory-of-computation"
+      ]
+    },
+    {
+      "id": "network-economics",
+      "code": "3818",
+      "name": "Network Economics",
+      "nameEl": "Οικονομικά Δικτύων",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        2,
+        5
+      ],
+      "requires": [
+        "intro-computer-science",
+        "communication-networks"
+      ]
+    },
+    {
+      "id": "combinatorial-optimization",
+      "code": "8143",
+      "name": "Combinatorial Optimization",
+      "nameEl": "Συνδυαστική Βελτιστοποίηση (ΔΕΤ)",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        2,
+        4
+      ],
+      "requires": []
+    },
+    {
+      "id": "signal-processing",
+      "code": "3573",
+      "name": "Signals, Systems and Digital Signal Processing",
+      "nameEl": "Σήματα, Συστήματα και Ψηφιακή Επεξεργασία Σημάτων",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        1,
+        3,
+        5
+      ],
+      "requires": [
+        "mathematics-1"
+      ]
+    },
+    {
+      "id": "information-retrieval",
+      "code": "3644",
+      "name": "Information Retrieval Systems",
+      "nameEl": "Συστήματα Ανάκτησης Πληροφοριών",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        1,
+        7
+      ],
+      "requires": [
+        "artificial-intelligence",
+        "data-management-systems"
+      ]
+    },
+    {
+      "id": "web-applications",
+      "code": "3747",
+      "name": "Technologies and Programming of Web Applications",
+      "nameEl": "Τεχνολογίες και Προγραμματισμός Εφαρμογών στον Ιστό",
+      "level": "elective",
+      "semester": 7,
+      "ects": 6,
+      "modules": [
+        6
+      ],
+      "requires": [
+        "intro-programming",
+        "programming-java",
+        "artificial-intelligence"
+      ]
+    },
+    {
+      "id": "human-computer-interaction",
+      "code": "3783",
+      "name": "Human–Computer Interaction",
+      "nameEl": "Αλληλεπίδραση Ανθρώπου-Υπολογιστή",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        6,
+        7
+      ],
+      "requires": [
+        "intro-programming",
+        "programming-java"
+      ],
+      "description": "Design and test interfaces people find easy to use, through user research and prototyping.",
+      "skills": [
+        "User research",
+        "Prototyping",
+        "Usability testing"
+      ],
+      "interests": [
+        "people",
+        "building"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 44,
+        "recorded": true,
+        "notesRating": 4.4,
+        "responses": 65
+      }
+    },
+    {
+      "id": "data-analysis",
+      "code": "6005",
+      "name": "Data Analysis",
+      "nameEl": "Ανάλυση Δεδομένων (ΣΤΑ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 8,
+      "modules": [
+        1
+      ],
+      "requires": [
+        "statistics-in-informatics"
+      ],
+      "description": "Statistical analysis of real data sets: multivariate methods, clustering and dimension reduction.",
+      "skills": [
+        "Multivariate statistics",
+        "R"
+      ],
+      "interests": [
+        "data"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 68,
+        "recorded": false,
+        "notesRating": 4.5,
+        "responses": 84
+      }
+    },
+    {
+      "id": "network-performance",
+      "code": "3862",
+      "name": "Performance Evaluation of Complex Networked Systems",
+      "nameEl": "Ανάλυση Επίδοσης Πολύπλοκων Δικτυωμένων Συστημάτων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        2,
+        5
+      ],
+      "requires": [
+        "probability",
+        "communication-networks"
+      ],
+      "description": "Model and measure how networks perform, with queueing theory and simulation.",
+      "skills": [
+        "Queueing theory",
+        "Performance modelling"
+      ],
+      "interests": [
+        "systems",
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 69,
+        "recorded": true,
+        "notesRating": 3.8,
+        "responses": 48
+      }
+    },
+    {
+      "id": "information-systems-development",
+      "code": "3842",
+      "name": "Information Systems Applications Development",
+      "nameEl": "Ανάπτυξη Εφαρμογών Πληροφοριακών Συστημάτων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        7
+      ],
+      "requires": [
+        "databases",
+        "software-engineering"
+      ],
+      "description": "Build a complete database-backed business application in a team, from design to deployment.",
+      "skills": [
+        "Web apps",
+        "Databases",
+        "Teamwork"
+      ],
+      "interests": [
+        "building",
+        "people"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 52,
+        "recorded": true,
+        "notesRating": 4.1,
+        "responses": 48
+      }
+    },
+    {
+      "id": "computer-architecture",
+      "code": "3561",
+      "name": "Computer Architecture",
+      "nameEl": "Αρχιτεκτονική Υπολογιστών",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        5
+      ],
+      "requires": [
+        "computer-systems-organization"
+      ],
+      "taughtInEnglish": true,
+      "description": "Inside modern processors: pipelines, caches, parallelism and performance. Taught in English.",
+      "skills": [
+        "Pipelining",
+        "Caches"
+      ],
+      "interests": [
+        "systems"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 63,
+        "recorded": false,
+        "notesRating": 2.9,
+        "responses": 88
+      }
+    },
+    {
+      "id": "linear-algebra-2",
+      "code": "6082",
+      "name": "Linear Algebra II",
+      "nameEl": "Γραμμική Άλγεβρα ΙΙ (ΣΤΑ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 7.5,
+      "modules": [
+        3
+      ],
+      "requires": [
+        "mathematics-2"
+      ],
+      "description": "Vector spaces, eigenvalues and matrix decompositions in depth.",
+      "skills": [
+        "Eigenvalues",
+        "Decompositions"
+      ],
+      "interests": [
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 81,
+        "recorded": true,
+        "notesRating": 4.7,
+        "responses": 67
+      }
+    },
+    {
+      "id": "conceptual-modelling",
+      "code": "3741",
+      "name": "Conceptual Modelling and Knowledge Organisation",
+      "nameEl": "Εννοιολογική Μοντελοποίηση και Οργάνωση Γνώσεων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        6,
+        7
+      ],
+      "requires": [],
       "basedOn": [
-        { "id": "computer-graphics", "weight": 1 },
-        { "id": "information-systems", "weight": 1 },
-        { "id": "english", "weight": 1 }
+        "databases",
+        "logic"
+      ],
+      "description": "Represent knowledge so that systems can reason with it: conceptual models, ontologies and knowledge graphs.",
+      "skills": [
+        "Ontologies",
+        "Knowledge graphs"
+      ],
+      "interests": [
+        "data",
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 46,
+        "recorded": false,
+        "notesRating": 4.4,
+        "responses": 56
+      }
+    },
+    {
+      "id": "data-mining",
+      "code": "3743",
+      "name": "Data Mining and Data Science",
+      "nameEl": "Εξόρυξη Γνώσης και Επιστήμη Δεδομένων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        1,
+        7
+      ],
+      "requires": [
+        "databases",
+        "artificial-intelligence"
+      ],
+      "description": "Find patterns in large data sets: clustering, association rules, classification and text mining.",
+      "skills": [
+        "Clustering",
+        "Classification",
+        "Python"
+      ],
+      "interests": [
+        "data",
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 44,
+        "recorded": true,
+        "notesRating": 4.4,
+        "responses": 63
+      }
+    },
+    {
+      "id": "business-strategy",
+      "code": "2610",
+      "name": "Business Strategy",
+      "nameEl": "Επιχειρησιακή Στρατηγική (ΟΔΕ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "basedOn": [
+        "intro-management",
+        "intro-economics"
+      ],
+      "description": "How companies compete and choose a strategy, through real case studies.",
+      "skills": [
+        "Strategy",
+        "Case analysis"
+      ],
+      "interests": [
+        "people"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 81,
+        "recorded": true,
+        "notesRating": 3.1,
+        "responses": 96
+      }
+    },
+    {
+      "id": "game-theory",
+      "code": "3713",
+      "name": "Decision and Game Theory",
+      "nameEl": "Θεωρία Παιγνίων και Αποφάσεων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        2,
+        4
+      ],
+      "requires": [
+        "mathematics-1",
+        "probability"
+      ],
+      "description": "Rational decisions and strategic interaction: games, equilibria and mechanism design.",
+      "skills": [
+        "Equilibria",
+        "Decision analysis"
+      ],
+      "interests": [
+        "puzzles",
+        "people"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 56,
+        "recorded": true,
+        "notesRating": 3.9,
+        "responses": 61
+      }
+    },
+    {
+      "id": "information-theory",
+      "code": "3814",
+      "name": "Information Theory",
+      "nameEl": "Θεωρία Πληροφορίας",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        3
+      ],
+      "requires": [
+        "probability"
+      ],
+      "description": "Entropy, data compression and reliable communication over noisy channels.",
+      "skills": [
+        "Entropy",
+        "Coding"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 50,
+        "recorded": true,
+        "notesRating": 3,
+        "responses": 44
+      }
+    },
+    {
+      "id": "mathematical-optimization",
+      "code": "8116",
+      "name": "Mathematical Optimization",
+      "nameEl": "Μαθηματική Βελτιστοποίηση (ΔΕΤ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        2
+      ],
+      "requires": [],
+      "basedOn": [
+        "mathematics-2",
+        "optimization-theory"
+      ],
+      "description": "Nonlinear and integer optimisation methods, and the solvers that put them to work.",
+      "skills": [
+        "Nonlinear optimisation",
+        "Solvers"
+      ],
+      "interests": [
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 43,
+        "recorded": false,
+        "notesRating": 3.8,
+        "responses": 107
+      }
+    },
+    {
+      "id": "parallel-programming",
+      "code": "3822",
+      "name": "Parallel Programming",
+      "nameEl": "Παράλληλος Προγραμματισμός",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        5,
+        6
+      ],
+      "requires": [
+        "programming-cpp"
+      ],
+      "description": "Write fast programs for multicore processors and GPUs with threads, OpenMP and CUDA.",
+      "skills": [
+        "OpenMP",
+        "CUDA",
+        "Performance"
+      ],
+      "interests": [
+        "systems",
+        "building"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 85,
+        "recorded": false,
+        "notesRating": 3.6,
+        "responses": 81
+      }
+    },
+    {
+      "id": "probability-2",
+      "code": "6142",
+      "name": "Probability II",
+      "nameEl": "Πιθανότητες ΙΙ (ΣΤΑ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 7.5,
+      "modules": [
+        3
+      ],
+      "requires": [
+        "probability"
+      ],
+      "description": "Advanced probability: limit theorems, conditional expectation and random processes.",
+      "skills": [
+        "Limit theorems",
+        "Random processes"
+      ],
+      "interests": [
+        "puzzles",
+        "data"
+      ],
+      "schedule": {
+        "day": "Mon",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 77,
+        "recorded": false,
+        "notesRating": 4.3,
+        "responses": 81
+      }
+    },
+    {
+      "id": "simulation",
+      "code": "6125",
+      "name": "Simulation",
+      "nameEl": "Προσομοίωση (ΣΤΑ)",
+      "level": "elective",
+      "semester": 8,
+      "ects": 7,
+      "modules": [
+        3
+      ],
+      "requires": [
+        "probability"
+      ],
+      "description": "Model complex systems and study them with computer simulation.",
+      "skills": [
+        "Monte Carlo",
+        "Discrete-event simulation"
+      ],
+      "interests": [
+        "data",
+        "systems"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "attendance": {
+        "lecturesEssential": 84,
+        "recorded": false,
+        "notesRating": 3,
+        "responses": 115
+      }
+    },
+    {
+      "id": "information-law",
+      "code": "3791",
+      "name": "Elements of Information Law",
+      "nameEl": "Στοιχεία Δικαίου της Πληροφορίας",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        8
+      ],
+      "requires": [
+        "intro-computer-science",
+        "intro-programming"
+      ],
+      "description": "The law around technology: data protection (GDPR), intellectual property, cybercrime and e-commerce.",
+      "skills": [
+        "GDPR",
+        "IP law"
+      ],
+      "interests": [
+        "people"
+      ],
+      "schedule": {
+        "day": "Wed",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 61,
+        "recorded": true,
+        "notesRating": 3.9,
+        "responses": 114
+      }
+    },
+    {
+      "id": "multimedia-technology",
+      "code": "3882",
+      "name": "Multimedia Technology",
+      "nameEl": "Τεχνολογία Πολυμέσων",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        5
+      ],
+      "requires": [
+        "communication-networks",
+        "programming-cpp"
+      ],
+      "taughtInEnglish": true,
+      "description": "How audio, images and video are compressed, streamed and delivered. Taught in English.",
+      "skills": [
+        "Compression",
+        "Streaming"
+      ],
+      "interests": [
+        "systems",
+        "building"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "13:00",
+        "end": "15:00"
+      },
+      "attendance": {
+        "lecturesEssential": 75,
+        "recorded": false,
+        "notesRating": 3.8,
+        "responses": 52
+      }
+    },
+    {
+      "id": "innovation-entrepreneurship",
+      "code": "3584",
+      "name": "Technological Innovation and Entrepreneurship",
+      "nameEl": "Τεχνολογική Καινοτομία και Επιχειρηματικότητα",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "basedOn": [
+        "intro-management",
+        "intro-economics"
+      ],
+      "description": "Turn a technology idea into a company: innovation, business models and pitching.",
+      "skills": [
+        "Business models",
+        "Pitching"
+      ],
+      "interests": [
+        "people",
+        "building"
+      ],
+      "schedule": {
+        "day": "Fri",
+        "start": "11:00",
+        "end": "13:00"
+      },
+      "attendance": {
+        "lecturesEssential": 75,
+        "recorded": true,
+        "notesRating": 3.3,
+        "responses": 77
+      }
+    },
+    {
+      "id": "computability-complexity",
+      "code": "3517",
+      "name": "Computability and Complexity",
+      "nameEl": "Υπολογισιμότητα και Πολυπλοκότητα",
+      "level": "elective",
+      "semester": 8,
+      "ects": 6,
+      "modules": [
+        4
+      ],
+      "requires": [
+        "theory-of-computation",
+        "algorithms"
+      ],
+      "description": "The limits of efficient computation: NP-completeness, reductions and complexity classes.",
+      "skills": [
+        "NP-completeness",
+        "Reductions"
+      ],
+      "interests": [
+        "puzzles"
+      ],
+      "schedule": {
+        "day": "Thu",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 39,
+        "recorded": true,
+        "notesRating": 4.3,
+        "responses": 112
+      }
+    },
+    {
+      "id": "linear-models",
+      "code": "6023",
+      "name": "Linear Models",
+      "nameEl": "Γραμμικά Μοντέλα (ΣΤΑ)",
+      "level": "elective",
+      "semester": [
+        7,
+        8
+      ],
+      "ects": 8,
+      "modules": [
+        1
+      ],
+      "requires": [
+        "statistics-in-informatics"
+      ],
+      "description": "Regression and linear models for analysing data.",
+      "skills": [
+        "Regression",
+        "R"
+      ],
+      "interests": [
+        "data"
+      ],
+      "schedule": {
+        "day": "Tue",
+        "start": "09:00",
+        "end": "11:00"
+      },
+      "attendance": {
+        "lecturesEssential": 52,
+        "recorded": true,
+        "notesRating": 3.1,
+        "responses": 54
+      }
+    },
+    {
+      "id": "senior-thesis",
+      "code": "3802",
+      "name": "Senior Thesis",
+      "nameEl": "Πτυχιακή Εργασία",
+      "level": "elective",
+      "semester": [
+        7,
+        8
+      ],
+      "ects": 6,
+      "modules": [],
+      "requires": [],
+      "noLectures": true,
+      "description": "An individual research or development project with a faculty supervisor. No lectures: you set the schedule with your supervisor.",
+      "skills": [
+        "Research",
+        "Technical writing"
+      ],
+      "interests": [
+        "building",
+        "puzzles"
+      ]
+    },
+    {
+      "id": "research-project",
+      "code": "3850",
+      "name": "Research Project",
+      "nameEl": "Ερευνητική Εργασία",
+      "level": "elective",
+      "semester": [
+        7,
+        8
+      ],
+      "ects": 6,
+      "modules": [],
+      "requires": [
+        "senior-thesis"
+      ],
+      "noLectures": true,
+      "description": "A further research project that builds on your senior thesis. No lectures.",
+      "skills": [
+        "Research"
+      ],
+      "interests": [
+        "puzzles"
       ]
     }
   ]

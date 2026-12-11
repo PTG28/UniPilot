@@ -4,12 +4,13 @@
 - **V1, the HW1 mockup the reviewers used:** [cool-lightslategray-cobra-06.hostingersite.com](https://cool-lightslategray-cobra-06.hostingersite.com)
 - **Code (V1 and V2):** [github.com/PTG28/UniPilot](https://github.com/PTG28/UniPilot)
 
-This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has four parts:
+This report covers what happened after HW1: other teams used our UniPilot mockup (V1), we collected their feedback, chose what to change, and built version 2 (V2). It has five parts:
 
 1. [How we collected feedback](#1-how-we-collected-feedback)
 2. [Feedback from each team](#2-feedback-from-each-team)
 3. [What we decided and why](#3-what-we-decided-and-why)
 4. [What changed in V2](#4-what-changed-in-v2)
+5. [The real AUEB degree rules](#5-the-real-aueb-degree-rules)
 
 The original Greek answers are in the [appendix](#appendix-original-answers-in-greek).
 
@@ -187,8 +188,8 @@ We set priorities in this order:
 | 11 | Explain how the Fit Score is computed | D | **Done** |
 | 12 | "Sorted by your fit" list not sorted | C | **Fixed** |
 | 13 | Broken Cybersecurity icon | C | **Fixed** |
-| 14 | More courses with real curriculum names | A | **Partly** |
-| 15 | Filters by ECTS, difficulty and available hours | D | **Partly** (difficulty filter existed) |
+| 14 | More courses with real curriculum names | A | **Done**: the real AUEB Computer Science programme (section 5) |
+| 15 | Filters by ECTS, difficulty and available hours | D | **Partly** (filters by course type and module) |
 | 16 | Change the profile and sign in with your own account | B | **Not followed** as a real login; **sample students** instead |
 | 17 | See the courses of your own department | B | **Not followed** in V2 |
 | 18 | Remove nothing | D | **Kept** every feature |
@@ -206,10 +207,10 @@ Section 4 explains how each "Done" item was built. Below are the reasons for the
 The sample students make the "change profile" button work and show how the app adapts to different situations:
 
 - **Petros** (4th year): owes Theory of Computation.
-- **Eleni** (3rd year): strong in maths; still owes Operating Systems, so some advanced courses are not open to her yet.
-- **Dimitris** (4th year): retaking Computer Networks; his default plan has a timetable clash.
+- **Eleni** (3rd year): strong in maths; still owes Operating Systems and is taking Statistics in Informatics, so the courses that need it open only if she passes.
+- **Dimitris** (4th year): retaking Communication Networks and still owes Theory of Computation, so he has two resits.
 
-**Courses for your own department (17).** All three sample students are Computer Science students, because our course catalogue is a CS sample. The app reads its catalogue from a data file, so another department only needs its own catalogue. That catalogue would come from Uni Students together with the student's record, which brings us back to the access problem above.
+**Courses for your own department (17).** All three sample students are Computer Science students, because our catalogue is the AUEB Computer Science programme. The app reads its catalogue from a data file, so another department only needs its own catalogue. That catalogue would come from Uni Students together with the student's record, which brings us back to the access problem above.
 
 **Links to material and exercises (6, partly).** We have no real course materials to link to, and links we made up would be worse than none. Instead, after the check-in each weak topic now shows:
 
@@ -219,18 +220,16 @@ The sample students make the "change profile" button work and show how the app a
 
 The Claude-written study plan also names these sections. In the real product, links would come from each course's own e-class page.
 
-**More courses with real names (14, partly).** The catalogue grew from 6 to 10 courses with realistic names, and courses the student has already taken are no longer suggested. Course codes, times and lecturers are still sample values: the real curriculum and timetable would come from Uni Students, for the student's own department.
+**Filters by ECTS and available hours (15, partly).** The Course explorer has search and filters by **course type** (compulsory, restricted elective, elective) and by **module**, the groupings the study guide uses.
 
-**Filters by ECTS and available hours (15, partly).** The difficulty filter (Introductory / Intermediate / Advanced) was already there, together with search and a pathway filter.
-
-- **No ECTS filter:** 9 of our 10 courses are worth 6 ECTS, so it would not narrow anything down. The planner already shows the ECTS total against the suggested 24–30 range.
+- **No ECTS filter:** almost every course is worth 6 to 8 ECTS, so it would barely narrow anything down. The planner shows the total against the student's yearly ECTS limit instead.
 - **No "available hours" filter:** the new weekly timetable and clash check answer the same question more directly. Every suggestion in the planner already says when it meets and whether it clashes with your plan.
 
 ## 4. What changed in V2
 
 ### Sample students (feedback 16)
 - A **Demo students** menu opens from the profile (sidebar) and the avatar (top right). It explains why these are sample students.
-- Each sample student has their own transcript, GPA, courses still owed, exams, recommendations and default plan.
+- Each sample student has their own transcript, GPA, degree progress, courses still owed, exams, recommendations and suggested plan.
 - Each student's preferences, plan, expected grades and check-in history are saved separately in the browser.
 
 ### Course recommendations (feedback 1, 2, 9, 11, 12, 13, 14)
@@ -239,22 +238,22 @@ The Claude-written study plan also names these sections. In the real product, li
   - how central it is to the chosen pathway (45%);
   - how many of the student's interests it matches (20%).
 
-  Each card shows its **own reasons** (for example "Computer Architecture 8.9" or "Core Cybersecurity course") and **bars for the three parts** (feedback 1, 11). The README explains the formula.
+  Each card shows its **own reasons** (for example "Databases 7.6" or "Key Cybersecurity course") and **bars for the three parts** (feedback 1, 11). The README explains the formula.
 - **Explanations written by Claude.** "Ask Emile" asks Claude (Anthropic's AI model) to explain the top three matches. The server gives Claude the computed facts, so each explanation is specific to that course and that student. Without an AI key, the app shows its own rule-based explanation instead.
 - **Consistent data.** Everything is computed from the student's transcript (feedback 2):
-  - courses the student has passed, is taking now or still owes are never suggested as new courses;
+  - courses the student has passed or is taking now are never suggested; a compulsory course they still owe is suggested again, marked "You owe it";
   - the Exam coach lists the student's own upcoming exams, including resits;
   - the reasons quote the student's real grades.
 
   The Networks/Operating Systems contradiction can no longer happen.
 - **Prerequisites (feedback 9).**
-  - Each course shows what it requires and whether the student has passed it, is taking it now, or hasn't passed it yet.
+  - Each course shows what it requires and whether the student has passed it, is taking it now, or hasn't passed it yet. As in the study guide, passing **one** of the listed courses is enough.
   - Courses the student can't take yet are **listed last** (with the reason). The AI advisor's top three and the planner's suggestions include only courses the student can take.
   - Adding a blocked course to the plan shows a warning.
 - **Fixed:**
   - The list is really sorted by fit (feedback 12).
   - The Cybersecurity and Machine Learning icons now show initials, CY and ML (feedback 13).
-  - The catalogue has 10 courses instead of 6 (feedback 14).
+  - The catalogue is the real AUEB Computer Science programme, 68 courses, instead of 6 sample courses (feedback 14, section 5).
 
 ### Semester planner (feedback 8, 10)
 - **Weekly timetable (Monday–Friday)** of the planned courses. Clashing courses sit side by side, outlined in amber.
@@ -265,14 +264,14 @@ The Claude-written study plan also names these sections. In the real product, li
   - whether the lectures are recorded;
   - how good the notes are.
 
-  For example: *"Database Systems and Web Application Development clash on Mondays, 11:00–12:00. Suggestion: attend Database Systems in person, because 81% of 64 past students say its lectures are essential and they aren't recorded. Web Application Development lectures are recorded and its notes are rated 4.3/5, so you can catch up from them."*
+  For example: *"Theory of Computation and Data Mining and Data Science clash on Tuesdays, 11:00–13:00. Suggestion: attend Theory of Computation in person, because 81% of 112 past students say its lectures are essential and they aren't recorded. Data Mining and Data Science lectures are recorded and its notes are rated 4.4/5, so you can catch up from them."*
 
   The rule gives each course an "attend in person" score: the share of students who say its lectures are essential, minus 20 points if the lectures are recorded. The course with the higher score wins; a tie goes to the course with the better fit.
 - **What-if GPA.**
   - The student enters the grade they expect in each planned course (5–10, in steps of 0.5).
-  - The planner shows the new GPA, weighted by ECTS like the real one, and the change from the current GPA.
+  - The planner shows the new GPA, the plain average of course grades as in the AUEB guide, and the change from the current GPA.
   - The expected grades are saved.
-- The planner still shows the ECTS total against the 24–30 range, missing prerequisites and courses still owed.
+- The planner suggests a plan for next term that follows the degree rules, and warns about missing prerequisites, compulsory courses left out and the yearly ECTS limit (section 5).
 
 ### Exam coach (feedback 3, 4, 5, 6, 7)
 - **Course picker (feedback 4).**
@@ -283,7 +282,7 @@ The Claude-written study plan also names these sections. In the real product, li
   - There are 2 questions for each of the 6 most frequent exam topics, marked **easy, medium or hard**.
   - The result shows the score for each topic and for each difficulty level.
 - **A prediction that can be checked (feedback 3).**
-  - The predicted grade now comes from a **linear regression** trained on past students' results: 160 for Computer Networks, 140 for Theory of Computation.
+  - The predicted grade now comes from a **linear regression** trained on past students' results: 160 for Communication Networks, 140 for Theory of Computation.
   - It uses three inputs: the check-in score, the student's GPA and their average grade in related courses.
   - The chance to pass comes from the model's typical error (about ±1 grade point).
   - A **"How this prediction works"** panel shows the formula, how much of the grade variation the model explains (R² ≈ 0.67 and 0.62), and the student's own inputs.
@@ -305,7 +304,7 @@ Moving from a mockup to a working app also needed work that no reviewer saw:
   - rate limits;
   - security headers;
   - the API key kept in the host's settings, never in the code.
-- **28 automated tests.**
+- **38 automated tests.**
 - **Hosting** on Hostinger, which redeploys the site from GitHub.
 
 The README explains how each part works.
@@ -314,7 +313,7 @@ The README explains how each part works.
 Everything a real launch would get from Uni Students or the department is sample data in V2:
 
 - the three students' transcripts;
-- course codes, times and lecturers;
+- the weekly time of each course and the course descriptions (the codes, names, ECTS, prerequisites and degree rules are real, from the study guide);
 - past students' feedback about lectures;
 - the exam questions and topic frequencies;
 - the past results the prediction model is trained on (generated by a seeded script, `scripts/generate-exam-history.js`);
@@ -327,12 +326,48 @@ V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online at [coo
 
 1. Open the **Demo students** menu (the profile at the bottom left, or the avatar at the top right) and pick **Dimitris**.
 2. In the **Semester planner**:
-   - Database Systems and Web Application Development clash on Monday. See the timetable and the suggestion of which one to attend.
+   - "Suggested by your degree rules" starts with Theory of Computation, which he owes, then two restricted electives. The **Degree requirements** card shows each rule now, after this term and after the plan.
+   - In the **Course explorer**, add **Data Mining and Data Science**: it clashes with Theory of Computation on Tuesday. Back in the planner, see the timetable and the suggestion of which one to attend.
    - Try different grades in **What-if GPA**.
 3. In the **Exam coach**:
-   - Switch between Computer Networks (resit) and Theory of Computation.
+   - Switch between Communication Networks and Theory of Computation (both resits).
    - Take the 12-question check-in twice to see the per-topic advice and the history.
-4. Switch to **Eleni** and open the **Course explorer**. Three courses are listed last, because she still owes Operating Systems and is taking Computer Networks this term.
+4. Switch to **Eleni** and open the **Course explorer**. Data Analysis and Linear Models come near the end: they need Statistics in Informatics, which she is taking this term. Her planner starts with Operating Systems (owed) and Distributed Systems (compulsory), then two restricted electives.
+
+## 5. The real AUEB degree rules
+
+After V2 went live, we checked its course suggestions against the AUEB study guide. Suggestions must follow the department's rules. In the Computer Science study guide:
+
+- the **compulsory** courses (blue) must all be passed;
+- at least **4 restricted electives** (orange) must be chosen;
+- the rest are electives, up to **240 ECTS** in total;
+- many courses list **prerequisites**: a student must have passed **at least one** of them in an earlier semester.
+
+We replaced the 10 sample courses with the **whole AUEB Computer Science programme** from the Undergraduate Studies Guide 2026–27: 68 courses with their real codes, Greek and English names, semesters, ECTS, type, the 8 modules and the prerequisites. The rules come from the same guide:
+
+| Rule | Value |
+| --- | --- |
+| Compulsory courses | all 22 |
+| Restricted electives | at least 4 of 10 |
+| ECTS from restricted electives and electives | at least 64 |
+| Total | at least 240 ECTS (other departments' courses count up to 24) |
+| Language | C2 certificate or English IV |
+| ECTS a term | at most 38 / 46 / 54 / 60 in years 1 / 2 / 3 / 4+ |
+| Courses a term | at most 6 advised |
+
+The current guide has no rule about a number of courses (such as 36); it counts ECTS.
+
+What changed in the app:
+
+- **Only courses taught next term.** Odd semesters are taught in winter and even ones in spring, so for Spring 2027 the app ranks spring courses only (and 7th–8th semester courses taught in both).
+- **Prerequisites as in the guide.** A course opens when one of its prerequisites is passed. If the student is taking one of them now, the course is marked "opens if you pass it this term" and ranked before the blocked ones.
+- **A plan that follows the rules.** The planner suggests next term's courses in this order: compulsory courses the student owes, other compulsory courses, restricted electives until there are 4, then the best-fitting electives. It skips clashes and courses whose prerequisites are missing, and keeps within 6 courses and the yearly ECTS limit. When what is left to graduate fits in one term, it plans to finish (Petros). Each course says why it is in the plan, and "Use this plan" copies it.
+- **Degree requirements card.** Each rule now, after this term (if the student passes what they are taking) and after the plan, with what is still missing.
+- **Course types and modules** on every course, with filters for both. Career paths (Cybersecurity, Software development, Data & AI) now map to the guide's modules: for example, Cybersecurity weighs module 8 (Cybersecurity) most, then Systems and Networks.
+- **GPA** is now the plain average of course grades, as the guide defines it, instead of an ECTS-weighted average.
+- The three sample students were rewritten with real courses, so each shows a different situation: Petros can graduate in Spring 2027, Eleni still needs compulsory and restricted courses, and Dimitris has two resits.
+
+We did not model other departments (for example Management Science and Technology, or Statistics): their rules need their own full study guides, and the app reads the rules from a data file, so adding one is data work.
 
 ## Appendix: original answers in Greek
 

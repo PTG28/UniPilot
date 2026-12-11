@@ -1,5 +1,5 @@
 {
-  "_note": "Sample student standing in for a record synced from the Uni Students app. Edit freely for the demo.",
+  "_note": "Sample student standing in for a record synced from the Uni Students app. Course ids are the AUEB Computer Science courses in data/courses.json. Edit freely for the demo.",
   "id": "petros",
   "order": 1,
   "name": "Petros P.",
@@ -7,88 +7,90 @@
   "initials": "PP",
   "department": "Computer Science",
   "year": "4th year",
+  "yearOfStudy": 4,
   "about": "Strong in systems and algorithms; owes Theory of Computation",
   "source": "Uni Students",
   "syncedAt": "2026-12-10",
-  "requiredEcts": 240,
   "currentTerm": "Winter 2026–27",
   "planningTerm": "Spring 2027",
+  "languageRequirement": { "met": true, "how": "C2 English certificate" },
   "enrolled": [
-    { "id": "networks", "name": "Computer Networks", "ects": 6 }
+    { "id": "network-security", "name": "Network Security", "ects": 6 },
+    { "id": "compilers", "name": "Compilers", "ects": 6 },
+    { "id": "special-topics-algorithms", "name": "Special Topics on Algorithms", "ects": 6 },
+    { "id": "wireless-networks", "name": "Wireless Networks and Mobile Communications", "ects": 6 }
   ],
-  "defaultPlan": ["cybersecurity", "databases"],
   "terms": [
     {
       "name": "Winter 2023–24",
       "courses": [
-        { "id": "intro-programming", "name": "Introduction to Programming", "ects": 6, "grade": 8.5, "status": "passed" },
-        { "id": "discrete-math", "name": "Discrete Mathematics", "ects": 6, "grade": 7.5, "status": "passed" },
-        { "id": "calculus-1", "name": "Calculus I", "ects": 6, "grade": 6.0, "status": "passed" },
-        { "id": "intro-cs", "name": "Introduction to Computer Science", "ects": 6, "grade": 8.0, "status": "passed" },
-        { "id": "economics", "name": "Principles of Economics", "ects": 6, "grade": 7.0, "status": "passed" }
+        { "id": "discrete-mathematics", "name": "Discrete Mathematics", "ects": 6, "grade": 7.5, "status": "passed" },
+        { "id": "intro-computer-science", "name": "Introduction to Computer Science", "ects": 6, "grade": 8.0, "status": "passed" },
+        { "id": "intro-economics", "name": "Introduction to Economics", "ects": 6, "grade": 7.0, "status": "passed" },
+        { "id": "intro-programming", "name": "Introduction to Computer Programming", "ects": 6, "grade": 8.5, "status": "passed" },
+        { "id": "mathematics-1", "name": "Mathematics I", "ects": 6, "grade": 6.0, "status": "passed" }
       ]
     },
     {
       "name": "Spring 2024",
       "courses": [
-        { "id": "oop", "name": "Object-Oriented Programming", "ects": 6, "grade": 8.0, "status": "passed" },
-        { "id": "linear-algebra", "name": "Linear Algebra", "ects": 6, "grade": 7.0, "status": "passed" },
-        { "id": "calculus-2", "name": "Calculus II", "ects": 6, "grade": 4.0, "status": "failed" },
-        { "id": "logic-design", "name": "Digital Logic Design", "ects": 6, "grade": 7.5, "status": "passed" },
-        { "id": "english", "name": "Academic English", "ects": 6, "grade": 8.5, "status": "passed" }
+        { "id": "intro-management", "name": "Introduction to Management", "ects": 6, "grade": 7.0, "status": "passed" },
+        { "id": "mathematics-2", "name": "Mathematics II", "ects": 6, "grade": 4.0, "status": "failed" },
+        { "id": "probability", "name": "Probability", "ects": 6, "grade": 7.0, "status": "passed" },
+        { "id": "programming-java", "name": "Computer Programming in Java", "ects": 6, "grade": 8.0, "status": "passed" },
+        { "id": "digital-system-design", "name": "Digital System Design", "ects": 6, "grade": 7.5, "status": "passed" }
       ]
     },
     {
       "name": "September 2024 resits",
       "resit": true,
       "courses": [
-        { "id": "calculus-2", "name": "Calculus II", "ects": 6, "grade": 6.0, "status": "passed" }
+        { "id": "mathematics-2", "name": "Mathematics II", "ects": 6, "grade": 6.0, "status": "passed" }
       ]
     },
     {
       "name": "Winter 2024–25",
       "courses": [
-        { "id": "data-structures", "name": "Data Structures", "ects": 6, "grade": 8.0, "status": "passed" },
-        { "id": "probability", "name": "Probability", "ects": 6, "grade": 7.0, "status": "passed" },
-        { "id": "computer-architecture", "name": "Computer Architecture", "ects": 6, "grade": 8.9, "status": "passed" },
-        { "id": "numerical-analysis", "name": "Numerical Analysis", "ects": 6, "grade": 6.5, "status": "passed" },
-        { "id": "management", "name": "Introduction to Management", "ects": 6, "grade": 7.0, "status": "passed" }
+        { "id": "data-structures", "name": "Data Structures", "ects": 7, "grade": 8.0, "status": "passed" },
+        { "id": "computer-systems-organization", "name": "Computer Systems Organization", "ects": 7, "grade": 8.9, "status": "passed" },
+        { "id": "programming-cpp", "name": "Computer Programming in C++", "ects": 8, "grade": 8.5, "status": "passed" },
+        { "id": "computational-mathematics", "name": "Computational Mathematics", "ects": 8, "grade": 6.5, "status": "passed" }
       ]
     },
     {
       "name": "Spring 2025",
       "courses": [
-        { "id": "algorithms", "name": "Algorithms", "ects": 6, "grade": 8.7, "status": "passed" },
-        { "id": "operating-systems", "name": "Operating Systems", "ects": 6, "grade": 8.4, "status": "passed" },
-        { "id": "statistics", "name": "Statistics", "ects": 6, "grade": 7.2, "status": "passed" },
-        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 6, "grade": 4.5, "status": "failed" },
-        { "id": "programming-languages", "name": "Programming Languages", "ects": 6, "grade": 7.8, "status": "passed" }
+        { "id": "algorithms", "name": "Algorithms", "ects": 7, "grade": 8.7, "status": "passed" },
+        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 7, "grade": 4.5, "status": "failed" },
+        { "id": "databases", "name": "Databases", "ects": 8, "grade": 7.6, "status": "passed" },
+        { "id": "operating-systems", "name": "Operating Systems", "ects": 8, "grade": 8.4, "status": "passed" }
       ]
     },
     {
       "name": "September 2025 resits",
       "resit": true,
       "courses": [
-        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 6, "grade": 4.0, "status": "failed" }
+        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 7, "grade": 4.0, "status": "failed" }
       ]
     },
     {
       "name": "Winter 2025–26",
       "courses": [
-        { "id": "artificial-intelligence", "name": "Artificial Intelligence", "ects": 6, "grade": 8.1, "status": "passed" },
-        { "id": "systems-programming", "name": "Systems Programming", "ects": 6, "grade": 8.6, "status": "passed" },
-        { "id": "information-systems", "name": "Information Systems Analysis", "ects": 6, "grade": 7.5, "status": "passed" },
-        { "id": "optimization", "name": "Optimization", "ects": 6, "grade": 6.8, "status": "passed" }
+        { "id": "software-engineering", "name": "Software Engineering", "ects": 8, "grade": 7.8, "status": "passed" },
+        { "id": "communication-networks", "name": "Communication Networks", "ects": 8, "grade": 8.2, "status": "passed" },
+        { "id": "artificial-intelligence", "name": "Artificial Intelligence", "ects": 8, "grade": 8.1, "status": "passed" },
+        { "id": "logic", "name": "Logic", "ects": 7, "grade": 6.5, "status": "passed" },
+        { "id": "statistics-in-informatics", "name": "Statistics in Informatics", "ects": 7, "grade": 7.0, "status": "passed" }
       ]
     },
     {
       "name": "Spring 2026",
       "courses": [
-        { "id": "compilers", "name": "Compilers", "ects": 6, "grade": 7.4, "status": "passed" },
-        { "id": "graph-theory", "name": "Graph Theory", "ects": 6, "grade": 7.9, "status": "passed" },
-        { "id": "parallel-programming", "name": "Parallel Programming", "ects": 6, "grade": 8.2, "status": "passed" },
-        { "id": "entrepreneurship", "name": "Technology Entrepreneurship", "ects": 6, "grade": 8.0, "status": "passed" },
-        { "id": "computer-graphics", "name": "Computer Graphics", "ects": 6, "grade": 7.6, "status": "passed" }
+        { "id": "distributed-systems", "name": "Distributed Systems", "ects": 8, "grade": 8.6, "status": "passed" },
+        { "id": "computer-networks", "name": "Computer Networks", "ects": 7, "grade": 8.8, "status": "passed" },
+        { "id": "cybersecurity", "name": "Cybersecurity", "ects": 7, "grade": 9.0, "status": "passed" },
+        { "id": "software-verification", "name": "Software Verification, Validation and Maintenance", "ects": 7, "grade": 7.4, "status": "passed" },
+        { "id": "theory-of-computation", "name": "Theory of Computation", "ects": 7, "grade": 4.5, "status": "failed" }
       ]
     }
   ]

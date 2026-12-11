@@ -16,12 +16,11 @@ const PATHWAYS = ['security', 'software', 'data'];
 const INTERESTS = ['puzzles', 'building', 'systems', 'data', 'people'];
 const TONES = ['indigo', 'violet', 'teal', 'blue', 'amber'];
 const DIFFICULTY = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-const ECTS_MIN = 24;
-const ECTS_MAX = 30;
 const MAX_PLAN = 8;
 const MAX_HISTORY = 8;
-const STORAGE_KEY = 'unipilot:v2';
-const OLD_STORAGE_KEY = 'unipilot:v1';
+const STORAGE_KEY = 'unipilot:v3';
+const V2_STORAGE_KEY = 'unipilot:v2'; // V2 used made-up course ids
+const V1_STORAGE_KEY = 'unipilot:v1';
 const DEFAULT_PREFS = { pathway: 'security', interests: ['puzzles', 'systems'], useGrades: true };
 
 const state = {
@@ -37,6 +36,7 @@ const state = {
   history: {},
   courses: [],
   pathways: [],
+  suggested: null,
   advisorAi: { key: null, status: 'idle' },
   exam: null,
   quiz: { index: 0, answers: [] },
@@ -54,8 +54,21 @@ function listJoin(items) {
 
 const fmtDate = (iso, options) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', options);
 const fmtWhen = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const scheduleLong = (c) => `${DAYS[c.schedule.day] ?? c.schedule.day} · ${c.schedule.start}–${c.schedule.end}`;
-const scheduleShort = (c) => `${c.schedule.day} ${c.schedule.start}`;
+function orJoin(items) {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
+}
+
+const scheduleLong = (c) => (c.schedule ? `${DAYS[c.schedule.day] ?? c.schedule.day} · ${c.schedule.start}–${c.schedule.end}` : 'No lectures');
+const scheduleShort = (c) => (c.schedule ? `${c.schedule.day} ${c.schedule.start}` : 'No lectures');
+const ordinal = (n) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+const semesterLabel = (c) => `${[c.semester].flat().map(ordinal).join(' or ')} semester`;
+const levelLabel = (c) => state.meta?.levels?.[c.level] ?? c.level;
+const levelChip = (c) => `<span class="level-chip ${esc(c.level)}">${esc(levelLabel(c))}</span>${c.owed ? '<span class="level-chip owed">You owe it</span>' : ''}`;
+/** A fit score means nothing for a course the student must take anyway. */
+const fitText = (c) => (c.level === 'core' ? 'compulsory' : `${c.fit}% fit`);
+/** Courses the student chooses (not compulsory) that they can take next term. */
+const choices = () => state.courses.filter((c) => c.level !== 'core' && c.eligible);
 const tone = (t) => (TONES.includes(t) ? t : 'blue');
 const fmtGrade = (g) => Number(g).toFixed(1);
 const signed = (x, digits) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`;
@@ -75,7 +88,8 @@ function daysLeftLabel(days) {
 }
 
 function clashes(a, b) {
-  return a.id !== b.id && a.schedule.day === b.schedule.day && a.schedule.start < b.schedule.end && b.schedule.start < a.schedule.end;
+  return a.id !== b.id && Boolean(a.schedule && b.schedule) && a.schedule.day === b.schedule.day
+    && a.schedule.start < b.schedule.end && b.schedule.start < a.schedule.end;
 }
 
 let toastTimer;
@@ -118,15 +132,30 @@ function aiMessage(err) {
 let saved = { student: null, byStudent: {} };
 let legacySave = null; // V1 kept one plan for the only demo student
 
+const isSavedState = (x) => x && typeof x === 'object' && x.byStudent && typeof x.byStudent === 'object';
+
 function readStorage() {
   try {
-    const v2 = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (v2 && typeof v2 === 'object' && v2.byStudent && typeof v2.byStudent === 'object') {
-      saved = { student: typeof v2.student === 'string' ? v2.student : null, byStudent: v2.byStudent };
+    const v3 = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (isSavedState(v3)) {
+      saved = { student: typeof v3.student === 'string' ? v3.student : null, byStudent: v3.byStudent };
       return;
     }
-    const v1 = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || 'null');
-    if (v1 && typeof v1 === 'object') legacySave = { prefs: v1.prefs, plan: v1.plan };
+    // V2 plans used made-up course ids: keep preferences and check-in history only.
+    const v2 = JSON.parse(localStorage.getItem(V2_STORAGE_KEY) || 'null');
+    if (isSavedState(v2)) {
+      saved.student = typeof v2.student === 'string' ? v2.student : null;
+      for (const [id, s] of Object.entries(v2.byStudent)) {
+        if (!/^[a-z0-9-]{1,40}$/.test(id) || !s || typeof s !== 'object') continue;
+        const history = s.history && typeof s.history === 'object' ? { ...s.history } : {};
+        if (history.networks) history['communication-networks'] = history.networks;
+        delete history.networks;
+        saved.byStudent[id] = { prefs: s.prefs, history };
+      }
+      return;
+    }
+    const v1 = JSON.parse(localStorage.getItem(V1_STORAGE_KEY) || 'null');
+    if (v1 && typeof v1 === 'object') legacySave = { prefs: v1.prefs };
   } catch {
     // Broken or blocked storage: start fresh.
   }
@@ -256,7 +285,9 @@ function renderProfile() {
 
   $('#stat-progress').textContent = p.progress;
   $('#progress-bar').style.width = `${p.progress}%`;
-  $('#progress-foot').textContent = `${p.passedCourses} courses passed · ${p.passedEcts} of ${p.requiredEcts} ECTS`;
+  const d = p.degree;
+  const restricted = d.restricted.met ? `${d.restricted.required} restricted ✓` : `${d.restricted.value}/${d.restricted.required} restricted`;
+  $('#progress-foot').textContent = `${p.passedEcts} of ${p.requiredEcts} ECTS · ${d.core.value}/${d.core.required} compulsory · ${restricted}`;
 
   $('#stat-gpa').textContent = p.gpa.toFixed(2);
   if (p.gpaChange !== null) {
@@ -315,13 +346,13 @@ function recCard(c) {
   return `<article class="recommend-card">
     <div class="recommend-top"><span class="rec-symbol ${tone(c.tone)}">${esc(c.icon)}</span><span class="fit-badge">${c.fit}% fit</span></div>
     <h3>${esc(c.name)}</h3><p>${esc(c.description)}</p>
-    <div class="rec-meta"><span>${c.ects} ECTS</span><span>·</span><span>${esc(c.level)}</span><span>·</span><span>${esc(scheduleShort(c))}</span></div>
+    <div class="rec-meta"><span>${c.ects} ECTS</span><span>·</span><span>${esc(levelLabel(c))}</span><span>·</span><span>${esc(scheduleShort(c))}</span></div>
     <div class="rec-action"><button data-detail="${esc(c.id)}">Why this course? ↗</button><button data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ In planner' : '+ Add'}</button></div>
   </article>`;
 }
 
 function renderHome() {
-  $('#home-recommendations').innerHTML = state.courses.filter((c) => c.eligible).slice(0, 3).map(recCard).join('');
+  $('#home-recommendations').innerHTML = choices().slice(0, 3).map(recCard).join('');
   const selected = planCourses();
   const ects = selected.reduce((s, c) => s + c.ects, 0);
   $('#plan-card-ects').textContent = `${ects} ECTS`;
@@ -339,9 +370,10 @@ function renderNotifications() {
     items.push({ icon: '◷', page: 'exam', exam: exam.courseId, text: `${exam.name} ${kind} ${daysLeftLabel(exam.daysLeft)} (${fmtDate(exam.examDate, { day: 'numeric', month: 'long' })}). Take the readiness check-in.` });
   }
   for (const o of state.profile.owed) {
-    items.push({ icon: '↻', page: 'planner', text: `${o.name} is still owed after ${o.attempts} attempts (last grade ${fmtGrade(o.lastGrade)}).` });
+    const when = o.term === 'winter' ? 'It is taught in winter.' : o.term ? `Register for it again in ${state.profile.planningTerm}.` : '';
+    items.push({ icon: '↻', page: 'planner', text: `${o.name} is still owed after ${o.attempts} attempts (last grade ${fmtGrade(o.lastGrade)}). ${when}`.trim() });
   }
-  const top = state.courses.find((c) => c.eligible);
+  const top = choices()[0];
   if (top) items.push({ icon: '✦', page: 'advisor', text: `Your top match for ${pathwayLabel()}: ${top.name} (${top.fit}% fit).` });
   $('#notif-list').innerHTML = items.map((i) => `<button class="notif-item" data-goto="${i.page}"${i.exam ? ` data-exam="${esc(i.exam)}"` : ''}><span>${i.icon}</span>${esc(i.text)}</button>`).join('');
   $('#notif-dot').hidden = state.notificationsSeen || items.length === 0;
@@ -366,31 +398,35 @@ function closeNotifications() {
 
 // ---------- course explorer ----------
 
+/** Prerequisites (AUEB rule: passing ONE of them is enough). Empty when the student can take the course. */
 function requirementNote(c) {
-  const pending = c.requires.filter((r) => r.status !== 'passed');
-  return pending.length ? `Needs ${listJoin(pending.map((r) => `${r.name} (${r.status})`))} first` : '';
+  if (c.eligible || !c.requires.length) return '';
+  if (c.pending) return `Opens if you pass ${orJoin(c.requires.filter((r) => r.status === 'in progress').map((r) => r.name))} this term`;
+  return `Needs one of ${orJoin(c.requires.map((r) => r.name))} first`;
 }
 
 function courseRow(c) {
   const note = requirementNote(c);
   return `<article class="course-row ${c.eligible ? '' : 'blocked'}">
     <span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span>
-    <div class="course-row-main"><h3>${esc(c.name)}</h3><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(c.level)} · ${esc(scheduleLong(c))}</p>
-      <div class="course-row-tags">${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    <div class="course-row-main"><h3>${esc(c.name)} ${levelChip(c)}</h3><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(semesterLabel(c))} · ${esc(scheduleLong(c))}${c.taughtInEnglish ? ' · in English' : ''}</p>
+      <div class="course-row-tags">${c.modules.map((m) => `<span class="module-tag">${esc(m.name)}</span>`).join('')}${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
       ${note ? `<span class="course-req">⚑ ${esc(note)}</span>` : ''}</div>
-    <div class="course-row-side"><span class="fit-large">${c.fit}%<small>your fit</small></span><button class="add-button ${inPlan(c.id) ? 'added' : ''}" data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ Added' : '+ Add'}</button></div>
+    <div class="course-row-side">${c.level === 'core' ? '<span class="fit-large core">Must take<small>compulsory</small></span>' : `<span class="fit-large">${c.fit}%<small>your fit</small></span>`}<button class="add-button ${inPlan(c.id) ? 'added' : ''}" data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ Added' : '+ Add'}</button></div>
     <button class="more-button" data-detail="${esc(c.id)}" aria-label="Details for ${esc(c.name)}">›</button>
   </article>`;
 }
 
 function renderCourses() {
   const search = $('#course-search').value.trim().toLowerCase();
-  const path = $('#interest-filter').value;
-  const level = $('#level-filter').value;
+  const level = $('#type-filter').value;
+  const module = $('#module-filter').value;
   const list = state.courses.filter((c) =>
-    (!search || `${c.name} ${c.code} ${c.skills.join(' ')} ${c.description}`.toLowerCase().includes(search))
-    && (path === 'all' || c.path === path)
-    && (level === 'all' || c.level === level));
+    (!search || `${c.name} ${c.nameEl} ${c.code} ${c.skills.join(' ')} ${c.description}`.toLowerCase().includes(search))
+    && (level === 'all' || c.level === level)
+    && (module === 'all' || c.modules.some((m) => String(m.id) === module)))
+    // Compulsory courses the student can take come first: they are not optional.
+    .sort((a, b) => (b.level === 'core' && b.eligible) - (a.level === 'core' && a.eligible));
   $('#course-count').textContent = `${list.length} course${list.length === 1 ? '' : 's'}`;
   $('#explorer-pathway').textContent = pathwayLabel();
   $('#course-list').innerHTML = list.length
@@ -407,6 +443,10 @@ function ruleBasedWhy(c) {
     parts.push(`${parts.length ? 'and matches' : 'It matches'} your interest in ${listJoin(c.matchedInterests.map((s) => s.toLowerCase()))}`);
   }
   let text = parts.length ? `${parts.join(' ')}.` : c.description;
+  const restricted = state.profile.degree.restricted;
+  if (c.level === 'restricted' && restricted.afterTerm < restricted.required) {
+    text += ` It is a restricted elective: you need ${restricted.required} and will have ${restricted.afterTerm} after this term.`;
+  }
   const note = requirementNote(c);
   if (note) text += ` ${note}.`;
   return text;
@@ -458,12 +498,12 @@ function renderAdvisor() {
     box.innerHTML = '<p class="ai-note">Scores update as you choose. Press “Ask Emile” for a personal explanation written by Claude.</p>';
   }
 
-  // Courses you can't take yet are ranked last by the server, so the top three are ones you can take.
-  const top = state.courses.slice(0, 3);
+  // Matches are the courses you choose (not compulsory ones) that you can take next term.
+  const top = choices().slice(0, 3);
   const list = $('#advisor-recommendations');
   list.innerHTML = top.map((c, i) => `<article class="advisor-match">
       <div class="match-head"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span>
-        <div><h3>${i === 0 ? `${esc(pathwayLabel())} path · ` : ''}${esc(c.name)}</h3><p>${c.ects} ECTS · ${esc(c.level)} · ${esc(c.code)}</p></div>
+        <div><h3>${i === 0 ? `${esc(pathwayLabel())} path · ` : ''}${esc(c.name)}</h3><p>${c.ects} ECTS · ${esc(levelLabel(c))} · ${esc(c.code)}</p></div>
         <span class="match-percent">${c.fit}%</span></div>
       <p>${esc(aiTextFor(c.id) ?? ruleBasedWhy(c))}</p>
       ${scoreParts(c)}
@@ -518,8 +558,9 @@ function clashAdvice(a, b) {
 
 function renderTimetable(selected) {
   const grid = $('#timetable');
-  const starts = selected.map((c) => toMinutes(c.schedule.start));
-  const ends = selected.map((c) => toMinutes(c.schedule.end));
+  const timed = selected.filter((c) => c.schedule);
+  const starts = timed.map((c) => toMinutes(c.schedule.start));
+  const ends = timed.map((c) => toMinutes(c.schedule.end));
   const first = Math.min(9 * 60, ...starts.map((m) => Math.floor(m / 60) * 60));
   const last = Math.max(17 * 60, ...ends.map((m) => Math.ceil(m / 60) * 60));
   const row = (min) => Math.round((min - first) / 30) + 2; // row 1 is the day header, one row per 30 minutes
@@ -546,7 +587,7 @@ function renderTimetable(selected) {
     return;
   }
   for (const c of selected) {
-    const day = DAY_KEYS.indexOf(c.schedule.day);
+    const day = c.schedule ? DAY_KEYS.indexOf(c.schedule.day) : -1;
     if (day < 0) continue;
     const block = place(`tt-block ${tone(c.tone)}`, String(day + 2), row(toMinutes(c.schedule.start)), row(toMinutes(c.schedule.end)));
     block.innerHTML = `<b>${esc(c.code)}</b><span>${esc(c.name)}</span><small>${esc(c.schedule.start)}–${esc(c.schedule.end)}</small>`;
@@ -580,8 +621,9 @@ function updateGpaResult() {
   const p = state.profile;
   const selected = planCourses();
   const fallback = defaultExpected();
-  let points = p.gradePoints;
-  let ects = p.passedEcts;
+  // AUEB's GPA is the plain average of passed courses' grades.
+  let points = p.gradeSum;
+  let count = p.passedCourses;
   let invalid = false;
   for (const c of selected) {
     const input = $(`[data-expect="${CSS.escape(c.id)}"]`);
@@ -592,28 +634,88 @@ function updateGpaResult() {
       invalid = true;
       continue;
     }
-    points += g * c.ects;
-    ects += c.ects;
+    points += g;
+    count += 1;
   }
   if (invalid) {
     $('#gpa-result').textContent = 'Enter grades from 5 to 10, in steps of 0.5. Failed courses don’t count toward your GPA.';
     return;
   }
-  const projected = points / ects;
+  const projected = points / count;
   const diff = projected - p.gpa;
   $('#gpa-result').innerHTML = `Current GPA <b>${p.gpa.toFixed(2)}</b> → <b>${projected.toFixed(2)}</b> if you pass ${selected.length === 1 ? 'this course' : `these ${selected.length} courses`} with these grades <span class="${diff >= 0 ? 'positive' : 'negative'}">(${signed(diff, 2)})</span>`;
+}
+
+const REASONS = {
+  owed: 'Compulsory · you owe it',
+  core: 'Compulsory',
+  restricted: 'Restricted elective · counts toward your 4'
+};
+
+/** Degree numbers once this term's courses and the planned ones are passed. */
+function degreeAfter(selected) {
+  const d = state.profile.degree;
+  const after = { core: d.core.afterTerm, restricted: d.restricted.afterTerm, electiveEcts: d.electiveEcts.afterTerm, totalEcts: d.totalEcts.afterTerm };
+  for (const c of selected) {
+    after.totalEcts += c.ects;
+    if (c.level === 'core') after.core += 1;
+    else {
+      after.electiveEcts += c.ects;
+      if (c.level === 'restricted') after.restricted += 1;
+    }
+  }
+  return after;
+}
+
+function renderDegree(selected) {
+  const d = state.profile.degree;
+  const after = degreeAfter(selected);
+  const rows = [
+    ['core', 'Compulsory courses', d.core, after.core, ''],
+    ['restricted', 'Restricted electives (orange in the guide)', d.restricted, after.restricted, ''],
+    ['electiveEcts', 'ECTS from restricted electives and electives', d.electiveEcts, after.electiveEcts, ' ECTS'],
+    ['totalEcts', 'Total ECTS', d.totalEcts, after.totalEcts, ' ECTS']
+  ];
+  const pct = (x, req) => Math.min(100, Math.round((x / req) * 100));
+  const rowsHtml = rows.map(([key, label, now, then, unit]) => {
+    const ok = then >= now.required;
+    return `<div class="degree-row ${ok ? 'met' : ''}"><span class="degree-label">${ok ? '✓' : '○'} ${esc(label)}</span>
+      <span class="degree-bar" aria-hidden="true"><i class="after" data-w="${pct(then, now.required)}"></i><i class="now" data-w="${pct(now.value, now.required)}"></i></span>
+      <span class="degree-value"><b>${now.value}</b> now → <b>${then}</b> of ${now.required}${unit}</span></div>`;
+  }).join('');
+  const lang = d.language;
+  $('#degree-rows').innerHTML = `${rowsHtml}<div class="degree-row no-bar ${lang.met ? 'met' : ''}"><span class="degree-label">${lang.met ? '✓' : '○'} Language: C2 certificate or English IV</span>
+    <span class="degree-value">${lang.met ? esc(lang.how ?? 'Done') : 'Not done yet'}</span></div>`;
+  fillBars($('#degree-rows'));
+
+  const r = d.rules;
+  const missingCore = d.core.missing.filter((m) => m.status === 'owed' || m.status === 'not taken').filter((m) => !inPlan(m.id));
+  const gaps = [];
+  if (after.core < r.coreCourses) gaps.push(`${r.coreCourses - after.core} compulsory course${r.coreCourses - after.core === 1 ? '' : 's'}${missingCore.length ? ` (${listJoin(missingCore.map((m) => m.name))})` : ''}`);
+  if (after.restricted < r.minRestricted) gaps.push(`${r.minRestricted - after.restricted} more restricted elective${r.minRestricted - after.restricted === 1 ? '' : 's'}`);
+  if (after.electiveEcts < r.minElectiveEcts) gaps.push(`${r.minElectiveEcts - after.electiveEcts} more ECTS of electives`);
+  if (after.totalEcts < r.totalEcts) gaps.push(`${r.totalEcts - after.totalEcts} more ECTS in total`);
+  if (!lang.met) gaps.push('the language requirement');
+  $('#degree-verdict').innerHTML = gaps.length
+    ? `After ${esc(state.profile.currentTerm)} and this plan you would still need ${esc(listJoin(gaps))}.`
+    : `<b>With this plan you meet every degree requirement by the end of ${esc(state.profile.planningTerm)}</b>, if you pass all your courses.`;
+  const mods = d.modules.slice(0, 2).map((m) => `${m.name} ${m.afterTerm}/${m.needed}`);
+  $('#degree-foot').textContent = `“After this term” assumes you pass the courses you are taking now.${mods.length ? ` Modules (optional, ${r.moduleCourses} courses each): ${mods.join(', ')}.` : ''} Prerequisites: you need to have passed one of the listed courses.`;
 }
 
 function renderPlanner() {
   const selected = planCourses();
   const ects = selected.reduce((s, c) => s + c.ects, 0);
+  const plan = state.suggested;
   $('#planner-total').textContent = `${ects} ECTS planned`;
   $('#planner-count').textContent = selected.length;
-  $('#planner-hint').textContent = ects < ECTS_MIN
-    ? `Suggested range: ${ECTS_MIN}–${ECTS_MAX} ECTS · add ${ECTS_MIN - ects} more to reach it.`
-    : ects <= ECTS_MAX
-      ? `Inside the suggested ${ECTS_MIN}–${ECTS_MAX} ECTS range. Nicely balanced.`
-      : `${ects - ECTS_MAX} ECTS above the suggested ${ECTS_MIN}–${ECTS_MAX} range: that is a heavy semester.`;
+  if (plan) {
+    $('#planner-hint').textContent = ects > plan.maxEcts
+      ? `${ects - plan.maxEcts} ECTS over the ${plan.maxEcts} ECTS you may register for in your ${state.profile.year}.`
+      : selected.length > plan.advisedMaxCourses
+        ? `The department advises at most ${plan.advisedMaxCourses} courses a term.`
+        : `UniPilot suggests ${plan.targetEcts} ECTS · you may register for up to ${plan.maxEcts} ECTS in your ${state.profile.year}.`;
+  }
 
   const warnings = [];
   selected.forEach((a, i) => selected.slice(i + 1).forEach((b) => {
@@ -623,25 +725,61 @@ function renderPlanner() {
     const note = requirementNote(c);
     if (note) warnings.push(`<div class="warning-row info">ⓘ <span>${esc(c.name)}: ${esc(note)}.</span></div>`);
   });
-  state.profile.owed.forEach((o) => warnings.push(`<div class="warning-row info">↻ <span>${esc(o.name)} is still owed (${o.attempts} attempts). Leave room in your week to prepare for the resit.</span></div>`));
+  if (plan && ects > plan.maxEcts) warnings.push(`<div class="warning-row">⚠ <span>AUEB lets ${esc(state.profile.year)} students register for at most ${plan.maxEcts} ECTS a term. Remove a course.</span></div>`);
+  // Compulsory courses taught next term that aren't in the plan.
+  state.courses.filter((c) => c.level === 'core' && c.eligible && !inPlan(c.id)).forEach((c) => {
+    warnings.push(`<div class="warning-row info">↻ <span>${esc(c.name)} is compulsory${c.owed ? ' and you still owe it' : ''}. It is taught in ${esc(state.profile.planningTerm)}: add it to your plan.</span></div>`);
+  });
+  state.profile.owed.filter((o) => o.term === 'winter' && !state.profile.enrolled.some((e) => e.id === o.id)).forEach((o) => {
+    warnings.push(`<div class="warning-row info">↻ <span>${esc(o.name)} is still owed. It is taught in winter, so register for it again next winter.</span></div>`);
+  });
   $('#planner-warnings').innerHTML = warnings.join('');
 
   $('#planner-selected').innerHTML = selected.length
     ? selected.map((c) => {
         const clash = selected.some((o) => clashes(c, o));
-        return `<div class="planner-course"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><b>${esc(c.name)}${clash ? '<span class="clash-tag">CLASH</span>' : ''}</b><small>${c.ects} ECTS · ${esc(scheduleLong(c))} · ${c.fit}% fit</small></div><button class="remove-button" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
+        return `<div class="planner-course"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><b>${esc(c.name)}${clash ? '<span class="clash-tag">CLASH</span>' : ''}</b><small>${c.ects} ECTS · ${esc(scheduleLong(c))} · ${esc(fitText(c))}</small></div><button class="remove-button" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
       }).join('')
     : '<div class="empty-state">Your plan is clear. Add a course to get started.</div>';
 
-  // Only suggest courses whose prerequisites are already passed.
-  const suggestions = state.courses.filter((c) => !inPlan(c.id) && c.eligible).slice(0, 4);
-  $('#planner-suggestions').innerHTML = suggestions.map((c) => {
+  // The rule-based plan from the server, then other courses you could take instead.
+  const suggestRow = (c, reason) => {
     const clash = selected.find((o) => clashes(c, o));
-    return `<div class="planner-suggest"><div><b>${esc(c.name)}</b><small>${c.ects} ECTS · ${c.fit}% fit · ${esc(scheduleShort(c))}${clash ? ` <span class="clash-hint">· clashes with ${esc(clash.name)}</span>` : ''}</small></div><button data-add="${esc(c.id)}">+ Add</button></div>`;
-  }).join('') || '<p class="plan-empty">Every course you can take is already in your plan.</p>';
+    return `<div class="planner-suggest"><div><b>${esc(c.name)}</b><small>${reason ? `<span class="reason-chip ${esc(c.level)}">${esc(reason)}</span> ` : ''}${c.ects} ECTS${c.level === 'core' ? '' : ` · ${c.fit}% fit`} · ${esc(scheduleShort(c))}${clash && !inPlan(c.id) ? ` <span class="clash-hint">· clashes with ${esc(clash.name)}</span>` : ''}</small></div>
+      <button data-add="${esc(c.id)}" class="${inPlan(c.id) ? 'added' : ''}">${inPlan(c.id) ? '✓ In plan' : '+ Add'}</button></div>`;
+  };
+  const planned = (plan?.courses ?? []).map((p) => ({ c: courseById(p.id), reason: p.reason })).filter((x) => x.c);
+  const more = plan?.afterPlan;
+  const notes = [];
+  if (more?.restrictedStillNeeded) notes.push(`${more.restrictedStillNeeded} more restricted elective${more.restrictedStillNeeded === 1 ? '' : 's'} in a later term`);
+  if (more?.ectsStillNeeded) notes.push(`${more.ectsStillNeeded} more ECTS after this term`);
+  $('#planner-suggestions').innerHTML = planned.length
+    ? planned.map(({ c, reason }) => {
+        // After the 4 restricted electives, extra ones count like any elective.
+        const label = reason === 'elective' ? `${levelLabel(c)}${c.modules[0] ? ` · ${c.modules[0].name}` : ''}` : REASONS[reason];
+        return suggestRow(c, label);
+      }).join('') + `<p class="plan-note">${plan.ects} ECTS: compulsory courses first, then restricted electives while you have fewer than 4, then your best fits, with no clashes.${notes.length ? ` Still needed: ${esc(notes.join(' and '))}.` : ' This plan completes your degree.'}</p>`
+    : '<p class="plan-empty">Nothing left to plan: you have everything you need for your degree.</p>';
+  const samePlan = planned.length === selected.length && planned.every(({ c }) => inPlan(c.id));
+  $('#use-plan').hidden = !planned.length || samePlan;
 
+  const alternatives = choices().filter((c) => !inPlan(c.id) && !planned.some((x) => x.c.id === c.id)).slice(0, 3);
+  $('#planner-alternatives').innerHTML = alternatives.map((c) => suggestRow(c, '')).join('') || '<p class="plan-empty">No other courses you can take next term.</p>';
+
+  renderDegree(selected);
   renderTimetable(selected);
   renderGpa(selected);
+}
+
+function usePlan() {
+  if (!state.suggested) return;
+  state.plan = state.suggested.courses.map((p) => p.id).slice(0, MAX_PLAN);
+  save();
+  renderHome();
+  renderCourses();
+  renderAdvisor();
+  renderPlanner();
+  toast(`Your ${state.profile.planningTerm} plan now follows the suggested courses`);
 }
 
 function toggleCourse(id, remove = false) {
@@ -657,7 +795,8 @@ function toggleCourse(id, remove = false) {
     }
     const clash = planCourses().find((o) => clashes(c, o));
     state.plan.push(id);
-    toast(!c.eligible ? `${c.name} added, but it ${requirementNote(c).replace(/^Needs/, 'needs')}`
+    const note = requirementNote(c);
+    toast(note ? `${c.name} added, but it ${note[0].toLowerCase()}${note.slice(1)}`
       : clash ? `${c.name} added, but it clashes with ${clash.name}. See the planner for which to attend.`
         : `${c.name} added to your ${state.profile.planningTerm} plan`);
   }
@@ -679,11 +818,17 @@ function openCourse(id) {
   const ai = aiTextFor(id);
   const note = requirementNote(c);
   const a = c.attendance;
+  const statusIcon = { passed: '✓', 'in progress': '◷', 'not passed yet': '○' };
+  const prereqs = c.requires.length
+    ? `<h3>Prerequisites</h3><p class="prereq-intro">Pass at least one of these in an earlier semester:</p>
+      <ul class="prereq-list">${c.requires.map((r) => `<li class="${r.status === 'passed' ? 'ok' : ''}">${statusIcon[r.status] ?? '○'} ${esc(r.name)}${r.abbr ? ` [${esc(r.abbr)}]` : ''} <small>${esc(r.status)}</small></li>`).join('')}</ul>`
+    : '<h3>Prerequisites</h3><p>None.</p>';
   $('#modal-content').innerHTML = `
-    <div class="modal-hero"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><h2 id="modal-title">${esc(c.name)}</h2><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(c.level)}</p></div></div>
-    <span class="fit-badge">${c.fit}% match for ${esc(pathwayLabel())}</span>
+    <div class="modal-hero"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><h2 id="modal-title">${esc(c.name)}</h2><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(semesterLabel(c))}${c.taughtInEnglish ? ' · taught in English' : ''}</p><p class="modal-greek" lang="el">${esc(c.nameEl)}</p></div></div>
+    <div class="modal-chips">${levelChip(c)}${c.level === 'core' ? '' : `<span class="fit-badge">${c.fit}% match for ${esc(pathwayLabel())}</span>`}</div>
     <h3>What you’ll explore</h3><p>${esc(c.description)}</p>
-    <div class="modal-reasons">${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    <div class="modal-reasons">${c.modules.map((m) => `<span class="module-tag">${esc(m.name)} module</span>`).join('')}${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    ${prereqs}
     <h3>Why it fits you ${ai ? '<span class="ai-badge">✦ Claude</span>' : ''}</h3><p>${esc(ai ?? ruleBasedWhy(c))}</p>
     ${scoreParts(c)}
     ${note ? `<p class="course-req">⚑ ${esc(note)}</p>` : ''}
@@ -733,7 +878,7 @@ function renderExamHead(exam) {
   const kind = exam.reason === 'resit' ? 'RESIT' : 'UP NEXT';
   $('#exam-label').textContent = upcoming ? `${kind} · ${fmtDate(exam.examDate, { day: 'numeric', month: 'long' }).toUpperCase()}` : 'EXAM DATE HAS PASSED';
   $('#exam-name').textContent = exam.name;
-  $('#exam-meta').innerHTML = `${exam.ects} ECTS <span>·</span> ${esc(daysLeftLabel(exam.daysLeft))} <span>·</span> ${esc(exam.lecturer)}`;
+  $('#exam-meta').innerHTML = `${esc(exam.code)} <span>·</span> ${exam.ects} ECTS <span>·</span> ${esc(daysLeftLabel(exam.daysLeft))}`;
   icon.textContent = exam.icon ?? '··';
   icon.className = `course-symbol large ${tone(exam.tone)}`;
   $('#exam-select').value = exam.courseId;
@@ -919,7 +1064,9 @@ async function refreshRecommendations() {
   if (id !== recRequest) return;
   state.courses = data.courses;
   state.pathways = data.pathways;
-  if (state.plan === null) state.plan = [...state.profile.defaultPlan];
+  state.suggested = data.plan;
+  // First visit for this student: start from the plan that follows the degree rules.
+  if (state.plan === null) state.plan = data.plan.courses.map((p) => p.id).slice(0, MAX_PLAN);
   state.plan = state.plan.filter((pid) => state.courses.some((c) => c.id === pid));
   renderAll();
 }
@@ -950,11 +1097,19 @@ function showLoadError(err) {
   box.textContent = `Could not load your data (${err.message}) Check that the UniPilot server is running, then reload the page.`;
 }
 
+function renderModuleFilter() {
+  const select = $('#module-filter');
+  const current = select.value;
+  select.innerHTML = '<option value="all">All modules</option>'
+    + Object.entries(state.meta.modules).map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
+  select.value = [...select.options].some((o) => o.value === current) ? current : 'all';
+}
+
 /** Load everything for the current demo student. */
 async function loadStudent() {
   loadStudentState(state.studentId);
   Object.assign(state, {
-    courses: [], pathways: [], advisorAi: { key: null, status: 'idle' },
+    courses: [], pathways: [], suggested: null, advisorAi: { key: null, status: 'idle' },
     exam: null, result: null, studyPlan: { status: 'idle' }, notificationsSeen: false
   });
   const data = await api(`/api/profile?${studentParam()}`);
@@ -963,6 +1118,7 @@ async function loadStudent() {
   state.meta = data.meta;
   state.aiConfigured = data.ai.configured;
   $('#load-error').hidden = true;
+  renderModuleFilter();
   renderProfile();
   renderExamSummary();
   renderExamPicker();
@@ -1036,6 +1192,7 @@ document.addEventListener('click', (e) => {
     return changePrefs({ interests });
   }
   if (t.closest('#generate-recs')) return askAdvisor();
+  if (t.closest('[data-use-plan]')) return usePlan();
   if (t.closest('#insight-button')) {
     const pathway = t.closest('#insight-button').dataset.pathway;
     if (pathway && pathway !== state.prefs.pathway) changePrefs({ pathway });
@@ -1091,8 +1248,8 @@ document.addEventListener('input', (e) => {
 
 $('#use-grades').addEventListener('change', (e) => changePrefs({ useGrades: e.target.checked }));
 $('#course-search').addEventListener('input', renderCourses);
-$('#interest-filter').addEventListener('change', renderCourses);
-$('#level-filter').addEventListener('change', renderCourses);
+$('#type-filter').addEventListener('change', renderCourses);
+$('#module-filter').addEventListener('change', renderCourses);
 $('#exam-select').addEventListener('change', (e) => selectExam(e.target.value));
 window.addEventListener('hashchange', () => navigate(location.hash.slice(1)));
 

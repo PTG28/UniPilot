@@ -6,8 +6,12 @@
 //               (weighted average, mapped so 5/10 -> 0 and 10/10 -> 1)
 //   interests - share of the student's chosen interests the course matches
 // When the student turns grades off, the grade weight is moved to the others.
-// Courses whose prerequisites the student hasn't passed are ranked after the
-// ones they can take now (their fit is still shown).
+// Prerequisites follow the AUEB rule: passing ONE of the listed courses is
+// enough. Courses the student can take now come first, then courses that open
+// up if they pass a course they are taking this term, then the rest (their fit
+// is still shown).
+
+import { prerequisiteStatus } from './degree.js';
 
 export const WEIGHTS = {
   withGrades: { pathway: 0.45, grades: 0.35, interests: 0.2 },
@@ -21,17 +25,18 @@ export function gradeToScore(grade) {
 }
 
 /**
- * @param course  catalog entry
- * @param prefs   { pathway, interests: string[], useGrades: boolean }
- * @param grades  Map courseId -> { name, grade } of passed courses
+ * @param course      catalog entry
+ * @param prefs       { pathway, interests: string[], useGrades: boolean }
+ * @param grades      Map courseId -> { name, grade } of passed courses
+ * @param inProgress  Set of course ids the student is taking this term
  */
-export function scoreCourse(course, prefs, grades) {
+export function scoreCourse(course, prefs, grades, inProgress = new Set()) {
   const pathwayScore = course.pathways[prefs.pathway] ?? 0;
 
   const matchedInterests = course.interests.filter((i) => prefs.interests.includes(i));
   const interestScore = prefs.interests.length === 0
     ? 0.5
-    : matchedInterests.length / Math.min(prefs.interests.length, course.interests.length);
+    : course.interests.length === 0 ? 0 : matchedInterests.length / Math.min(prefs.interests.length, course.interests.length);
 
   const evidence = course.basedOn
     .filter((b) => grades.has(b.id))
@@ -44,9 +49,12 @@ export function scoreCourse(course, prefs, grades) {
   const w = prefs.useGrades ? WEIGHTS.withGrades : WEIGHTS.withoutGrades;
   const raw = w.pathway * pathwayScore + w.grades * gradeScore + w.interests * interestScore;
 
+  const prereq = prerequisiteStatus(course, grades, inProgress);
   return {
     fit: pct(raw),
-    unmet: (course.requires ?? []).filter((id) => !grades.has(id)),
+    met: prereq.met,
+    pending: prereq.pending,
+    unmet: prereq.met ? [] : course.requires,
     breakdown: {
       pathway: pct(pathwayScore),
       grades: prefs.useGrades ? pct(gradeScore) : null,
@@ -59,13 +67,12 @@ export function scoreCourse(course, prefs, grades) {
   };
 }
 
-export function rankCourses(catalog, prefs, grades) {
+const group = (score) => (score.met ? 0 : score.pending ? 1 : 2);
+
+export function rankCourses(catalog, prefs, grades, inProgress = new Set()) {
   return catalog
-    .map((course) => ({ course, score: scoreCourse(course, prefs, grades) }))
-    .sort((a, b) =>
-      a.score.unmet.length === 0 && b.score.unmet.length > 0 ? -1
-        : b.score.unmet.length === 0 && a.score.unmet.length > 0 ? 1
-          : b.score.fit - a.score.fit || a.course.name.localeCompare(b.course.name));
+    .map((course) => ({ course, score: scoreCourse(course, prefs, grades, inProgress) }))
+    .sort((a, b) => group(a.score) - group(b.score) || b.score.fit - a.score.fit || a.course.name.localeCompare(b.course.name));
 }
 
 /**
@@ -73,10 +80,10 @@ export function rankCourses(catalog, prefs, grades) {
  * student's best grades among the courses those three build on. Courses the
  * student can't take yet only count when a pathway has fewer than three others.
  */
-export function pathwayFits(catalog, prefs, grades, pathwayIds) {
+export function pathwayFits(catalog, prefs, grades, pathwayIds, inProgress = new Set()) {
   return pathwayIds
     .map((pathway) => {
-      const top = rankCourses(catalog, { ...prefs, pathway }, grades).slice(0, 3);
+      const top = rankCourses(catalog, { ...prefs, pathway }, grades, inProgress).slice(0, 3);
       const fit = Math.round(top.reduce((sum, r) => sum + r.score.fit, 0) / top.length);
       const evidence = new Map();
       for (const r of top) for (const e of r.score.evidence) evidence.set(e.id, e);

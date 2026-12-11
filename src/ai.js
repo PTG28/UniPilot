@@ -153,7 +153,7 @@ ${JSON.stringify(facts, null, 2)}
 
 Write:
 - "summary": one or two sentences (at most 45 words) on why the chosen pathway suits the student right now.
-- "courses": one entry per match, in the same order. Each "text" is two sentences (at most 50 words) explaining why the course fits: cite the student's actual grades in the related courses and the interests it matches. If a course needs a course they have not finished, or a related grade is weak, say so plainly.`;
+- "courses": one entry per match, in the same order. Each "text" is two sentences (at most 50 words) explaining why the course fits: cite the student's actual grades in the related courses and the interests it matches. If a course needs a course they have not finished, or a related grade is weak, say so plainly. When "degree" shows they still need restricted electives and the match is one, say that it counts toward them.`;
         const out = await callClaude(prompt, advisorSchema);
         const allowed = new Set(facts.matches.map((m) => m.courseId));
         const courses = Array.isArray(out.courses)

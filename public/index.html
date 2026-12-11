@@ -109,13 +109,13 @@
         </section>
 
         <section class="page" id="page-courses">
-          <div class="eyebrow">YOUR DEGREE, EXPLORED</div><h1>Course explorer</h1><p class="subtitle">Electives open for <span id="explorer-term">next term</span>, ranked by how well they fit you.</p>
+          <div class="eyebrow">YOUR DEGREE, EXPLORED</div><h1>Course explorer</h1><p class="subtitle">Courses taught in <span id="explorer-term">next term</span> at AUEB Computer Science, ranked by how well they fit you.</p>
           <div class="filter-bar">
             <label class="search-box"><span>⌕</span><input id="course-search" type="search" maxlength="60" placeholder="Search courses or skills..." aria-label="Search courses or skills" /></label>
-            <select id="interest-filter" aria-label="Filter by career path"><option value="all">All pathways</option><option value="security">Cybersecurity</option><option value="software">Software development</option><option value="data">Data &amp; AI</option></select>
-            <select id="level-filter" aria-label="Filter by difficulty"><option value="all">Any difficulty</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+            <select id="type-filter" aria-label="Filter by course type"><option value="all">All course types</option><option value="core">Compulsory</option><option value="restricted">Restricted electives</option><option value="elective">Electives</option></select>
+            <select id="module-filter" aria-label="Filter by module"><option value="all">All modules</option></select>
           </div>
-          <div class="results-label"><span id="course-count">Loading courses…</span><span>Sorted by your fit for <b id="explorer-pathway">—</b> <span class="sort-icon">↓</span> · courses you can’t take yet come last</span></div>
+          <div class="results-label"><span id="course-count">Loading courses…</span><span>Compulsory courses first, then by your fit for <b id="explorer-pathway">—</b> <span class="sort-icon">↓</span> · courses whose prerequisites you haven’t passed come last</span></div>
           <div class="course-list" id="course-list"></div>
         </section>
 
@@ -153,22 +153,29 @@
         </section>
 
         <section class="page" id="page-planner">
-          <div class="eyebrow">MAKE ROOM FOR WHAT’S NEXT</div><h1>Semester planner</h1><p class="subtitle">A balanced plan gives you space to learn and space to breathe.</p>
+          <div class="eyebrow">MAKE ROOM FOR WHAT’S NEXT</div><h1>Semester planner</h1><p class="subtitle">Plans follow your degree rules: compulsory courses first, at least 4 restricted electives, 240 ECTS to graduate.</p>
           <div class="planner-summary">
-            <div><div class="eyebrow" id="planner-term">NEXT SEMESTER</div><h2 id="planner-total">0 ECTS planned</h2><p id="planner-hint">Suggested range: 24–30 ECTS.</p></div>
+            <div><div class="eyebrow" id="planner-term">NEXT SEMESTER</div><h2 id="planner-total">0 ECTS planned</h2><p id="planner-hint"></p></div>
             <div class="planner-ring"><strong id="planner-count">0</strong><span>courses</span></div>
           </div>
           <div class="planner-warnings" id="planner-warnings"></div>
           <div class="planner-columns">
             <div><div class="section-heading compact"><h2>My selected courses</h2><span class="muted">Saved in this browser</span></div><div class="planner-selected" id="planner-selected"></div></div>
-            <div><div class="section-heading compact"><h2>Suggested next</h2><button class="text-button" data-goto="courses">Browse →</button></div><div id="planner-suggestions"></div></div>
+            <div><div class="section-heading compact"><h2>Suggested by your degree rules</h2><button class="text-button" id="use-plan" data-use-plan hidden>Use this plan</button></div><div id="planner-suggestions"></div>
+              <div class="section-heading compact also-heading"><h3>Other good options</h3><button class="text-button" data-goto="courses">Browse all →</button></div><div id="planner-alternatives"></div></div>
+          </div>
+          <div class="degree-card card" id="degree-card">
+            <div class="section-heading compact"><h2>Degree requirements</h2><span class="muted">AUEB Computer Science · Studies Guide 2026–27</span></div>
+            <p class="degree-verdict" id="degree-verdict" aria-live="polite"></p>
+            <div class="degree-rows" id="degree-rows"></div>
+            <p class="degree-foot" id="degree-foot"></p>
           </div>
           <div class="planner-week card">
             <div class="section-heading compact"><h2>Your week</h2><span class="muted">Planned courses, Monday to Friday · clashes in amber</span></div>
             <div class="timetable-scroll"><div class="timetable" id="timetable" role="table" aria-label="Weekly timetable of your planned courses"></div></div>
           </div>
           <div class="gpa-card card">
-            <div class="section-heading compact"><h2>What-if GPA</h2><span class="muted">Enter the grade you expect in each planned course</span></div>
+            <div class="section-heading compact"><h2>What-if GPA</h2><span class="muted">Enter the grade you expect in each planned course · AUEB’s GPA is the plain average of course grades</span></div>
             <div class="gpa-rows" id="gpa-rows"></div>
             <p class="gpa-result" id="gpa-result" aria-live="polite"></p>
           </div>
