@@ -1,6 +1,6 @@
 {
   "_source": "AUEB Department of Informatics, Undergraduate Studies Guide 2026–27 (Greek version, which applies where the two differ): course table on pages 25–27, course levels and prerequisites on page 24, registration limits on page 31, degree requirements on page 33.",
-  "_note": "Official fields: code, names, level (core = ΥΠ, restricted = ΕΠ, elective = Ε), semester, ects, modules, requires. \"requires\" lists the prerequisites; the guide asks for ONE of them to be passed in an earlier semester. Sample fields (not from the guide): description, skills, interests, basedOn, schedule (one weekly slot) and attendance (past students' feedback).",
+  "_note": "Official fields: code, names, level (core = ΥΠ, restricted = ΕΠ, elective = Ε), semester, ects, modules, requires. \"requires\" lists the prerequisites; the guide asks for ONE of them to be passed in an earlier semester. Sample fields (not from the guide): description, skills, interests, basedOn, schedule (one weekly slot) and attendance (past students' feedback). Greek text: \"el\" holds the Greek labels and skill names, \"descriptionEl\" each course's Greek description (names in Greek come from the guide).",
   "programme": {
     "university": "Athens University of Economics and Business",
     "department": "Computer Science",
@@ -64,6 +64,130 @@
     "systems": "Understanding systems",
     "data": "Working with data",
     "people": "Helping people"
+  },
+  "el": {
+    "university": "Οικονομικό Πανεπιστήμιο Αθηνών",
+    "department": "Πληροφορική",
+    "levels": {
+      "core": "Υποχρεωτικό",
+      "restricted": "Περιορισμένης επιλογής",
+      "elective": "Επιλογής"
+    },
+    "modules": {
+      "1": "Επιστήμη Δεδομένων και Μηχανική Μάθηση",
+      "2": "Επιχειρησιακή Έρευνα",
+      "3": "Εφαρμοσμένα Μαθηματικά",
+      "4": "Θεωρητική Πληροφορική",
+      "5": "Συστήματα και Δίκτυα",
+      "6": "Συστήματα Λογισμικού",
+      "7": "Διαχείριση Δεδομένων και Γνώσης",
+      "8": "Κυβερνοασφάλεια"
+    },
+    "pathways": {
+      "security": "Κυβερνοασφάλεια",
+      "software": "Ανάπτυξη λογισμικού",
+      "data": "Δεδομένα & ΤΝ"
+    },
+    "interests": {
+      "puzzles": "Λύση γρίφων",
+      "building": "Κατασκευή εφαρμογών",
+      "systems": "Κατανόηση συστημάτων",
+      "data": "Εργασία με δεδομένα",
+      "people": "Βοήθεια σε ανθρώπους"
+    },
+    "skills": {
+      "Planning": "Σχεδιασμός",
+      "Organisations": "Οργανισμοί",
+      "Leadership": "Ηγεσία",
+      "Multivariable calculus": "Λογισμός πολλών μεταβλητών",
+      "Matrices": "Πίνακες",
+      "Distributions": "Κατανομές",
+      "Expectation": "Αναμενόμενη τιμή",
+      "Java": "Java",
+      "OOP": "Αντικειμενοστρέφεια",
+      "Logic circuits": "Λογικά κυκλώματα",
+      "Boolean algebra": "Άλγεβρα Boole",
+      "Algorithm design": "Σχεδίαση αλγορίθμων",
+      "Complexity": "Πολυπλοκότητα",
+      "Graphs": "Γράφοι",
+      "Automata": "Αυτόματα",
+      "Formal languages": "Τυπικές γλώσσες",
+      "Proofs": "Αποδείξεις",
+      "SQL": "SQL",
+      "Data modelling": "Μοντελοποίηση δεδομένων",
+      "Concurrency": "Ταυτοχρονισμός",
+      "Memory": "Μνήμη",
+      "Unix": "Unix",
+      "Replication": "Αναπαραγωγή δεδομένων",
+      "Fault tolerance": "Ανοχή σε σφάλματα",
+      "MapReduce": "MapReduce",
+      "Requirements": "Απαιτήσεις",
+      "UML": "UML",
+      "System design": "Σχεδίαση συστημάτων",
+      "Matrix methods": "Μέθοδοι πινάκων",
+      "Numerical stability": "Αριθμητική ευστάθεια",
+      "Threat modelling": "Μοντελοποίηση απειλών",
+      "Cryptography": "Κρυπτογραφία",
+      "Secure design": "Ασφαλής σχεδίαση",
+      "TCP/IP": "TCP/IP",
+      "Routing": "Δρομολόγηση",
+      "Network programming": "Δικτυακός προγραμματισμός",
+      "Testing": "Έλεγχος λογισμικού",
+      "Static analysis": "Στατική ανάλυση",
+      "Refactoring": "Αναδιάρθρωση κώδικα",
+      "Linear programming": "Γραμμικός προγραμματισμός",
+      "Modelling": "Μοντελοποίηση",
+      "Supervised learning": "Επιβλεπόμενη μάθηση",
+      "Neural networks": "Νευρωνικά δίκτυα",
+      "Python": "Python",
+      "Query processing": "Επεξεργασία ερωτημάτων",
+      "NoSQL": "NoSQL",
+      "Spark": "Spark",
+      "User research": "Έρευνα χρηστών",
+      "Prototyping": "Πρωτότυπα",
+      "Usability testing": "Έλεγχος ευχρηστίας",
+      "Multivariate statistics": "Πολυμεταβλητή στατιστική",
+      "R": "R",
+      "Queueing theory": "Θεωρία ουρών",
+      "Performance modelling": "Μοντελοποίηση επίδοσης",
+      "Web apps": "Εφαρμογές ιστού",
+      "Databases": "Βάσεις δεδομένων",
+      "Teamwork": "Ομαδική εργασία",
+      "Pipelining": "Διοχέτευση",
+      "Caches": "Κρυφές μνήμες",
+      "Eigenvalues": "Ιδιοτιμές",
+      "Decompositions": "Αναλύσεις πινάκων",
+      "Ontologies": "Οντολογίες",
+      "Knowledge graphs": "Γράφοι γνώσης",
+      "Clustering": "Συσταδοποίηση",
+      "Classification": "Ταξινόμηση",
+      "Strategy": "Στρατηγική",
+      "Case analysis": "Μελέτες περίπτωσης",
+      "Equilibria": "Ισορροπίες",
+      "Decision analysis": "Ανάλυση αποφάσεων",
+      "Entropy": "Εντροπία",
+      "Coding": "Κωδικοποίηση",
+      "Nonlinear optimisation": "Μη γραμμική βελτιστοποίηση",
+      "Solvers": "Επιλυτές",
+      "OpenMP": "OpenMP",
+      "CUDA": "CUDA",
+      "Performance": "Επίδοση",
+      "Limit theorems": "Οριακά θεωρήματα",
+      "Random processes": "Στοχαστικές διαδικασίες",
+      "Monte Carlo": "Monte Carlo",
+      "Discrete-event simulation": "Προσομοίωση διακριτών γεγονότων",
+      "GDPR": "GDPR",
+      "IP law": "Πνευματική ιδιοκτησία",
+      "Compression": "Συμπίεση",
+      "Streaming": "Ροή πολυμέσων",
+      "Business models": "Επιχειρηματικά μοντέλα",
+      "Pitching": "Παρουσίαση σε επενδυτές",
+      "NP-completeness": "NP-πληρότητα",
+      "Reductions": "Αναγωγές",
+      "Regression": "Παλινδρόμηση",
+      "Research": "Έρευνα",
+      "Technical writing": "Τεχνική συγγραφή"
+    }
   },
   "courses": [
     {
@@ -134,6 +258,7 @@
       "modules": [],
       "requires": [],
       "description": "How organisations plan, decide and lead, from strategy to day-to-day management.",
+      "descriptionEl": "Πώς οι οργανισμοί σχεδιάζουν, αποφασίζουν και ηγούνται, από τη στρατηγική ως την καθημερινή διοίκηση.",
       "skills": [
         "Planning",
         "Organisations",
@@ -165,6 +290,7 @@
       "modules": [],
       "requires": [],
       "description": "Calculus of several variables and linear algebra: the maths behind optimisation, graphics and machine learning.",
+      "descriptionEl": "Λογισμός πολλών μεταβλητών και γραμμική άλγεβρα: τα μαθηματικά πίσω από τη βελτιστοποίηση, τα γραφικά και τη μηχανική μάθηση.",
       "skills": [
         "Multivariable calculus",
         "Matrices"
@@ -196,6 +322,7 @@
       "modules": [],
       "requires": [],
       "description": "Random events, distributions and expected values: the base for statistics, networks and AI.",
+      "descriptionEl": "Τυχαία γεγονότα, κατανομές και αναμενόμενες τιμές: η βάση για τη στατιστική, τα δίκτυα και την τεχνητή νοημοσύνη.",
       "skills": [
         "Distributions",
         "Expectation"
@@ -228,6 +355,7 @@
       "modules": [],
       "requires": [],
       "description": "Object-oriented programming in Java: classes, inheritance, collections and testing.",
+      "descriptionEl": "Αντικειμενοστρεφής προγραμματισμός σε Java: κλάσεις, κληρονομικότητα, συλλογές και έλεγχος.",
       "skills": [
         "Java",
         "OOP"
@@ -258,6 +386,7 @@
       "modules": [],
       "requires": [],
       "description": "How a computer works at the level of logic gates: circuits, arithmetic units and memory.",
+      "descriptionEl": "Πώς λειτουργεί ένας υπολογιστής στο επίπεδο των λογικών πυλών: κυκλώματα, αριθμητικές μονάδες και μνήμη.",
       "skills": [
         "Logic circuits",
         "Boolean algebra"
@@ -352,6 +481,7 @@
         "discrete-mathematics"
       ],
       "description": "Design and analyse efficient algorithms: divide and conquer, greedy methods, dynamic programming and graphs.",
+      "descriptionEl": "Σχεδίαση και ανάλυση αποδοτικών αλγορίθμων: διαίρει και βασίλευε, άπληστες μέθοδοι, δυναμικός προγραμματισμός και γράφοι.",
       "skills": [
         "Algorithm design",
         "Complexity",
@@ -385,6 +515,7 @@
         "discrete-mathematics"
       ],
       "description": "Automata, grammars and Turing machines: what computers can and cannot compute.",
+      "descriptionEl": "Αυτόματα, γραμματικές και μηχανές Turing: τι μπορούν και τι δεν μπορούν να υπολογίσουν οι υπολογιστές.",
       "skills": [
         "Automata",
         "Formal languages",
@@ -420,6 +551,7 @@
         "programming-java"
       ],
       "description": "Relational design, SQL and transactions for reliable, data-backed applications.",
+      "descriptionEl": "Σχεσιακός σχεδιασμός, SQL και δοσοληψίες για αξιόπιστες εφαρμογές που βασίζονται σε δεδομένα.",
       "skills": [
         "SQL",
         "Data modelling"
@@ -455,6 +587,7 @@
         "programming-java"
       ],
       "description": "Processes, memory, file systems and concurrency: how an operating system runs a computer.",
+      "descriptionEl": "Διεργασίες, μνήμη, συστήματα αρχείων και ταυτοχρονισμός: πώς ένα λειτουργικό σύστημα διαχειρίζεται τον υπολογιστή.",
       "skills": [
         "Concurrency",
         "Memory",
@@ -563,6 +696,7 @@
         "operating-systems"
       ],
       "description": "Systems that run on many machines: communication, replication, consistency and fault tolerance.",
+      "descriptionEl": "Συστήματα που τρέχουν σε πολλά μηχανήματα: επικοινωνία, αναπαραγωγή, συνέπεια και ανοχή σε σφάλματα.",
       "skills": [
         "Replication",
         "Fault tolerance",
@@ -601,6 +735,7 @@
         "programming-java"
       ],
       "description": "Turn what an organisation needs into a well-designed information system, with requirements and UML.",
+      "descriptionEl": "Από τις ανάγκες ενός οργανισμού σε ένα καλά σχεδιασμένο πληροφοριακό σύστημα, με απαιτήσεις και UML.",
       "skills": [
         "Requirements",
         "UML",
@@ -639,6 +774,7 @@
         "computational-mathematics"
       ],
       "description": "Solve large linear systems and eigenvalue problems accurately and fast on a computer.",
+      "descriptionEl": "Επίλυση μεγάλων γραμμικών συστημάτων και προβλημάτων ιδιοτιμών στον υπολογιστή, με ακρίβεια και ταχύτητα.",
       "skills": [
         "Matrix methods",
         "Numerical stability"
@@ -675,6 +811,7 @@
         "programming-java"
       ],
       "description": "How digital systems are attacked and defended: threats, applied cryptography, secure design and privacy.",
+      "descriptionEl": "Πώς δέχονται επιθέσεις και πώς προστατεύονται τα ψηφιακά συστήματα: απειλές, εφαρμοσμένη κρυπτογραφία, ασφαλής σχεδίαση και ιδιωτικότητα.",
       "skills": [
         "Threat modelling",
         "Cryptography",
@@ -715,6 +852,7 @@
         "operating-systems"
       ],
       "description": "The Internet in depth: TCP/IP, routing, congestion control and network programming, with labs.",
+      "descriptionEl": "Το Διαδίκτυο σε βάθος: TCP/IP, δρομολόγηση, έλεγχος συμφόρησης και δικτυακός προγραμματισμός, με εργαστήρια.",
       "skills": [
         "TCP/IP",
         "Routing",
@@ -753,6 +891,7 @@
         "programming-java"
       ],
       "description": "Make software trustworthy: testing, static analysis, formal verification and maintaining large code bases.",
+      "descriptionEl": "Αξιόπιστο λογισμικό: έλεγχος, στατική ανάλυση, τυπική επαλήθευση και συντήρηση μεγάλων βάσεων κώδικα.",
       "skills": [
         "Testing",
         "Static analysis",
@@ -791,6 +930,7 @@
         "mathematics-2"
       ],
       "description": "Model decisions as optimisation problems and solve them: linear programming, duality and integer models.",
+      "descriptionEl": "Μοντελοποίηση αποφάσεων ως προβλήματα βελτιστοποίησης και επίλυσή τους: γραμμικός προγραμματισμός, δυϊκότητα και ακέραια μοντέλα.",
       "skills": [
         "Linear programming",
         "Modelling"
@@ -829,6 +969,7 @@
         "artificial-intelligence"
       ],
       "description": "Learn models from data: regression, classification, neural networks and how to evaluate them.",
+      "descriptionEl": "Μάθηση μοντέλων από δεδομένα: παλινδρόμηση, ταξινόμηση, νευρωνικά δίκτυα και η αξιολόγησή τους.",
       "skills": [
         "Supervised learning",
         "Neural networks",
@@ -868,6 +1009,7 @@
         "databases"
       ],
       "description": "Store and analyse data at scale: query processing, NoSQL stores and big-data platforms.",
+      "descriptionEl": "Αποθήκευση και ανάλυση δεδομένων σε μεγάλη κλίμακα: επεξεργασία ερωτημάτων, βάσεις NoSQL και πλατφόρμες μεγάλων δεδομένων.",
       "skills": [
         "Query processing",
         "NoSQL",
@@ -1132,6 +1274,7 @@
         "programming-java"
       ],
       "description": "Design and test interfaces people find easy to use, through user research and prototyping.",
+      "descriptionEl": "Σχεδίαση και έλεγχος διεπαφών που οι άνθρωποι βρίσκουν εύχρηστες, με έρευνα χρηστών και πρωτότυπα.",
       "skills": [
         "User research",
         "Prototyping",
@@ -1168,6 +1311,7 @@
         "statistics-in-informatics"
       ],
       "description": "Statistical analysis of real data sets: multivariate methods, clustering and dimension reduction.",
+      "descriptionEl": "Στατιστική ανάλυση πραγματικών συνόλων δεδομένων: πολυμεταβλητές μέθοδοι, συσταδοποίηση και μείωση διαστάσεων.",
       "skills": [
         "Multivariate statistics",
         "R"
@@ -1204,6 +1348,7 @@
         "communication-networks"
       ],
       "description": "Model and measure how networks perform, with queueing theory and simulation.",
+      "descriptionEl": "Μοντελοποίηση και μέτρηση της επίδοσης δικτύων, με θεωρία ουρών και προσομοίωση.",
       "skills": [
         "Queueing theory",
         "Performance modelling"
@@ -1241,6 +1386,7 @@
         "software-engineering"
       ],
       "description": "Build a complete database-backed business application in a team, from design to deployment.",
+      "descriptionEl": "Ανάπτυξη μιας ολοκληρωμένης επιχειρησιακής εφαρμογής με βάση δεδομένων, σε ομάδα, από τον σχεδιασμό ως τη λειτουργία.",
       "skills": [
         "Web apps",
         "Databases",
@@ -1278,6 +1424,7 @@
       ],
       "taughtInEnglish": true,
       "description": "Inside modern processors: pipelines, caches, parallelism and performance. Taught in English.",
+      "descriptionEl": "Μέσα στους σύγχρονους επεξεργαστές: διοχέτευση, κρυφές μνήμες, παραλληλισμός και επίδοση. Διδάσκεται στα αγγλικά.",
       "skills": [
         "Pipelining",
         "Caches"
@@ -1312,6 +1459,7 @@
         "mathematics-2"
       ],
       "description": "Vector spaces, eigenvalues and matrix decompositions in depth.",
+      "descriptionEl": "Διανυσματικοί χώροι, ιδιοτιμές και αναλύσεις πινάκων σε βάθος.",
       "skills": [
         "Eigenvalues",
         "Decompositions"
@@ -1349,6 +1497,7 @@
         "logic"
       ],
       "description": "Represent knowledge so that systems can reason with it: conceptual models, ontologies and knowledge graphs.",
+      "descriptionEl": "Αναπαράσταση γνώσης ώστε τα συστήματα να συλλογίζονται με αυτήν: εννοιολογικά μοντέλα, οντολογίες και γράφοι γνώσης.",
       "skills": [
         "Ontologies",
         "Knowledge graphs"
@@ -1386,6 +1535,7 @@
         "artificial-intelligence"
       ],
       "description": "Find patterns in large data sets: clustering, association rules, classification and text mining.",
+      "descriptionEl": "Εύρεση προτύπων σε μεγάλα σύνολα δεδομένων: συσταδοποίηση, κανόνες συσχέτισης, ταξινόμηση και εξόρυξη κειμένου.",
       "skills": [
         "Clustering",
         "Classification",
@@ -1422,6 +1572,7 @@
         "intro-economics"
       ],
       "description": "How companies compete and choose a strategy, through real case studies.",
+      "descriptionEl": "Πώς ανταγωνίζονται οι επιχειρήσεις και πώς επιλέγουν στρατηγική, μέσα από πραγματικές μελέτες περίπτωσης.",
       "skills": [
         "Strategy",
         "Case analysis"
@@ -1458,6 +1609,7 @@
         "probability"
       ],
       "description": "Rational decisions and strategic interaction: games, equilibria and mechanism design.",
+      "descriptionEl": "Ορθολογικές αποφάσεις και στρατηγική αλληλεπίδραση: παίγνια, ισορροπίες και σχεδιασμός μηχανισμών.",
       "skills": [
         "Equilibria",
         "Decision analysis"
@@ -1493,6 +1645,7 @@
         "probability"
       ],
       "description": "Entropy, data compression and reliable communication over noisy channels.",
+      "descriptionEl": "Εντροπία, συμπίεση δεδομένων και αξιόπιστη επικοινωνία σε κανάλια με θόρυβο.",
       "skills": [
         "Entropy",
         "Coding"
@@ -1530,6 +1683,7 @@
         "optimization-theory"
       ],
       "description": "Nonlinear and integer optimisation methods, and the solvers that put them to work.",
+      "descriptionEl": "Μέθοδοι μη γραμμικής και ακέραιας βελτιστοποίησης και οι επιλυτές που τις εφαρμόζουν στην πράξη.",
       "skills": [
         "Nonlinear optimisation",
         "Solvers"
@@ -1565,6 +1719,7 @@
         "programming-cpp"
       ],
       "description": "Write fast programs for multicore processors and GPUs with threads, OpenMP and CUDA.",
+      "descriptionEl": "Γρήγορα προγράμματα για πολυπύρηνους επεξεργαστές και κάρτες γραφικών, με νήματα, OpenMP και CUDA.",
       "skills": [
         "OpenMP",
         "CUDA",
@@ -1601,6 +1756,7 @@
         "probability"
       ],
       "description": "Advanced probability: limit theorems, conditional expectation and random processes.",
+      "descriptionEl": "Προχωρημένες πιθανότητες: οριακά θεωρήματα, δεσμευμένη αναμενόμενη τιμή και στοχαστικές διαδικασίες.",
       "skills": [
         "Limit theorems",
         "Random processes"
@@ -1636,6 +1792,7 @@
         "probability"
       ],
       "description": "Model complex systems and study them with computer simulation.",
+      "descriptionEl": "Μοντελοποίηση σύνθετων συστημάτων και μελέτη τους με προσομοίωση στον υπολογιστή.",
       "skills": [
         "Monte Carlo",
         "Discrete-event simulation"
@@ -1672,6 +1829,7 @@
         "intro-programming"
       ],
       "description": "The law around technology: data protection (GDPR), intellectual property, cybercrime and e-commerce.",
+      "descriptionEl": "Το δίκαιο γύρω από την τεχνολογία: προστασία δεδομένων (GDPR), πνευματική ιδιοκτησία, κυβερνοέγκλημα και ηλεκτρονικό εμπόριο.",
       "skills": [
         "GDPR",
         "IP law"
@@ -1708,6 +1866,7 @@
       ],
       "taughtInEnglish": true,
       "description": "How audio, images and video are compressed, streamed and delivered. Taught in English.",
+      "descriptionEl": "Πώς συμπιέζονται, μεταδίδονται και φτάνουν στον χρήστη ο ήχος, οι εικόνες και το βίντεο. Διδάσκεται στα αγγλικά.",
       "skills": [
         "Compression",
         "Streaming"
@@ -1743,6 +1902,7 @@
         "intro-economics"
       ],
       "description": "Turn a technology idea into a company: innovation, business models and pitching.",
+      "descriptionEl": "Από μια τεχνολογική ιδέα σε μια εταιρεία: καινοτομία, επιχειρηματικά μοντέλα και παρουσίαση σε επενδυτές.",
       "skills": [
         "Business models",
         "Pitching"
@@ -1779,6 +1939,7 @@
         "algorithms"
       ],
       "description": "The limits of efficient computation: NP-completeness, reductions and complexity classes.",
+      "descriptionEl": "Τα όρια του αποδοτικού υπολογισμού: NP-πληρότητα, αναγωγές και κλάσεις πολυπλοκότητας.",
       "skills": [
         "NP-completeness",
         "Reductions"
@@ -1816,6 +1977,7 @@
         "statistics-in-informatics"
       ],
       "description": "Regression and linear models for analysing data.",
+      "descriptionEl": "Παλινδρόμηση και γραμμικά μοντέλα για την ανάλυση δεδομένων.",
       "skills": [
         "Regression",
         "R"
@@ -1850,6 +2012,7 @@
       "requires": [],
       "noLectures": true,
       "description": "An individual research or development project with a faculty supervisor. No lectures: you set the schedule with your supervisor.",
+      "descriptionEl": "Ατομική ερευνητική ή αναπτυξιακή εργασία με επιβλέποντα καθηγητή. Χωρίς διαλέξεις: το πρόγραμμα το κανονίζεις με τον επιβλέποντα.",
       "skills": [
         "Research",
         "Technical writing"
@@ -1876,6 +2039,7 @@
       ],
       "noLectures": true,
       "description": "A further research project that builds on your senior thesis. No lectures.",
+      "descriptionEl": "Επιπλέον ερευνητική εργασία που συνεχίζει την πτυχιακή σου. Χωρίς διαλέξεις.",
       "skills": [
         "Research"
       ],

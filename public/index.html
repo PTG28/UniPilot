@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0a1020" />
-  <meta name="description" content="UniPilot turns your Uni Students grades into course recommendations, a semester plan and an exam readiness check." />
+  <meta name="description" content="UniPilot turns your Uni Students grades into course recommendations, a semester plan and an exam readiness check." data-i18n-attr="content:docDescription" />
   <title>UniPilot — your next step, made clearer</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <!-- Google Fonts: DM Sans and Manrope, the typefaces of the original mockup -->
+  <!-- Google Fonts: DM Sans and Manrope, the typefaces of the original mockup (Manrope also has the Greek letters) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,32 +16,35 @@
 <body>
   <div class="app-shell">
     <aside class="rail">
-      <a class="brand" href="#home" data-page="home" aria-label="UniPilot home"><span class="brand-mark">✦</span><span>uni<span class="brand-accent">pilot</span><small>FOR UNI STUDENTS</small></span></a>
-      <div class="rail-label">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-page="home"><span>⌂</span>Overview</button>
-        <button class="nav-item" data-page="courses"><span>▤</span>Course explorer</button>
-        <button class="nav-item" data-page="advisor"><span>✧</span>AI advisor <i class="new-dot"></i></button>
-        <button class="nav-item" data-page="planner"><span>▦</span>Semester planner</button>
-        <button class="nav-item" data-page="exam"><span>◷</span>Exam coach</button>
+      <a class="brand" href="#home" data-page="home" aria-label="UniPilot home" data-i18n-attr="aria-label:brandHome"><span class="brand-mark">✦</span><span>uni<span class="brand-accent">pilot</span><small data-i18n="brandTag">FOR UNI STUDENTS</small></span></a>
+      <div class="rail-label" data-i18n="railLabel">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation" data-i18n-attr="aria-label:mainNav">
+        <button class="nav-item active" data-page="home"><span>⌂</span><b class="tx" data-i18n="page.home">Overview</b></button>
+        <button class="nav-item" data-page="courses"><span>▤</span><b class="tx" data-i18n="page.courses">Course explorer</b></button>
+        <button class="nav-item" data-page="advisor"><span>✧</span><b class="tx" data-i18n="page.advisor">AI advisor</b> <i class="new-dot"></i></button>
+        <button class="nav-item" data-page="planner"><span>▦</span><b class="tx" data-i18n="page.planner">Semester planner</b></button>
+        <button class="nav-item" data-page="exam"><span>◷</span><b class="tx" data-i18n="page.exam">Exam coach</b></button>
       </nav>
       <div class="rail-bottom">
-        <div class="help-card"><img class="mascot-help" src="assets/emile.webp" alt="Emile, your UniPilot study companion"><strong>A little clarity goes a long way.</strong><p>Your plan is yours. UniPilot helps you explore the options.</p></div>
-        <button class="profile profile-button" id="profile-button" data-student-menu="rail" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel" title="Switch demo student"><span class="avatar" id="rail-initials">··</span><span class="profile-text"><b id="rail-name">Loading…</b><small id="rail-dept"></small></span><span class="profile-switch" aria-hidden="true">⇅</span></button>
+        <div class="help-card"><img class="mascot-help" src="assets/emile.webp" alt="Emile, your UniPilot study companion" data-i18n-attr="alt:helpAlt"><strong data-i18n="helpTitle">A little clarity goes a long way.</strong><p data-i18n="helpText">Your plan is yours. UniPilot helps you explore the options.</p></div>
+        <button class="profile profile-button" id="profile-button" data-student-menu="rail" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel" title="Switch demo student" data-i18n-attr="title:switchStudent"><span class="avatar" id="rail-initials">··</span><span class="profile-text"><b id="rail-name">Loading…</b><small id="rail-dept"></small></span><span class="profile-switch" aria-hidden="true">⇅</span></button>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
-        <div class="crumb"><span>My workspace</span><b>/</b><strong id="crumb-name">Overview</strong></div>
+        <div class="crumb"><span data-i18n="crumb">My workspace</span><b>/</b><strong id="crumb-name">Overview</strong></div>
         <div class="top-actions">
           <span class="term-pill sync-pill" id="sync-pill">Syncing with Uni Students…</span>
           <span class="term-pill"><i></i> <span id="term-pill">—</span></span>
-          <div class="notif-wrap">
-            <button class="icon-button" id="notif-button" aria-label="Notifications" aria-expanded="false" aria-controls="notif-panel">♧<i class="notification" id="notif-dot" hidden></i></button>
-            <div class="notif-panel" id="notif-panel" hidden><div class="notif-head">Notifications</div><div id="notif-list"></div></div>
+          <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:languageLabel">
+            <button type="button" data-lang="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-lang="el" lang="el" aria-pressed="false" title="Ελληνικά">ΕΛ</button>
           </div>
-          <button class="avatar small avatar-button" id="top-initials" data-student-menu="top" aria-label="Switch demo student" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel">··</button>
+          <div class="notif-wrap">
+            <button class="icon-button" id="notif-button" aria-label="Notifications" data-i18n-attr="aria-label:notifications" aria-expanded="false" aria-controls="notif-panel">♧<i class="notification" id="notif-dot" hidden></i></button>
+            <div class="notif-panel" id="notif-panel" hidden><div class="notif-head" data-i18n="notifications">Notifications</div><div id="notif-list"></div></div>
+          </div>
+          <button class="avatar small avatar-button" id="top-initials" data-student-menu="top" aria-label="Switch demo student" data-i18n-attr="aria-label:switchStudent" aria-haspopup="dialog" aria-expanded="false" aria-controls="student-panel">··</button>
         </div>
       </header>
 
@@ -53,171 +56,172 @@
             <div>
               <div class="eyebrow"><span id="today-label">TODAY</span> <span class="eyebrow-line"></span></div>
               <h1 id="greeting">Hello <span class="wave">✋</span></h1>
-              <p class="subtitle">UniPilot reads your grades from Uni Students and turns them into your next steps.</p>
+              <p class="subtitle" data-i18n="homeSubtitle">UniPilot reads your grades from Uni Students and turns them into your next steps.</p>
             </div>
-            <button class="outline-button" data-goto="advisor"><span>✧</span> Tune my recommendations</button>
+            <button class="outline-button" data-goto="advisor"><span>✧</span> <b class="tx" data-i18n="tuneRecs">Tune my recommendations</b></button>
           </div>
 
           <div class="stat-grid">
             <article class="stat-card">
-              <div class="stat-head">DEGREE PROGRESS<span class="stat-icon blue">◫</span></div>
+              <div class="stat-head"><b class="tx" data-i18n="statProgress">DEGREE PROGRESS</b><span class="stat-icon blue">◫</span></div>
               <div class="stat-value"><span id="stat-progress">–</span><span class="unit">%</span></div>
               <div class="progress"><i id="progress-bar"></i></div>
               <div class="stat-foot" id="progress-foot"></div>
             </article>
             <article class="stat-card">
-              <div class="stat-head">CURRENT GPA<span class="stat-icon violet">↗</span></div>
+              <div class="stat-head"><b class="tx" data-i18n="statGpa">CURRENT GPA</b><span class="stat-icon violet">↗</span></div>
               <div class="stat-value"><span id="stat-gpa">–</span><span class="unit">/10</span></div>
               <div class="stat-foot" id="gpa-foot"></div>
               <div class="sparkline" id="sparkline" aria-hidden="true"></div>
             </article>
             <article class="stat-card">
-              <div class="stat-head">NEXT EXAM<span class="stat-icon amber">◷</span></div>
+              <div class="stat-head"><b class="tx" data-i18n="statExam">NEXT EXAM</b><span class="stat-icon amber">◷</span></div>
               <div class="stat-value date-value"><span id="stat-exam-name">–</span><span class="unit" id="stat-exam-days"></span></div>
-              <div class="stat-foot"><span class="plain" id="stat-exam-foot"></span> <button class="text-button" data-goto="exam">Check readiness →</button></div>
+              <div class="stat-foot"><span class="plain" id="stat-exam-foot"></span> <button class="text-button" data-goto="exam" data-i18n="checkReadiness">Check readiness →</button></div>
             </article>
           </div>
 
           <div class="hero-grid">
             <article class="insight-card">
               <div class="hero-top">
-                <div><div class="eyebrow mint">✦ YOUR NEXT DIRECTION</div><h2 id="insight-title">Finding your direction…</h2></div>
-                <img class="mascot-hero" src="assets/emile.webp" alt="Emile cheering you on">
+                <div><div class="eyebrow mint" data-i18n="insightEyebrow">✦ YOUR NEXT DIRECTION</div><h2 id="insight-title">Finding your direction…</h2></div>
+                <img class="mascot-hero" src="assets/emile.webp" alt="Emile cheering you on" data-i18n-attr="alt:heroAlt">
               </div>
               <p id="insight-text"></p>
               <div class="tag-row" id="insight-tags"></div>
-              <button class="primary-button" id="insight-button">See why it fits <span>→</span></button>
+              <button class="primary-button" id="insight-button"><b class="tx" data-i18n="seeWhy">See why it fits</b> <span>→</span></button>
             </article>
             <article class="next-card">
-              <div class="card-heading"><div><div class="eyebrow">YOUR SEMESTER</div><h3 id="plan-card-title">Semester plan</h3></div><span class="muted" id="plan-card-ects"></span></div>
+              <div class="card-heading"><div><div class="eyebrow" data-i18n="semesterEyebrow">YOUR SEMESTER</div><h3 id="plan-card-title">Semester plan</h3></div><span class="muted" id="plan-card-ects"></span></div>
               <div id="plan-card-list"></div>
-              <button class="secondary-button full" data-goto="planner">Open semester planner <span>→</span></button>
+              <button class="secondary-button full" data-goto="planner"><b class="tx" data-i18n="openPlanner">Open semester planner</b> <span>→</span></button>
             </article>
           </div>
 
           <div class="section-heading">
-            <div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Made for your next move</h2></div>
-            <button class="text-button" data-goto="courses">Explore all courses →</button>
+            <div><div class="eyebrow" data-i18n="startEyebrow">A GOOD PLACE TO START</div><h2 data-i18n="startTitle">Made for your next move</h2></div>
+            <button class="text-button" data-goto="courses" data-i18n="exploreAll">Explore all courses →</button>
           </div>
           <div class="recommend-grid" id="home-recommendations"></div>
 
           <div class="exam-banner">
             <div class="exam-banner-icon">◷</div>
-            <div><div class="eyebrow amber-text" id="banner-eyebrow">EXAM COACH</div><h3 id="banner-title">Know what to focus on before your exam.</h3><p>Take a quick check-in and get a study plan shaped around what you already know.</p></div>
-            <button class="primary-button amber-button" data-goto="exam">Build my study plan <span>→</span></button>
+            <div><div class="eyebrow amber-text" id="banner-eyebrow">EXAM COACH</div><h3 id="banner-title">Know what to focus on before your exam.</h3><p data-i18n="bannerText">Take a quick check-in and get a study plan shaped around what you already know.</p></div>
+            <button class="primary-button amber-button" data-goto="exam"><b class="tx" data-i18n="buildPlan">Build my study plan</b> <span>→</span></button>
           </div>
         </section>
 
         <section class="page" id="page-courses">
-          <div class="eyebrow">YOUR DEGREE, EXPLORED</div><h1>Course explorer</h1><p class="subtitle">Courses taught in <span id="explorer-term">next term</span> at AUEB Computer Science, ranked by how well they fit you.</p>
+          <div class="eyebrow" data-i18n="coursesEyebrow">YOUR DEGREE, EXPLORED</div><h1 data-i18n="page.courses">Course explorer</h1><p class="subtitle" id="courses-subtitle">Courses taught next term at AUEB Computer Science, ranked by how well they fit you.</p>
           <div class="filter-bar">
-            <label class="search-box"><span>⌕</span><input id="course-search" type="search" maxlength="60" placeholder="Search courses or skills..." aria-label="Search courses or skills" /></label>
-            <select id="type-filter" aria-label="Filter by course type"><option value="all">All course types</option><option value="core">Compulsory</option><option value="restricted">Restricted electives</option><option value="elective">Electives</option></select>
-            <select id="module-filter" aria-label="Filter by module"><option value="all">All modules</option></select>
+            <label class="search-box"><span>⌕</span><input id="course-search" type="search" maxlength="60" placeholder="Search courses or skills..." aria-label="Search courses or skills" data-i18n-attr="placeholder:searchPlaceholder;aria-label:searchLabel" /></label>
+            <select id="type-filter" aria-label="Filter by course type" data-i18n-attr="aria-label:typeFilter"><option value="all" data-i18n="allTypes">All course types</option><option value="core" data-i18n="typeCore">Compulsory</option><option value="restricted" data-i18n="typeRestricted">Restricted electives</option><option value="elective" data-i18n="typeElective">Electives</option></select>
+            <select id="module-filter" aria-label="Filter by module" data-i18n-attr="aria-label:moduleFilter"><option value="all">All modules</option></select>
           </div>
-          <div class="results-label"><span id="course-count">Loading courses…</span><span>Compulsory courses first, then by your fit for <b id="explorer-pathway">—</b> <span class="sort-icon">↓</span> · courses whose prerequisites you haven’t passed come last</span></div>
+          <div class="results-label"><span id="course-count">Loading courses…</span><span id="results-order"></span></div>
           <div class="course-list" id="course-list"></div>
         </section>
 
         <section class="page" id="page-advisor">
-          <div class="eyebrow">A PLAN THAT STARTS WITH YOU</div><h1>AI academic advisor</h1><p class="subtitle">Tell us what you’re curious about. We’ll connect it to your strengths and course options.</p>
+          <div class="eyebrow" data-i18n="advisorEyebrow">A PLAN THAT STARTS WITH YOU</div><h1 data-i18n="advisorTitle">AI academic advisor</h1><p class="subtitle" data-i18n="advisorSubtitle">Tell us what you’re curious about. We’ll connect it to your strengths and course options.</p>
           <div class="advisor-layout">
             <div class="advisor-form card">
-              <div class="form-step"><span>01</span><div><h3>Where do you want to go?</h3><p>Choose the path you’d like to explore.</p></div></div>
+              <div class="form-step"><span>01</span><div><h3 data-i18n="step1">Where do you want to go?</h3><p data-i18n="step1Text">Choose the path you’d like to explore.</p></div></div>
               <div class="path-options">
-                <button class="path-option" data-path="security" aria-pressed="false"><span class="path-icon violet-bg">⌑</span><span><b>Cybersecurity</b><small>Protect systems, data &amp; people</small></span><span class="radio"></span></button>
-                <button class="path-option" data-path="software" aria-pressed="false"><span class="path-icon blue-bg">⌘</span><span><b>Software development</b><small>Build products people love</small></span><span class="radio"></span></button>
-                <button class="path-option" data-path="data" aria-pressed="false"><span class="path-icon amber-bg">◌</span><span><b>Data &amp; AI</b><small>Find patterns and create insight</small></span><span class="radio"></span></button>
+                <button class="path-option" data-path="security" aria-pressed="false"><span class="path-icon violet-bg">⌑</span><span><b data-label="pathways:security">Cybersecurity</b><small data-i18n="pathDesc.security">Protect systems, data &amp; people</small></span><span class="radio"></span></button>
+                <button class="path-option" data-path="software" aria-pressed="false"><span class="path-icon blue-bg">⌘</span><span><b data-label="pathways:software">Software development</b><small data-i18n="pathDesc.software">Build products people love</small></span><span class="radio"></span></button>
+                <button class="path-option" data-path="data" aria-pressed="false"><span class="path-icon amber-bg">◌</span><span><b data-label="pathways:data">Data &amp; AI</b><small data-i18n="pathDesc.data">Find patterns and create insight</small></span><span class="radio"></span></button>
               </div>
               <div class="form-divider"></div>
-              <div class="form-step"><span>02</span><div><h3>What kind of work energizes you?</h3><p>Pick as many as you like.</p></div></div>
+              <div class="form-step"><span>02</span><div><h3 data-i18n="step2">What kind of work energizes you?</h3><p data-i18n="step2Text">Pick as many as you like.</p></div></div>
               <div class="chip-select">
-                <button class="choice-chip" data-interest="puzzles" aria-pressed="false">Solving puzzles</button>
-                <button class="choice-chip" data-interest="building" aria-pressed="false">Building things</button>
-                <button class="choice-chip" data-interest="systems" aria-pressed="false">Understanding systems</button>
-                <button class="choice-chip" data-interest="data" aria-pressed="false">Working with data</button>
-                <button class="choice-chip" data-interest="people" aria-pressed="false">Helping people</button>
+                <button class="choice-chip" data-interest="puzzles" data-label="interests:puzzles" aria-pressed="false">Solving puzzles</button>
+                <button class="choice-chip" data-interest="building" data-label="interests:building" aria-pressed="false">Building things</button>
+                <button class="choice-chip" data-interest="systems" data-label="interests:systems" aria-pressed="false">Understanding systems</button>
+                <button class="choice-chip" data-interest="data" data-label="interests:data" aria-pressed="false">Working with data</button>
+                <button class="choice-chip" data-interest="people" data-label="interests:people" aria-pressed="false">Helping people</button>
               </div>
               <div class="form-divider"></div>
-              <div class="form-step"><span>03</span><div><h3>Use your academic strengths</h3><p>We’ll compare your completed courses and grades.</p></div></div>
-              <label class="toggle-row"><span><b>Include my course performance</b><small>Uses your grades in related courses to shape the match.</small></span><input type="checkbox" id="use-grades" checked><i class="toggle"></i></label>
-              <button id="generate-recs" class="primary-button full generate-button">Ask Emile to explain my matches <span>✦</span></button>
+              <div class="form-step"><span>03</span><div><h3 data-i18n="step3">Use your academic strengths</h3><p data-i18n="step3Text">We’ll compare your completed courses and grades.</p></div></div>
+              <label class="toggle-row"><span><b data-i18n="useGrades">Include my course performance</b><small data-i18n="useGradesText">Uses your grades in related courses to shape the match.</small></span><input type="checkbox" id="use-grades" checked><i class="toggle"></i></label>
+              <button id="generate-recs" class="primary-button full generate-button"><b class="tx" data-i18n="askEmile">Ask Emile to explain my matches</b> <span>✦</span></button>
             </div>
             <div class="advisor-results">
-              <div class="result-intro"><div class="eyebrow mint">✦ YOUR PERSONALIZED MATCHES</div><h2>Paths that fit you</h2><p>Ranked by UniPilot’s recommender from your pathway, interests and grades.</p></div>
+              <div class="result-intro"><div class="eyebrow mint" data-i18n="matchesEyebrow">✦ YOUR PERSONALIZED MATCHES</div><h2 data-i18n="matchesTitle">Paths that fit you</h2><p data-i18n="matchesText">Ranked by UniPilot’s recommender from your pathway, interests and grades.</p></div>
               <div class="ai-summary" id="advisor-summary" hidden></div>
               <div id="advisor-recommendations"></div>
-              <div class="privacy-note">ⓘ <span>Your profile stays in your control. Recommendations are a starting point, not a decision.</span></div>
+              <div class="privacy-note">ⓘ <span data-i18n="privacy">Your profile stays in your control. Recommendations are a starting point, not a decision.</span></div>
             </div>
           </div>
         </section>
 
         <section class="page" id="page-planner">
-          <div class="eyebrow">MAKE ROOM FOR WHAT’S NEXT</div><h1>Semester planner</h1><p class="subtitle">Plans follow your degree rules: compulsory courses first, at least 4 restricted electives, 240 ECTS to graduate.</p>
+          <div class="eyebrow" data-i18n="plannerEyebrow">MAKE ROOM FOR WHAT’S NEXT</div><h1 data-i18n="plannerTitle">Semester planner</h1><p class="subtitle" data-i18n="plannerSubtitle">Plans follow your degree rules: compulsory courses first, at least 4 restricted electives, 240 ECTS to graduate.</p>
           <div class="planner-summary">
             <div><div class="eyebrow" id="planner-term">NEXT SEMESTER</div><h2 id="planner-total">0 ECTS planned</h2><p id="planner-hint"></p></div>
-            <div class="planner-ring"><strong id="planner-count">0</strong><span>courses</span></div>
+            <div class="planner-ring"><strong id="planner-count">0</strong><span data-i18n="coursesWord">courses</span></div>
           </div>
           <div class="planner-warnings" id="planner-warnings"></div>
           <div class="planner-columns">
-            <div><div class="section-heading compact"><h2>My selected courses</h2><span class="muted">Saved in this browser</span></div><div class="planner-selected" id="planner-selected"></div></div>
-            <div><div class="section-heading compact"><h2>Suggested by your degree rules</h2><button class="text-button" id="use-plan" data-use-plan hidden>Use this plan</button></div><div id="planner-suggestions"></div>
-              <div class="section-heading compact also-heading"><h3>Other good options</h3><button class="text-button" data-goto="courses">Browse all →</button></div><div id="planner-alternatives"></div></div>
+            <div><div class="section-heading compact"><h2 data-i18n="mySelected">My selected courses</h2><span class="muted" data-i18n="savedHere">Saved in this browser</span></div><div class="planner-selected" id="planner-selected"></div></div>
+            <div><div class="section-heading compact"><h2 data-i18n="suggestedTitle">Suggested by your degree rules</h2><button class="text-button" id="use-plan" data-use-plan data-i18n="usePlan" hidden>Use this plan</button></div><div id="planner-suggestions"></div>
+              <div class="section-heading compact also-heading"><h3 data-i18n="otherOptions">Other good options</h3><button class="text-button" data-goto="courses" data-i18n="browseAll">Browse all →</button></div><div id="planner-alternatives"></div></div>
           </div>
           <div class="degree-card card" id="degree-card">
-            <div class="section-heading compact"><h2>Degree requirements</h2><span class="muted">AUEB Computer Science · Studies Guide 2026–27</span></div>
+            <div class="section-heading compact"><h2 data-i18n="degreeTitle">Degree requirements</h2><span class="muted" data-i18n="degreeSource">AUEB Computer Science · Studies Guide 2026–27</span></div>
             <p class="degree-verdict" id="degree-verdict" aria-live="polite"></p>
             <div class="degree-rows" id="degree-rows"></div>
             <p class="degree-foot" id="degree-foot"></p>
           </div>
           <div class="planner-week card">
-            <div class="section-heading compact"><h2>Your week</h2><span class="muted">Planned courses, Monday to Friday · clashes in amber</span></div>
-            <div class="timetable-scroll"><div class="timetable" id="timetable" role="table" aria-label="Weekly timetable of your planned courses"></div></div>
+            <div class="section-heading compact"><h2 data-i18n="weekTitle">Your week</h2><span class="muted" data-i18n="weekNote">Planned courses, Monday to Friday · clashes in amber</span></div>
+            <div class="timetable-scroll"><div class="timetable" id="timetable" role="table" aria-label="Weekly timetable of your planned courses" data-i18n-attr="aria-label:timetableLabel"></div></div>
           </div>
           <div class="gpa-card card">
-            <div class="section-heading compact"><h2>What-if GPA</h2><span class="muted">Enter the grade you expect in each planned course · AUEB’s GPA is the plain average of course grades</span></div>
+            <div class="section-heading compact"><h2 data-i18n="gpaTitle">What-if GPA</h2><span class="muted" data-i18n="gpaNote">Enter the grade you expect in each planned course · AUEB’s GPA is the plain average of course grades</span></div>
             <div class="gpa-rows" id="gpa-rows"></div>
             <p class="gpa-result" id="gpa-result" aria-live="polite"></p>
           </div>
         </section>
 
         <section class="page" id="page-exam">
-          <div class="eyebrow">PREP WITH A LITTLE MORE PURPOSE</div><h1>Exam coach</h1><p class="subtitle">A short check-in helps you spend study time where it matters most.</p>
+          <div class="eyebrow" data-i18n="examEyebrow">PREP WITH A LITTLE MORE PURPOSE</div><h1 data-i18n="examTitle">Exam coach</h1><p class="subtitle" data-i18n="examSubtitle">A short check-in helps you spend study time where it matters most.</p>
           <div class="exam-layout">
             <div class="exam-main card">
               <div class="exam-course-head">
                 <div><span class="exam-label" id="exam-label">UP NEXT</span><h2 id="exam-name">Loading…</h2><p id="exam-meta"></p>
-                  <label class="exam-picker" id="exam-picker" hidden><span>Check another course</span><select id="exam-select" aria-label="Choose the course to check"></select></label></div>
+                  <label class="exam-picker" id="exam-picker" hidden><span data-i18n="checkAnother">Check another course</span><select id="exam-select" aria-label="Choose the course to check" data-i18n-attr="aria-label:chooseCourse"></select></label></div>
                 <span class="course-symbol teal large" id="exam-icon">··</span>
               </div>
-              <div class="exam-progress-row"><span>Readiness check</span><span id="quiz-progress">Not started</span></div>
+              <div class="exam-progress-row"><span data-i18n="readinessCheck">Readiness check</span><span id="quiz-progress">Not started</span></div>
               <div class="progress exam-progress"><i id="quiz-bar"></i></div>
               <div id="quiz-container" aria-live="polite"></div>
             </div>
             <aside class="exam-side">
               <div class="study-card">
-                <div class="eyebrow amber-text">YOUR STUDY SNAPSHOT</div><h3>Study smarter, not longer.</h3>
-                <p>UniPilot checks what you know, predicts how the exam would go today, then highlights the topics worth another look.</p>
-                <div class="study-points"><div><span>01</span> Spot your knowledge gaps</div><div><span>02</span> Review the right concepts</div><div><span>03</span> Feel ready for exam day</div></div>
+                <div class="eyebrow amber-text" data-i18n="snapshotEyebrow">YOUR STUDY SNAPSHOT</div><h3 data-i18n="snapshotTitle">Study smarter, not longer.</h3>
+                <p data-i18n="snapshotText">UniPilot checks what you know, predicts how the exam would go today, then highlights the topics worth another look.</p>
+                <div class="study-points"><div><span>01</span> <b class="tx" data-i18n="point1">Spot your knowledge gaps</b></div><div><span>02</span> <b class="tx" data-i18n="point2">Review the right concepts</b></div><div><span>03</span> <b class="tx" data-i18n="point3">Feel ready for exam day</b></div></div>
               </div>
-              <div class="exam-tip"><img src="assets/emile.webp" alt="Emile the study companion"><p><b>Tip from Emile</b><br>Try 25 minutes on one topic, then take a short break.</p></div>
+              <div class="exam-tip"><img src="assets/emile.webp" alt="Emile the study companion" data-i18n-attr="alt:tipAlt"><p data-i18n-html="tipHtml"><b>Tip from Emile</b><br>Try 25 minutes on one topic, then take a short break.</p></div>
             </aside>
           </div>
         </section>
       </div>
 
-      <footer class="footer"><span>✦ UniPilot <span class="footer-muted">· Your academic compass</span></span><span>Demo student · Sample data · Your plan is saved only in this browser</span></footer>
+      <footer class="footer"><span>✦ UniPilot <span class="footer-muted" data-i18n="footerTag">· Your academic compass</span></span><span data-i18n="footerNote">Demo accounts · Your plan is saved only in this browser</span></footer>
     </main>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
-  <div class="student-panel" id="student-panel" role="dialog" aria-label="Demo students" hidden>
-    <div class="notif-head">DEMO STUDENTS</div>
+  <div class="student-panel" id="student-panel" role="dialog" aria-label="Demo students" data-i18n-attr="aria-label:studentsLabel" hidden>
+    <div class="notif-head" data-i18n="studentsTitle">DEMO STUDENTS</div>
     <div id="student-list"></div>
-    <p class="student-note">UniPilot is an extension of Uni Students: in the real app you sign in through Uni Students and see your own grades. Until we can connect to it, try UniPilot as one of these sample students.</p>
+    <p class="student-note" data-i18n="studentsNote">UniPilot is an extension of Uni Students: in the real app you sign in through Uni Students and see your own grades. Until we can connect to it, try UniPilot with one of these demo accounts.</p>
   </div>
-  <div class="modal-backdrop" id="course-modal"><div class="course-modal card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" aria-label="Close">×</button><div id="modal-content"></div></div></div>
-  <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="courses"><span>▤</span>Courses</button><button data-page="advisor"><span>✧</span>Advisor</button><button data-page="planner"><span>▦</span>Planner</button><button data-page="exam"><span>◷</span>Exam</button></nav>
+  <div class="modal-backdrop" id="course-modal"><div class="course-modal card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" aria-label="Close" data-i18n-attr="aria-label:close">×</button><div id="modal-content"></div></div></div>
+  <nav class="mobile-nav" aria-label="Mobile navigation" data-i18n-attr="aria-label:mobileNav"><button class="active" data-page="home"><span>⌂</span><b class="tx" data-i18n="mobile.home">Home</b></button><button data-page="courses"><span>▤</span><b class="tx" data-i18n="mobile.courses">Courses</b></button><button data-page="advisor"><span>✧</span><b class="tx" data-i18n="mobile.advisor">Advisor</b></button><button data-page="planner"><span>▦</span><b class="tx" data-i18n="mobile.planner">Planner</b></button><button data-page="exam"><span>◷</span><b class="tx" data-i18n="mobile.exam">Exam</b></button></nav>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

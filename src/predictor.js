@@ -85,10 +85,11 @@ export function buildExamModel(records) {
 const round1 = (x) => Math.round(x * 10) / 10;
 const clampGrade = (g) => Math.min(10, Math.max(0, g));
 
+/** The readiness band: a key the front end translates, and its English label. */
 function readinessLevel(readiness) {
-  if (readiness >= 75) return 'Ready for the exam';
-  if (readiness >= 50) return 'Almost ready';
-  return 'Not ready yet';
+  if (readiness >= 75) return { key: 'ready', label: 'Ready for the exam' };
+  if (readiness >= 50) return { key: 'almost-ready', label: 'Almost ready' };
+  return { key: 'not-ready-yet', label: 'Not ready yet' };
 }
 
 /**
@@ -157,7 +158,8 @@ export function evaluateCheckin(exam, answers, student, model) {
     correctCount: questions.filter((q) => q.correct).length,
     total: questions.length,
     readiness,
-    level: readinessLevel(readiness),
+    level: readinessLevel(readiness).label,
+    levelKey: readinessLevel(readiness).key,
     predictedGrade: round1(clampGrade(predicted)),
     passChance: Math.min(99, Math.max(1, Math.round(model.passProbability(predicted) * 100))),
     questions,

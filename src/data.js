@@ -10,14 +10,16 @@ import { degreeProgress, seasonOf, termOf } from './degree.js';
 const round2 = (x) => Math.round(x * 100) / 100;
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
-const SMALL_WORDS = new Set(['and', 'of', 'in', 'the', 'to', 'on', 'via', 'with']);
+const SMALL_WORDS = new Set(['and', 'of', 'in', 'the', 'to', 'on', 'via', 'with',
+  'και', 'της', 'του', 'των', 'τη', 'την', 'στη', 'στην', 'στον', 'στο', 'με', 'σε', 'για', 'από', 'μέσω']);
 const MODULE_TONES = { 1: 'amber', 2: 'teal', 3: 'blue', 4: 'indigo', 5: 'teal', 6: 'blue', 7: 'amber', 8: 'violet' };
 
-/** Two-letter badge from the course name: "Machine Learning" -> "ML", "Cybersecurity" -> "CY". */
+/** Two-letter badge from the course name: "Machine Learning" -> "ML", "Μηχανική Μάθηση" -> "ΜΜ". */
 function iconFor(name) {
   const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w && !SMALL_WORDS.has(w.toLowerCase()));
   const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2);
-  return letters.toUpperCase();
+  // Greek capitals are written without accents.
+  return letters.normalize('NFD').replace(/\u0301/g, '').toUpperCase().normalize('NFC');
 }
 
 /** Adds what the app derives from the guide's fields: term, pathway weights, badge, colour. */
@@ -32,9 +34,12 @@ export function prepareCatalog(raw) {
       interests: c.interests ?? [],
       skills: c.skills ?? [],
       description: c.description ?? '',
+      descriptionEl: c.descriptionEl ?? c.description ?? '',
+      skillsEl: (c.skills ?? []).map((s) => raw.el?.skills?.[s] ?? s),
       basedOn: (c.basedOn ?? c.requires).map((id) => ({ id, weight: c.basedOn ? 1 : 2 })),
       noLectures: Boolean(c.noLectures),
       icon: iconFor(c.name),
+      iconEl: iconFor(c.nameEl ?? c.name),
       tone: c.level === 'core' ? 'indigo' : MODULE_TONES[c.modules[0]] ?? 'blue'
     };
   });
@@ -52,7 +57,7 @@ export function computeProfile(student, catalog) {
     if (c.status === 'failed' && !passedIds.has(c.id) && !owed.some((o) => o.id === c.id)) {
       const tries = attempts.filter((a) => a.id === c.id);
       const course = catalog.byId.get(c.id);
-      owed.push({ id: c.id, name: c.name, attempts: tries.length, lastGrade: tries.at(-1).grade, level: course?.level ?? null, term: course ? termOf(course) : null });
+      owed.push({ id: c.id, name: c.name, nameEl: course?.nameEl ?? c.nameEl ?? c.name, attempts: tries.length, lastGrade: tries.at(-1).grade, level: course?.level ?? null, term: course ? termOf(course) : null });
     }
   }
 
@@ -80,10 +85,14 @@ export function computeProfile(student, catalog) {
     name: student.name,
     firstName: student.firstName,
     initials: student.initials,
+    nameEl: student.nameEl ?? student.name,
+    firstNameEl: student.firstNameEl ?? student.firstName,
+    initialsEl: student.initialsEl ?? student.initials,
     department: student.department,
     year: student.year,
     yearOfStudy: student.yearOfStudy,
     about: student.about,
+    aboutEl: student.aboutEl ?? student.about,
     source: student.source,
     syncedAt: student.syncedAt,
     currentTerm: student.currentTerm,
@@ -100,8 +109,10 @@ export function computeProfile(student, catalog) {
     degree,
     termGpas,
     owed,
-    enrolled: student.enrolled,
-    strongest: [...passed].sort((a, b) => b.grade - a.grade).slice(0, 3).map(({ id, name, grade }) => ({ id, name, grade }))
+    // Greek names come from the catalogue; a course from another department carries its own.
+    enrolled: student.enrolled.map((e) => ({ ...e, nameEl: catalog.byId.get(e.id)?.nameEl ?? e.nameEl ?? e.name })),
+    strongest: [...passed].sort((a, b) => b.grade - a.grade).slice(0, 3)
+      .map(({ id, name, grade }) => ({ id, name, nameEl: catalog.byId.get(id)?.nameEl ?? name, grade }))
   };
 }
 

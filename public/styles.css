@@ -1,6 +1,6 @@
 /* UniPilot styles: dark dashboard theme from the original mockup, plus the app additions at the end.
    Used by public/index.html. */
-:root{--bg:#0a1020;--panel:#111a2d;--panel2:#151f34;--line:#263149;--text:#f1f4fb;--muted:#8996ad;--faint:#5e6b83;--blue:#78a6ff;--mint:#54dfb0;--violet:#b39bff;--amber:#f2bd65;--red:#f1858f;--font:'DM Sans',sans-serif;--display:'Manrope',sans-serif}
+:root{--bg:#0a1020;--panel:#111a2d;--panel2:#151f34;--line:#263149;--text:#f1f4fb;--muted:#8996ad;--faint:#5e6b83;--blue:#78a6ff;--mint:#54dfb0;--violet:#b39bff;--amber:#f2bd65;--red:#f1858f;--font:'DM Sans','Manrope',sans-serif;--display:'Manrope',sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45}
@@ -38,6 +38,14 @@ button{color:inherit;cursor:pointer}
 .top-actions{display:flex;align-items:center;gap:16px}
 .term-pill{border:1px solid #263149;padding:7px 10px;border-radius:20px;color:#bbc6d8;font-size:11px}
 .term-pill i{display:inline-block;width:6px;height:6px;border-radius:100%;background:var(--mint);margin-right:6px}
+.tx{font-weight:inherit;font-style:inherit}
+/* Language switch (EN | ΕΛ) in the top bar */
+.lang-switch{display:flex;border:1px solid #263149;border-radius:9px;overflow:hidden;height:34px;flex:none}
+.lang-switch button{background:transparent;border:0;color:#8d9ab0;font:700 11px var(--font);letter-spacing:.6px;padding:0 10px;cursor:pointer}
+.lang-switch button+button{border-left:1px solid #263149}
+.lang-switch button:hover{color:var(--text)}
+.lang-switch button[aria-pressed="true"]{background:#1b2742;color:var(--text)}
+.lang-switch button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .icon-button{position:relative;background:transparent;border:1px solid #263149;border-radius:9px;width:34px;height:34px;font-size:17px;color:#a3b0c7}
 .notification{position:absolute;width:5px;height:5px;background:var(--amber);border:1px solid var(--bg);border-radius:100%;top:7px;right:8px}
 .avatar.small{width:31px;height:31px;font-size:10px}
@@ -305,6 +313,8 @@ h1{font-size:30px;line-height:1.2;margin:7px 0}
 .topbar{height:55px;padding:0 17px}
 .content{padding:25px 17px}
 .top-actions{gap:8px}
+.lang-switch{height:30px}
+.lang-switch button{padding:0 8px;font-size:10px}
 .term-pill{font-size:9px;padding:6px 8px}
 .crumb{font-size:10px}
 .welcome-row{align-items:start;gap:12px;flex-direction:column}

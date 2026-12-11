@@ -1,5 +1,5 @@
 {
-  "_note": "Exams with a readiness check-in. 'freq' is how many of the last 10 past papers asked about the topic; 'read' is the textbook section to revise. Each question has a difficulty (easy, medium, hard). 'relatedCourses' feed the predictive model. Tips are sample content.",
+  "_note": "Exams with a readiness check-in. 'freq' is how many of the last 10 past papers asked about the topic; 'read' is the textbook section to revise. Each question has a difficulty (easy, medium, hard). 'relatedCourses' feed the predictive model. Tips are sample content. Fields ending in \"El\" hold the Greek text.",
   "exams": [
     {
       "courseId": "communication-networks",
@@ -12,103 +12,139 @@
       "pastPapers": 10,
       "relatedCourses": ["operating-systems", "computer-systems-organization", "probability"],
       "topics": [
-        { "id": "transport", "name": "TCP & UDP", "freq": 10, "read": "Kurose & Ross, Computer Networking (8th ed.), ch. 3: Transport layer" },
-        { "id": "ip", "name": "IP addressing & subnetting", "freq": 9, "read": "Kurose & Ross, ch. 4.3: The Internet Protocol (IPv4 addressing)" },
-        { "id": "routing", "name": "Routing", "freq": 8, "read": "Kurose & Ross, ch. 5.2: Routing algorithms" },
-        { "id": "link", "name": "Link layer & ARP", "freq": 7, "read": "Kurose & Ross, ch. 6.4: Switched local area networks (MAC addresses, ARP)" },
-        { "id": "dns", "name": "DNS", "freq": 6, "read": "Kurose & Ross, ch. 2.4: DNS, the Internet's directory service" },
-        { "id": "http", "name": "HTTP & the web", "freq": 5, "read": "Kurose & Ross, ch. 2.2: The Web and HTTP" }
+        { "id": "transport", "name": "TCP & UDP", "nameEl": "TCP και UDP", "freq": 10, "read": "Kurose & Ross, Computer Networking (8th ed.), ch. 3: Transport layer", "readEl": "Kurose & Ross, Δικτύωση υπολογιστών (8η έκδ.), κεφ. 3: Επίπεδο μεταφοράς" },
+        { "id": "ip", "name": "IP addressing & subnetting", "nameEl": "Διευθυνσιοδότηση IP και υποδικτύωση", "freq": 9, "read": "Kurose & Ross, ch. 4.3: The Internet Protocol (IPv4 addressing)", "readEl": "Kurose & Ross, κεφ. 4.3: Το πρωτόκολλο IP (διευθύνσεις IPv4)" },
+        { "id": "routing", "name": "Routing", "nameEl": "Δρομολόγηση", "freq": 8, "read": "Kurose & Ross, ch. 5.2: Routing algorithms", "readEl": "Kurose & Ross, κεφ. 5.2: Αλγόριθμοι δρομολόγησης" },
+        { "id": "link", "name": "Link layer & ARP", "nameEl": "Επίπεδο ζεύξης και ARP", "freq": 7, "read": "Kurose & Ross, ch. 6.4: Switched local area networks (MAC addresses, ARP)", "readEl": "Kurose & Ross, κεφ. 6.4: Τοπικά δίκτυα με μεταγωγείς (διευθύνσεις MAC, ARP)" },
+        { "id": "dns", "name": "DNS", "nameEl": "DNS", "freq": 6, "read": "Kurose & Ross, ch. 2.4: DNS, the Internet's directory service", "readEl": "Kurose & Ross, κεφ. 2.4: DNS, η υπηρεσία καταλόγου του Διαδικτύου" },
+        { "id": "http", "name": "HTTP & the web", "nameEl": "HTTP και ιστός", "freq": 5, "read": "Kurose & Ross, ch. 2.2: The Web and HTTP", "readEl": "Kurose & Ross, κεφ. 2.2: Ο Παγκόσμιος Ιστός και το HTTP" }
       ],
       "questions": [
         {
           "topic": "transport", "difficulty": "easy",
           "prompt": "Which transport protocol should you use when every piece of data must arrive, in order, and checked for errors?",
+          "promptEl": "Ποιο πρωτόκολλο μεταφοράς πρέπει να χρησιμοποιήσεις όταν κάθε κομμάτι δεδομένων πρέπει να φτάσει, με τη σειρά και ελεγμένο για σφάλματα;",
           "options": ["UDP", "TCP", "ICMP", "ARP"],
+          "optionsEl": ["UDP", "TCP", "ICMP", "ARP"],
           "correct": 1,
-          "explain": "TCP sets up a connection, acknowledges and retransmits lost segments, and delivers data in order."
+          "explain": "TCP sets up a connection, acknowledges and retransmits lost segments, and delivers data in order.",
+          "explainEl": "Το TCP εγκαθιστά σύνδεση, επιβεβαιώνει και αναμεταδίδει τα τμήματα που χάνονται, και παραδίδει τα δεδομένα με τη σειρά."
         },
         {
           "topic": "transport", "difficulty": "hard",
           "prompt": "A TCP Reno sender has a congestion window of 8 segments when its retransmission timer expires. What is its congestion window right after?",
+          "promptEl": "Ένας αποστολέας TCP Reno έχει παράθυρο συμφόρησης 8 τμημάτων όταν λήγει ο χρονομετρητής αναμετάδοσης. Πόσο είναι το παράθυρο συμφόρησης αμέσως μετά;",
           "options": ["4 segments", "8 segments", "1 segment", "16 segments"],
+          "optionsEl": ["4 τμήματα", "8 τμήματα", "1 τμήμα", "16 τμήματα"],
           "correct": 2,
-          "explain": "On a timeout TCP sets the slow-start threshold to half the window (4) and restarts slow start from 1 segment. Three duplicate ACKs would halve the window instead."
+          "explain": "On a timeout TCP sets the slow-start threshold to half the window (4) and restarts slow start from 1 segment. Three duplicate ACKs would halve the window instead.",
+          "explainEl": "Όταν λήξει ο χρονομετρητής, το TCP ορίζει το κατώφλι αργής εκκίνησης στο μισό του παραθύρου (4) και ξεκινά ξανά την αργή εκκίνηση από 1 τμήμα. Με τρία διπλότυπα ACK, αντίθετα, το παράθυρο θα υποδιπλασιαζόταν."
         },
         {
           "topic": "ip", "difficulty": "easy",
           "prompt": "A laptop has the address 192.168.1.12/24. Which address identifies the network it belongs to?",
+          "promptEl": "Ένας φορητός υπολογιστής έχει τη διεύθυνση 192.168.1.12/24. Ποια διεύθυνση προσδιορίζει το δίκτυο στο οποίο ανήκει;",
           "options": ["192.168.1.0", "192.168.1.12", "192.168.0.0", "255.255.255.0"],
+          "optionsEl": ["192.168.1.0", "192.168.1.12", "192.168.0.0", "255.255.255.0"],
           "correct": 0,
-          "explain": "With a /24 mask the first three octets are the network part, so the network address is 192.168.1.0."
+          "explain": "With a /24 mask the first three octets are the network part, so the network address is 192.168.1.0.",
+          "explainEl": "Με μάσκα /24 τα τρία πρώτα οκτάδια είναι το τμήμα του δικτύου, άρα η διεύθυνση δικτύου είναι 192.168.1.0."
         },
         {
           "topic": "ip", "difficulty": "medium",
           "prompt": "How many usable host addresses does the subnet 10.0.0.0/27 have?",
+          "promptEl": "Πόσες χρησιμοποιήσιμες διευθύνσεις υπολογιστών έχει το υποδίκτυο 10.0.0.0/27;",
           "options": ["32", "14", "62", "30"],
+          "optionsEl": ["32", "14", "62", "30"],
           "correct": 3,
-          "explain": "A /27 leaves 5 host bits: 2⁵ = 32 addresses, minus the network and broadcast addresses, gives 30."
+          "explain": "A /27 leaves 5 host bits: 2⁵ = 32 addresses, minus the network and broadcast addresses, gives 30.",
+          "explainEl": "Ένα /27 αφήνει 5 bit για τους υπολογιστές: 2⁵ = 32 διευθύνσεις, μείον τη διεύθυνση δικτύου και τη διεύθυνση εκπομπής, μας δίνει 30."
         },
         {
           "topic": "routing", "difficulty": "medium",
           "prompt": "A router receives a packet for a network it is not directly connected to. What does it consult to choose where to send it?",
+          "promptEl": "Ένας δρομολογητής λαμβάνει πακέτο για ένα δίκτυο με το οποίο δεν συνδέεται απευθείας. Τι συμβουλεύεται για να επιλέξει πού θα το στείλει;",
           "options": ["The DNS cache", "Its routing table", "The ARP request queue", "The packet checksum"],
+          "optionsEl": ["Την κρυφή μνήμη DNS", "Τον πίνακα δρομολόγησής του", "Την ουρά αιτημάτων ARP", "Το άθροισμα ελέγχου του πακέτου"],
           "correct": 1,
-          "explain": "Routers look up the destination in their routing table to choose the next hop."
+          "explain": "Routers look up the destination in their routing table to choose the next hop.",
+          "explainEl": "Οι δρομολογητές αναζητούν τον προορισμό στον πίνακα δρομολόγησής τους για να επιλέξουν το επόμενο βήμα."
         },
         {
           "topic": "routing", "difficulty": "hard",
           "prompt": "In distance-vector routing, which problem can make two routers keep raising their cost to a network that has gone down?",
+          "promptEl": "Στη δρομολόγηση διανύσματος αποστάσεων, ποιο πρόβλημα μπορεί να κάνει δύο δρομολογητές να αυξάνουν συνεχώς το κόστος τους προς ένα δίκτυο που έχει πέσει;",
           "options": ["Head-of-line blocking", "Slow start", "Count to infinity", "Packet fragmentation"],
+          "optionsEl": ["Μπλοκάρισμα στην κεφαλή της ουράς", "Αργή εκκίνηση", "Μέτρηση ως το άπειρο", "Κατάτμηση πακέτων"],
           "correct": 2,
-          "explain": "Each router believes the other still has a path, so the costs climb step by step. Poisoned reverse and a maximum hop count limit it."
+          "explain": "Each router believes the other still has a path, so the costs climb step by step. Poisoned reverse and a maximum hop count limit it.",
+          "explainEl": "Κάθε δρομολογητής πιστεύει ότι ο άλλος έχει ακόμη διαδρομή, οπότε τα κόστη ανεβαίνουν βήμα βήμα. Η δηλητηριασμένη αντίστροφη διαδρομή (poisoned reverse) και ένα μέγιστο πλήθος βημάτων το περιορίζουν."
         },
         {
           "topic": "link", "difficulty": "easy",
           "prompt": "A host knows the IP address of a machine on its own local network but not its MAC address. Which protocol finds it?",
+          "promptEl": "Ένας υπολογιστής ξέρει τη διεύθυνση IP ενός μηχανήματος στο ίδιο τοπικό δίκτυο αλλά όχι τη διεύθυνση MAC του. Ποιο πρωτόκολλο τη βρίσκει;",
           "options": ["DHCP", "ARP", "DNS", "ICMP"],
+          "optionsEl": ["DHCP", "ARP", "DNS", "ICMP"],
           "correct": 1,
-          "explain": "ARP broadcasts “who has this IP?” on the local network and the owner replies with its MAC address."
+          "explain": "ARP broadcasts “who has this IP?” on the local network and the owner replies with its MAC address.",
+          "explainEl": "Το ARP ρωτά όλο το τοπικό δίκτυο «ποιος έχει αυτή την IP;» και ο κάτοχός της απαντά με τη διεύθυνση MAC του."
         },
         {
           "topic": "link", "difficulty": "medium",
           "prompt": "What does a learning switch do with a frame whose destination MAC address is not in its table yet?",
+          "promptEl": "Τι κάνει ένας μεταγωγέας με αυτόματη εκμάθηση με ένα πλαίσιο του οποίου η διεύθυνση MAC προορισμού δεν υπάρχει ακόμη στον πίνακά του;",
           "options": ["Drops the frame", "Sends it to the default gateway only", "Floods it out of every port except the one it came in on", "Returns it to the sender"],
+          "optionsEl": ["Απορρίπτει το πλαίσιο", "Το στέλνει μόνο στην προεπιλεγμένη πύλη", "Το στέλνει σε όλες τις θύρες εκτός από αυτή από την οποία ήρθε", "Το επιστρέφει στον αποστολέα"],
           "correct": 2,
-          "explain": "Without a table entry the switch floods the frame. When the destination replies, the switch learns which port it is on."
+          "explain": "Without a table entry the switch floods the frame. When the destination replies, the switch learns which port it is on.",
+          "explainEl": "Χωρίς εγγραφή στον πίνακα, ο μεταγωγέας στέλνει το πλαίσιο σε όλες τις θύρες (flooding). Όταν απαντήσει ο προορισμός, μαθαίνει σε ποια θύρα βρίσκεται."
         },
         {
           "topic": "dns", "difficulty": "easy",
           "prompt": "What does a DNS lookup for the A record of www.example.com return?",
+          "promptEl": "Τι επιστρέφει μια αναζήτηση DNS για την εγγραφή A του www.example.com;",
           "options": ["An IPv4 address", "A MAC address", "The web server's port number", "The site's TLS certificate"],
+          "optionsEl": ["Μια διεύθυνση IPv4", "Μια διεύθυνση MAC", "Τον αριθμό θύρας του διακομιστή ιστού", "Το πιστοποιητικό TLS του ιστότοπου"],
           "correct": 0,
-          "explain": "An A record maps a host name to an IPv4 address (AAAA records hold IPv6 addresses)."
+          "explain": "An A record maps a host name to an IPv4 address (AAAA records hold IPv6 addresses).",
+          "explainEl": "Μια εγγραφή A αντιστοιχίζει ένα όνομα υπολογιστή σε μια διεύθυνση IPv4 (οι εγγραφές AAAA περιέχουν διευθύνσεις IPv6)."
         },
         {
           "topic": "dns", "difficulty": "medium",
           "prompt": "Your local DNS server has nothing cached for www.example.com. In an iterative lookup, which server does it usually ask first?",
+          "promptEl": "Ο τοπικός σου διακομιστής DNS δεν έχει τίποτα αποθηκευμένο για το www.example.com. Σε μια επαναληπτική αναζήτηση, ποιον διακομιστή ρωτά συνήθως πρώτα;",
           "options": ["An authoritative server for example.com", "A root DNS server", "Your home router", "The website's HTTP server"],
+          "optionsEl": ["Έναν αρμόδιο (authoritative) διακομιστή για το example.com", "Έναν ριζικό διακομιστή DNS", "Τον δρομολογητή του σπιτιού σου", "Τον διακομιστή HTTP του ιστότοπου"],
           "correct": 1,
-          "explain": "It starts at a root server, which points to the .com TLD servers, which point to example.com's authoritative servers."
+          "explain": "It starts at a root server, which points to the .com TLD servers, which point to example.com's authoritative servers.",
+          "explainEl": "Ξεκινά από έναν ριζικό διακομιστή, που παραπέμπει στους διακομιστές TLD του .com, οι οποίοι παραπέμπουν στους αρμόδιους διακομιστές του example.com."
         },
         {
           "topic": "http", "difficulty": "easy",
           "prompt": "Which HTTP status code means the server could not find the requested resource?",
+          "promptEl": "Ποιος κωδικός κατάστασης HTTP σημαίνει ότι ο διακομιστής δεν βρήκε τον πόρο που ζητήθηκε;",
           "options": ["200", "301", "404", "500"],
+          "optionsEl": ["200", "301", "404", "500"],
           "correct": 2,
-          "explain": "404 Not Found: the server is reachable but has nothing at that path. 500 is a server error, 301 a redirect."
+          "explain": "404 Not Found: the server is reachable but has nothing at that path. 500 is a server error, 301 a redirect.",
+          "explainEl": "404 Not Found: ο διακομιστής είναι προσβάσιμος αλλά δεν έχει τίποτα σε αυτή τη διαδρομή. Το 500 είναι σφάλμα του διακομιστή και το 301 ανακατεύθυνση."
         },
         {
           "topic": "http", "difficulty": "medium",
           "prompt": "What do HTTP/1.1 persistent connections change compared with non-persistent HTTP?",
+          "promptEl": "Τι αλλάζουν οι μόνιμες συνδέσεις του HTTP/1.1 σε σχέση με το μη μόνιμο HTTP;",
           "options": ["Responses are sent over UDP", "Several requests and responses share one TCP connection", "The server remembers each user's login", "Every object needs its own TCP handshake"],
+          "optionsEl": ["Οι απαντήσεις στέλνονται μέσω UDP", "Πολλά αιτήματα και απαντήσεις μοιράζονται μία σύνδεση TCP", "Ο διακομιστής θυμάται ποιος χρήστης έχει συνδεθεί", "Κάθε αντικείμενο χρειάζεται τη δική του χειραψία TCP"],
           "correct": 1,
-          "explain": "Keeping the TCP connection open avoids a new handshake (and slow start) for every object on the page."
+          "explain": "Keeping the TCP connection open avoids a new handshake (and slow start) for every object on the page.",
+          "explainEl": "Η σύνδεση TCP μένει ανοιχτή, οπότε δεν χρειάζεται νέα χειραψία (και αργή εκκίνηση) για κάθε αντικείμενο της σελίδας."
         }
       ],
       "tips": [
-        { "who": "Passed with 8 · June 2025", "text": "Subnetting comes up in almost every exam. Practise finding network and broadcast addresses until it is automatic." },
-        { "who": "Passed with 7 · February 2025", "text": "Know TCP vs UDP inside out: the handshake, flow control and when each is used. Easy marks." },
-        { "who": "Passed with 6.5 · September 2024", "text": "Solve the last three years of past papers. The routing-table questions repeat with different numbers." }
+        { "who": "Passed with 8 · June 2025", "whoEl": "Πέρασε με 8 · Ιούνιος 2025", "text": "Subnetting comes up in almost every exam. Practise finding network and broadcast addresses until it is automatic.", "textEl": "Η υποδικτύωση πέφτει σχεδόν σε κάθε εξέταση. Εξασκήσου στο να βρίσκεις διευθύνσεις δικτύου και εκπομπής μέχρι να γίνει αυτόματο." },
+        { "who": "Passed with 7 · February 2025", "whoEl": "Πέρασε με 7 · Φεβρουάριος 2025", "text": "Know TCP vs UDP inside out: the handshake, flow control and when each is used. Easy marks.", "textEl": "Μάθε καλά τις διαφορές TCP και UDP: τη χειραψία, τον έλεγχο ροής και πότε χρησιμοποιείται το καθένα. Εύκολες μονάδες." },
+        { "who": "Passed with 6.5 · September 2024", "whoEl": "Πέρασε με 6,5 · Σεπτέμβριος 2024", "text": "Solve the last three years of past papers. The routing-table questions repeat with different numbers.", "textEl": "Λύσε τα θέματα των τριών τελευταίων ετών. Οι ερωτήσεις με πίνακες δρομολόγησης επαναλαμβάνονται με άλλα νούμερα." }
       ]
     },
     {
@@ -122,103 +158,139 @@
       "pastPapers": 10,
       "relatedCourses": ["discrete-mathematics", "algorithms", "logic"],
       "topics": [
-        { "id": "automata", "name": "Finite automata & regular expressions", "freq": 10, "read": "Sipser, Introduction to the Theory of Computation (3rd ed.), ch. 1.1–1.3" },
-        { "id": "cfg", "name": "Context-free grammars & PDAs", "freq": 9, "read": "Sipser, ch. 2.1–2.2: Context-free grammars and pushdown automata" },
-        { "id": "pumping", "name": "Pumping lemma", "freq": 8, "read": "Sipser, ch. 1.4: Nonregular languages" },
-        { "id": "decidability", "name": "Decidability & reductions", "freq": 8, "read": "Sipser, ch. 4 (Decidability) and ch. 5 (Reducibility)" },
-        { "id": "turing", "name": "Turing machines", "freq": 7, "read": "Sipser, ch. 3: The Church–Turing thesis" },
-        { "id": "complexity", "name": "P, NP & NP-completeness", "freq": 6, "read": "Sipser, ch. 7: Time complexity" }
+        { "id": "automata", "name": "Finite automata & regular expressions", "nameEl": "Πεπερασμένα αυτόματα και κανονικές εκφράσεις", "freq": 10, "read": "Sipser, Introduction to the Theory of Computation (3rd ed.), ch. 1.1–1.3", "readEl": "Sipser, Εισαγωγή στη Θεωρία Υπολογισμού (3η έκδ.), κεφ. 1.1–1.3" },
+        { "id": "cfg", "name": "Context-free grammars & PDAs", "nameEl": "Γραμματικές χωρίς συμφραζόμενα και αυτόματα στοίβας", "freq": 9, "read": "Sipser, ch. 2.1–2.2: Context-free grammars and pushdown automata", "readEl": "Sipser, κεφ. 2.1–2.2: Γραμματικές χωρίς συμφραζόμενα και αυτόματα στοίβας" },
+        { "id": "pumping", "name": "Pumping lemma", "nameEl": "Λήμμα άντλησης", "freq": 8, "read": "Sipser, ch. 1.4: Nonregular languages", "readEl": "Sipser, κεφ. 1.4: Μη κανονικές γλώσσες" },
+        { "id": "decidability", "name": "Decidability & reductions", "nameEl": "Διαγνωσιμότητα και αναγωγές", "freq": 8, "read": "Sipser, ch. 4 (Decidability) and ch. 5 (Reducibility)", "readEl": "Sipser, κεφ. 4 (Διαγνωσιμότητα) και κεφ. 5 (Αναγωγιμότητα)" },
+        { "id": "turing", "name": "Turing machines", "nameEl": "Μηχανές Turing", "freq": 7, "read": "Sipser, ch. 3: The Church–Turing thesis", "readEl": "Sipser, κεφ. 3: Η θέση Church–Turing" },
+        { "id": "complexity", "name": "P, NP & NP-completeness", "nameEl": "P, NP και NP-πληρότητα", "freq": 6, "read": "Sipser, ch. 7: Time complexity", "readEl": "Sipser, κεφ. 7: Χρονική πολυπλοκότητα" }
       ],
       "questions": [
         {
           "topic": "automata", "difficulty": "easy",
           "prompt": "Which strings does the regular expression (ab)* describe?",
+          "promptEl": "Ποιες συμβολοσειρές περιγράφει η κανονική έκφραση (ab)*;",
           "options": ["Any string of a's and b's", "ε, ab, abab, ababab, …", "Strings with as many a's as b's", "Only the string ab"],
+          "optionsEl": ["Οποιαδήποτε συμβολοσειρά από a και b", "ε, ab, abab, ababab, …", "Συμβολοσειρές με τόσα a όσα και b", "Μόνο η συμβολοσειρά ab"],
           "correct": 1,
-          "explain": "The star repeats the block ab zero or more times: the empty string, ab, abab and so on."
+          "explain": "The star repeats the block ab zero or more times: the empty string, ab, abab and so on.",
+          "explainEl": "Το αστέρι επαναλαμβάνει το μπλοκ ab μηδέν ή περισσότερες φορές: την κενή συμβολοσειρά, ab, abab κ.ο.κ."
         },
         {
           "topic": "automata", "difficulty": "medium",
           "prompt": "What is the smallest number of states a DFA needs to accept the binary strings whose number of 1s is divisible by 3?",
+          "promptEl": "Ποιος είναι ο ελάχιστος αριθμός καταστάσεων που χρειάζεται ένα DFA για να δέχεται τις δυαδικές συμβολοσειρές που έχουν πλήθος 1 διαιρετό με το 3;",
           "options": ["2", "3", "4", "6"],
+          "optionsEl": ["2", "3", "4", "6"],
           "correct": 1,
-          "explain": "It only has to remember the number of 1s modulo 3: three states, one for each remainder."
+          "explain": "It only has to remember the number of 1s modulo 3: three states, one for each remainder.",
+          "explainEl": "Αρκεί να θυμάται το πλήθος των 1 modulo 3: τρεις καταστάσεις, μία για κάθε υπόλοιπο."
         },
         {
           "topic": "cfg", "difficulty": "easy",
           "prompt": "Which kind of machine recognises exactly the context-free languages?",
+          "promptEl": "Ποιο είδος μηχανής αναγνωρίζει ακριβώς τις γλώσσες χωρίς συμφραζόμενα;",
           "options": ["Finite automaton", "Turing machine", "Pushdown automaton", "Linear-bounded automaton"],
+          "optionsEl": ["Πεπερασμένο αυτόματο", "Μηχανή Turing", "Αυτόματο στοίβας", "Γραμμικά φραγμένο αυτόματο"],
           "correct": 2,
-          "explain": "A pushdown automaton is a finite automaton with a stack. It recognises exactly the languages that context-free grammars generate."
+          "explain": "A pushdown automaton is a finite automaton with a stack. It recognises exactly the languages that context-free grammars generate.",
+          "explainEl": "Ένα αυτόματο στοίβας είναι ένα πεπερασμένο αυτόματο με στοίβα. Αναγνωρίζει ακριβώς τις γλώσσες που παράγουν οι γραμματικές χωρίς συμφραζόμενα."
         },
         {
           "topic": "cfg", "difficulty": "medium",
           "prompt": "Which grammar generates { aⁿbⁿ | n ≥ 0 }?",
+          "promptEl": "Ποια γραμματική παράγει τη γλώσσα { aⁿbⁿ | n ≥ 0 };",
           "options": ["S → aSb | ε", "S → aS | bS | ε", "S → ab | ε", "S → aSa | b"],
+          "optionsEl": ["S → aSb | ε", "S → aS | bS | ε", "S → ab | ε", "S → aSa | b"],
           "correct": 0,
-          "explain": "Each step adds one a on the left and one b on the right, and ε ends the derivation, so the counts always match."
+          "explain": "Each step adds one a on the left and one b on the right, and ε ends the derivation, so the counts always match.",
+          "explainEl": "Κάθε βήμα προσθέτει ένα a αριστερά και ένα b δεξιά, και το ε τερματίζει την παραγωγή, οπότε τα πλήθη ταιριάζουν πάντα."
         },
         {
           "topic": "pumping", "difficulty": "medium",
           "prompt": "Which of these languages is not regular?",
+          "promptEl": "Ποια από αυτές τις γλώσσες δεν είναι κανονική;",
           "options": ["Strings over {a, b} that end in b", "{ aⁿbⁿ | n ≥ 0 }", "Strings of a's of even length", "a*b*"],
+          "optionsEl": ["Συμβολοσειρές πάνω στο {a, b} που τελειώνουν σε b", "{ aⁿbⁿ | n ≥ 0 }", "Συμβολοσειρές από a με άρτιο μήκος", "a*b*"],
           "correct": 1,
-          "explain": "Recognising aⁿbⁿ means counting an unbounded number of a's, which a finite automaton cannot do. The pumping lemma proves it."
+          "explain": "Recognising aⁿbⁿ means counting an unbounded number of a's, which a finite automaton cannot do. The pumping lemma proves it.",
+          "explainEl": "Για να αναγνωρίσεις την aⁿbⁿ πρέπει να μετρήσεις απεριόριστο πλήθος από a, κάτι που ένα πεπερασμένο αυτόματο δεν μπορεί. Το λήμμα άντλησης το αποδεικνύει."
         },
         {
           "topic": "pumping", "difficulty": "hard",
           "prompt": "To prove with the pumping lemma that L is not regular, what must you show for your chosen string s in L with |s| ≥ p?",
+          "promptEl": "Για να αποδείξεις με το λήμμα άντλησης ότι η L δεν είναι κανονική, τι πρέπει να δείξεις για τη συμβολοσειρά s ∈ L που διάλεξες, με |s| ≥ p;",
           "options": ["One way to split s = xyz with xyⁱz ∉ L for some i", "Every split s = xyz with |xy| ≤ p and |y| > 0 has some i with xyⁱz ∉ L", "s cannot be split into three parts", "xyⁱz ∈ L for every i"],
+          "optionsEl": ["Έναν τρόπο να γραφτεί η s = xyz με xyⁱz ∉ L για κάποιο i", "Για κάθε διάσπαση s = xyz με |xy| ≤ p και |y| > 0 υπάρχει i με xyⁱz ∉ L", "Ότι η s δεν χωρίζεται σε τρία μέρη", "Ότι xyⁱz ∈ L για κάθε i"],
           "correct": 1,
-          "explain": "The lemma says every long string can be pumped for some split, so the contradiction must hold for all allowed splits, not just one."
+          "explain": "The lemma says every long string can be pumped for some split, so the contradiction must hold for all allowed splits, not just one.",
+          "explainEl": "Το λήμμα λέει ότι κάθε αρκετά μεγάλη συμβολοσειρά αντλείται για κάποια διάσπαση, οπότε η αντίφαση πρέπει να ισχύει για όλες τις επιτρεπτές διασπάσεις, όχι μόνο για μία."
         },
         {
           "topic": "decidability", "difficulty": "medium",
           "prompt": "Which of these problems is undecidable?",
+          "promptEl": "Ποιο από αυτά τα προβλήματα είναι μη διαγνώσιμο;",
           "options": ["Whether a DFA accepts a given string", "Whether a context-free grammar generates a given string", "Whether a Turing machine halts on a given input", "Whether a DFA's language is empty"],
+          "optionsEl": ["Αν ένα DFA δέχεται μια δεδομένη συμβολοσειρά", "Αν μια γραμματική χωρίς συμφραζόμενα παράγει μια δεδομένη συμβολοσειρά", "Αν μια μηχανή Turing τερματίζει για μια δεδομένη είσοδο", "Αν η γλώσσα ενός DFA είναι κενή"],
           "correct": 2,
-          "explain": "The halting problem is undecidable (Turing's diagonal argument). The other three have algorithms."
+          "explain": "The halting problem is undecidable (Turing's diagonal argument). The other three have algorithms.",
+          "explainEl": "Το πρόβλημα τερματισμού είναι μη διαγνώσιμο (διαγώνιο επιχείρημα του Turing). Τα άλλα τρία λύνονται με αλγόριθμο."
         },
         {
           "topic": "decidability", "difficulty": "hard",
           "prompt": "To prove a problem B undecidable by reduction, you reduce…",
+          "promptEl": "Για να αποδείξεις με αναγωγή ότι ένα πρόβλημα B είναι μη διαγνώσιμο, ανάγεις…",
           "options": ["B to a known undecidable problem A", "a known undecidable problem A to B", "B to a decidable problem", "B to a smaller instance of itself"],
+          "optionsEl": ["το B σε ένα γνωστό μη διαγνώσιμο πρόβλημα A", "ένα γνωστό μη διαγνώσιμο πρόβλημα A στο B", "το B σε ένα διαγνώσιμο πρόβλημα", "το B σε ένα μικρότερο στιγμιότυπο του εαυτού του"],
           "correct": 1,
-          "explain": "If A reduces to B, a decider for B would give a decider for A. Since A has none, B cannot have one either."
+          "explain": "If A reduces to B, a decider for B would give a decider for A. Since A has none, B cannot have one either.",
+          "explainEl": "Αν το A ανάγεται στο B, ένας διαγνώστης για το B θα έδινε διαγνώστη για το A. Αφού το A δεν έχει, δεν μπορεί να έχει ούτε το B."
         },
         {
           "topic": "turing", "difficulty": "easy",
           "prompt": "What can a Turing machine do that a pushdown automaton cannot?",
+          "promptEl": "Τι μπορεί να κάνει μια μηχανή Turing που δεν μπορεί ένα αυτόματο στοίβας;",
           "options": ["Read its input from left to right", "Use accept and reject states", "Read and write anywhere on an unbounded tape", "Use a stack"],
+          "optionsEl": ["Να διαβάζει την είσοδο από αριστερά προς τα δεξιά", "Να έχει καταστάσεις αποδοχής και απόρριψης", "Να διαβάζει και να γράφει οπουδήποτε σε μια απεριόριστη ταινία", "Να χρησιμοποιεί στοίβα"],
           "correct": 2,
-          "explain": "A PDA can only push and pop on a stack. A Turing machine can move both ways and overwrite any cell of its tape."
+          "explain": "A PDA can only push and pop on a stack. A Turing machine can move both ways and overwrite any cell of its tape.",
+          "explainEl": "Ένα αυτόματο στοίβας μπορεί μόνο να βάζει και να βγάζει στοιχεία από τη στοίβα. Μια μηχανή Turing κινείται και προς τις δύο κατευθύνσεις και γράφει σε οποιοδήποτε κελί της ταινίας."
         },
         {
           "topic": "turing", "difficulty": "medium",
           "prompt": "What is a Turing machine called if it halts on every input, accepting or rejecting?",
+          "promptEl": "Πώς λέγεται μια μηχανή Turing που τερματίζει για κάθε είσοδο, είτε την αποδέχεται είτε την απορρίπτει;",
           "options": ["A recogniser", "A decider", "An enumerator", "A transducer"],
+          "optionsEl": ["Αναγνωριστής", "Διαγνώστης", "Απαριθμητής", "Μετατροπέας"],
           "correct": 1,
-          "explain": "A decider always halts. A recogniser may run forever on strings it does not accept."
+          "explain": "A decider always halts. A recogniser may run forever on strings it does not accept.",
+          "explainEl": "Ένας διαγνώστης τερματίζει πάντα. Ένας αναγνωριστής μπορεί να τρέχει για πάντα σε συμβολοσειρές που δεν δέχεται."
         },
         {
           "topic": "complexity", "difficulty": "easy",
           "prompt": "Which statement about P and NP is known to be true?",
+          "promptEl": "Ποια πρόταση για τα P και NP είναι γνωστό ότι ισχύει;",
           "options": ["P = NP", "P ≠ NP", "P ⊆ NP", "NP ⊆ P"],
+          "optionsEl": ["P = NP", "P ≠ NP", "P ⊆ NP", "NP ⊆ P"],
           "correct": 2,
-          "explain": "Anything solvable in polynomial time can also be checked in polynomial time, so P ⊆ NP. Whether P = NP is still open."
+          "explain": "Anything solvable in polynomial time can also be checked in polynomial time, so P ⊆ NP. Whether P = NP is still open.",
+          "explainEl": "Ό,τι λύνεται σε πολυωνυμικό χρόνο μπορεί και να επαληθευτεί σε πολυωνυμικό χρόνο, άρα P ⊆ NP. Το αν P = NP παραμένει ανοιχτό πρόβλημα."
         },
         {
           "topic": "complexity", "difficulty": "hard",
           "prompt": "SAT is NP-complete. What would follow if someone found a polynomial-time algorithm for SAT?",
+          "promptEl": "Το SAT είναι NP-πλήρες. Τι θα σήμαινε αν κάποιος έβρισκε αλγόριθμο πολυωνυμικού χρόνου για το SAT;",
           "options": ["Only SAT would become easy", "P = NP", "P ≠ NP", "Every undecidable problem would become decidable"],
+          "optionsEl": ["Μόνο το SAT θα γινόταν εύκολο", "P = NP", "P ≠ NP", "Κάθε μη διαγνώσιμο πρόβλημα θα γινόταν διαγνώσιμο"],
           "correct": 1,
-          "explain": "Every NP problem reduces to SAT in polynomial time, so a fast SAT algorithm would solve all of NP in polynomial time."
+          "explain": "Every NP problem reduces to SAT in polynomial time, so a fast SAT algorithm would solve all of NP in polynomial time.",
+          "explainEl": "Κάθε πρόβλημα του NP ανάγεται στο SAT σε πολυωνυμικό χρόνο, οπότε ένας γρήγορος αλγόριθμος για το SAT θα έλυνε όλο το NP σε πολυωνυμικό χρόνο."
         }
       ],
       "tips": [
-        { "who": "Passed with 7.5 · February 2026", "text": "Draw the automaton before you write anything formal. Half of every DFA question is finding the right states." },
-        { "who": "Passed with 6 · September 2025", "text": "Learn the pumping-lemma proof for aⁿbⁿ by heart, then adapt it. The exam almost always has one." },
-        { "who": "Passed with 8 · June 2025", "text": "In reductions, always write down which problem you reduce to which. Getting the direction wrong cost me marks the first time." }
+        { "who": "Passed with 7.5 · February 2026", "whoEl": "Πέρασε με 7,5 · Φεβρουάριος 2026", "text": "Draw the automaton before you write anything formal. Half of every DFA question is finding the right states.", "textEl": "Σχεδίασε το αυτόματο πριν γράψεις οτιδήποτε τυπικό. Το μισό κάθε ερώτησης για DFA είναι να βρεις τις σωστές καταστάσεις." },
+        { "who": "Passed with 6 · September 2025", "whoEl": "Πέρασε με 6 · Σεπτέμβριος 2025", "text": "Learn the pumping-lemma proof for aⁿbⁿ by heart, then adapt it. The exam almost always has one.", "textEl": "Μάθε καλά την απόδειξη με το λήμμα άντλησης για την aⁿbⁿ και μετά προσάρμοσέ τη. Σχεδόν πάντα πέφτει μία τέτοια." },
+        { "who": "Passed with 8 · June 2025", "whoEl": "Πέρασε με 8 · Ιούνιος 2025", "text": "In reductions, always write down which problem you reduce to which. Getting the direction wrong cost me marks the first time.", "textEl": "Στις αναγωγές γράφε πάντα ποιο πρόβλημα ανάγεις σε ποιο. Την πρώτη φορά έχασα μονάδες επειδή μπέρδεψα την κατεύθυνση." }
       ]
     }
   ]

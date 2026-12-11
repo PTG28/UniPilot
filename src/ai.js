@@ -12,11 +12,18 @@ import { HttpError } from './http.js';
 const FALLBACK_MODELS = new Set(['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5']);
 
 const SYSTEM_PROMPT = `You are Emile, the friendly study companion inside UniPilot, an extension of the Uni Students app.
-You write short, warm, specific guidance in plain English for one university student, speaking to them directly ("you").
+You write short, warm, specific guidance in plain language for one university student, speaking to them directly ("you").
 Use only the facts in the data you are given: grades, courses, scores, dates and topics. Never invent grades, statistics, course content, deadlines or quotes.
 Mention real numbers from the data when they help the student understand why.
 Write plain sentences: no markdown, no lists inside strings, no emojis, no headings.
 Recommendations are suggestions; the student makes the decision.`;
+
+/** What to tell Claude about the language of every string it writes. */
+function languageNote(lang) {
+  return lang === 'el'
+    ? 'Write every string in natural Modern Greek, the way a Greek university student talks, addressing the student informally (εσύ). Keep course codes, technical terms such as TCP or DFA, and book titles as they appear in the data. Avoid wording that assumes the student\'s gender.'
+    : 'Write every string in English.';
+}
 
 const clean = (s, max) => String(s).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -144,8 +151,11 @@ export function createAi({ apiKey, model = 'claude-opus-5-5', dailyLimit = 200, 
     model,
     isCached: (key) => cache.has(key),
 
-    /** @param facts { student, preferences, matches } (built by the server, never from the browser) */
-    explainMatches(cacheKey, facts) {
+    /**
+     * @param facts { student, preferences, matches } (built by the server, never from the browser)
+     * @param lang  'en' or 'el': the language to write in
+     */
+    explainMatches(cacheKey, facts, lang = 'en') {
       return cached(cacheKey, async () => {
         const prompt = `Here is the student's data and the courses the UniPilot recommender ranked highest for them, as JSON:
 
@@ -153,7 +163,8 @@ ${JSON.stringify(facts, null, 2)}
 
 Write:
 - "summary": one or two sentences (at most 45 words) on why the chosen pathway suits the student right now.
-- "courses": one entry per match, in the same order. Each "text" is two sentences (at most 50 words) explaining why the course fits: cite the student's actual grades in the related courses and the interests it matches. If a course needs a course they have not finished, or a related grade is weak, say so plainly. When "degree" shows they still need restricted electives and the match is one, say that it counts toward them.`;
+- "courses": one entry per match, in the same order. Each "text" is two sentences (at most 50 words) explaining why the course fits: cite the student's actual grades in the related courses and the interests it matches. If a course needs a course they have not finished, or a related grade is weak, say so plainly. When "degree" shows they still need restricted electives and the match is one, say that it counts toward them.
+${languageNote(lang)}`;
         const out = await callClaude(prompt, advisorSchema);
         const allowed = new Set(facts.matches.map((m) => m.courseId));
         const courses = Array.isArray(out.courses)
@@ -164,8 +175,11 @@ Write:
       });
     },
 
-    /** @param facts { student, exam, checkin } (built by the server from the graded answers) */
-    writeStudyPlan(cacheKey, facts) {
+    /**
+     * @param facts { student, exam, checkin } (built by the server from the graded answers)
+     * @param lang  'en' or 'el': the language to write in
+     */
+    writeStudyPlan(cacheKey, facts, lang = 'en') {
       return cached(cacheKey, async () => {
         const prompt = `The student just took a short readiness check-in for an upcoming exam. Here are the results from the UniPilot exam model, as JSON:
 
@@ -173,10 +187,12 @@ ${JSON.stringify(facts, null, 2)}
 
 Write a study plan for the time left before the exam:
 - "summary": one or two sentences (at most 45 words) on where the student stands, using the readiness, predicted grade and chance to pass.
-- "steps": 3 to 5 steps in time order. "when" is a short label that fits inside the days left (for example "Days 1–3" or "Final week"). "task" (at most 30 words) names specific topics: weak topics that appear most often in past papers come first, each with its textbookSection, and the last step before the exam is one full past paper under timed conditions.
+- "steps": 3 to 5 steps in time order. "when" is a short label that fits inside the days left (for example ${lang === 'el' ? '"Ημέρες 1–3" or "Τελευταία εβδομάδα"' : '"Days 1–3" or "Final week"'}). "task" (at most 30 words) names specific topics: weak topics that appear most often in past papers come first, each with its textbookSection, and the last step before the exam is one full past paper under timed conditions.
 - "encouragement": one short sentence.
 If exam.resit is set, the student has failed this course before: be encouraging and focus on what changes this time.
-If daysLeft is 0 or less, the exam date has passed: plan for the next exam session instead and use labels like "Week 1".`;
+If daysLeft is 0 or less, the exam date has passed: plan for the next exam session instead and use labels like ${lang === 'el' ? '"Εβδομάδα 1"' : '"Week 1"'}.
+checkin.level is one of ready, almost-ready or not-ready-yet.
+${languageNote(lang)}`;
         const out = await callClaude(prompt, studyPlanSchema);
         const steps = Array.isArray(out.steps)
           ? out.steps.filter((s) => typeof s?.when === 'string' && typeof s?.task === 'string').slice(0, 6).map((s) => ({ when: clean(s.when, 40), task: clean(s.task, 300) }))

@@ -1,29 +1,34 @@
 'use strict';
 
-// UniPilot front end. All numbers come from the server's API; the chosen demo
+// app.js – UniPilot front end, used by index.html (loaded after i18n.js).
+// All numbers come from the server's API; the language, the chosen demo
 // student and, per student, preferences, semester plan, expected grades and
 // check-in history are saved in this browser (localStorage).
+// Every text is in English and Greek: t() reads public/i18n.js and pick()
+// reads the Greek fields ("...El") the API sends next to the English ones.
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
-const PAGES = { home: 'Overview', courses: 'Course explorer', advisor: 'AI advisor', planner: 'Semester planner', exam: 'Exam coach' };
-const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
-const DAY_KEYS = Object.keys(DAYS);
+const PAGE_IDS = ['home', 'courses', 'advisor', 'planner', 'exam'];
+const DAY_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const PATHWAYS = ['security', 'software', 'data'];
 const INTERESTS = ['puzzles', 'building', 'systems', 'data', 'people'];
 const TONES = ['indigo', 'violet', 'teal', 'blue', 'amber'];
-const DIFFICULTY = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const MAX_PLAN = 8;
 const MAX_HISTORY = 8;
 const STORAGE_KEY = 'unipilot:v3';
 const V2_STORAGE_KEY = 'unipilot:v2'; // V2 used made-up course ids
 const V1_STORAGE_KEY = 'unipilot:v1';
+const LANG_KEY = 'unipilot:lang';
 const DEFAULT_PREFS = { pathway: 'security', interests: ['puzzles', 'systems'], useGrades: true };
 
 const state = {
+  lang: 'en',
+  page: 'home',
   students: [],
   studentId: null,
   profile: null,
@@ -39,52 +44,159 @@ const state = {
   suggested: null,
   advisorAi: { key: null, status: 'idle' },
   exam: null,
+  examView: 'none', // welcome, question, result or error: what the exam coach shows
+  examError: null,
   quiz: { index: 0, answers: [] },
   result: null,
+  resultPrevious: null,
   studyPlan: { status: 'idle' },
+  modalCourse: null,
   notificationsSeen: false
 };
 
+// ---------- language ----------
+
+/** Interface text in the chosen language (English when a Greek text is missing). */
+function t(key, ...args) {
+  const value = I18N[state.lang][key] ?? I18N.en[key];
+  if (value === undefined) return key;
+  return typeof value === 'function' ? value(...args) : value;
+}
+
+const greek = () => state.lang === 'el';
+/** A field of API data in the chosen language: the API sends "name" and "nameEl". */
+const pick = (obj, field = 'name') => (greek() ? obj?.[`${field}El`] ?? obj?.[field] : obj?.[field]);
+const locale = () => (greek() ? 'el-GR' : 'en-GB');
+/** Capitals; Greek capitals are written without accents. */
+const upper = (s) => (greek()
+  ? String(s ?? '').toUpperCase().normalize('NFD').replace(/́/g, '').normalize('NFC')
+  : String(s ?? '').toUpperCase());
+const lower = (s) => String(s ?? '').toLocaleLowerCase(locale());
+/** A number with fixed decimals: Greek uses a decimal comma. */
+const num = (x, digits) => {
+  const s = Number(x).toFixed(digits);
+  return greek() ? s.replace('.', ',') : s;
+};
+/** A number as the data gives it, with a decimal comma in Greek. */
+const plain = (x) => (greek() ? String(x).replace('.', ',') : String(x));
+/** Lower case without accents, for search: "Δίκτυα" matches "δικτυα". */
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
+const listJoin = (items) => joinWith(items, t('and'));
+
+function initialLang() {
+  try {
+    const savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === 'en' || savedLang === 'el') return savedLang;
+  } catch {
+    // Storage blocked: use the browser's languages.
+  }
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return langs.some((l) => /^el\b/i.test(l ?? '')) ? 'el' : 'en';
+}
+
+/** Fixed page text: data-i18n (text), data-i18n-html (markup from i18n.js only) and data-i18n-attr. */
+function applyStatic() {
+  document.documentElement.lang = state.lang;
+  document.title = t('docTitle');
+  $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  $$('[data-i18n-attr]').forEach((el) => {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':');
+      el.setAttribute(attr, t(key));
+    }
+  });
+  $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+  $('#crumb-name').textContent = t(`page.${state.page}`);
+  renderLabels();
+}
+
+/** Pathway and interest buttons: their names come from the catalogue (data-label="group:id"). */
+function renderLabels() {
+  if (!state.meta) return;
+  $$('[data-label]').forEach((el) => {
+    const [group, id] = el.dataset.label.split(':');
+    el.textContent = metaLabel(group, id);
+  });
+}
+
+/** What the page shows before the student's data has arrived. */
+function renderPlaceholders() {
+  $('#rail-name').textContent = t('loading');
+  $('#exam-name').textContent = t('loading');
+  $('#exam-label').textContent = t('labelNext');
+  $('#course-count').textContent = t('loadingCourses');
+  $('#insight-title').textContent = t('insightLoading');
+  $('#sync-pill').textContent = t('syncing');
+  $('#plan-card-title').textContent = t('semesterPlan');
+  $('#planner-term').textContent = t('nextSemester');
+  $('#planner-total').textContent = t('plannedEcts', 0);
+  $('#quiz-progress').textContent = t('notStarted');
+  $('#banner-eyebrow').textContent = t('examCoach');
+  $('#banner-title').textContent = '';
+  $('#greeting').textContent = '';
+  $('#courses-subtitle').textContent = '';
+  $('#module-filter').options[0].textContent = t('allModules');
+}
+
+function setLang(lang) {
+  if (!I18N[lang] || lang === state.lang) return;
+  state.lang = lang;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // Storage full or disabled: the choice lasts for this visit.
+  }
+  applyStatic();
+  if (!state.profile) {
+    renderPlaceholders();
+    return;
+  }
+  renderStudentList();
+  renderModuleFilter();
+  renderProfile();
+  renderExamSummary();
+  renderExamPicker();
+  if (state.courses.length) renderAll();
+  renderExamView();
+  if ($('#course-modal').classList.contains('open') && state.modalCourse) openCourse(state.modalCourse);
+}
+
 // ---------- small helpers ----------
 
-function listJoin(items) {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-}
+const fmtDate = (iso, options) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), options);
+const fmtWhen = (iso) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-const fmtDate = (iso, options) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', options);
-const fmtWhen = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function orJoin(items) {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
-}
-
-const scheduleLong = (c) => (c.schedule ? `${DAYS[c.schedule.day] ?? c.schedule.day} · ${c.schedule.start}–${c.schedule.end}` : 'No lectures');
-const scheduleShort = (c) => (c.schedule ? `${c.schedule.day} ${c.schedule.start}` : 'No lectures');
-const ordinal = (n) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
-const semesterLabel = (c) => `${[c.semester].flat().map(ordinal).join(' or ')} semester`;
-const levelLabel = (c) => state.meta?.levels?.[c.level] ?? c.level;
-const levelChip = (c) => `<span class="level-chip ${esc(c.level)}">${esc(levelLabel(c))}</span>${c.owed ? '<span class="level-chip owed">You owe it</span>' : ''}`;
+const scheduleLong = (c) => (c.schedule ? `${t('days')[c.schedule.day] ?? c.schedule.day} · ${c.schedule.start}–${c.schedule.end}` : t('noLectures'));
+const scheduleShort = (c) => (c.schedule ? `${t('daysShort')[c.schedule.day] ?? c.schedule.day} ${c.schedule.start}` : t('noLectures'));
+const semesterLabel = (c) => t('semester', [c.semester].flat());
+/** A catalogue label (pathways, interests, levels, modules) in the chosen language. */
+const metaLabel = (group, id) => (greek() ? state.meta?.el?.[group]?.[id] : null) ?? state.meta?.[group]?.[id] ?? id;
+const levelLabel = (c) => metaLabel('levels', c.level);
+const levelChip = (c) => `<span class="level-chip ${esc(c.level)}">${esc(levelLabel(c))}</span>${c.owed ? `<span class="level-chip owed">${esc(t('youOweIt'))}</span>` : ''}`;
 /** A fit score means nothing for a course the student must take anyway. */
-const fitText = (c) => (c.level === 'core' ? 'compulsory' : `${c.fit}% fit`);
+const fitText = (c) => (c.level === 'core' ? t('compulsoryShort') : t('fit', c.fit));
 /** Courses the student chooses (not compulsory) that they can take next term. */
 const choices = () => state.courses.filter((c) => c.level !== 'core' && c.eligible);
-const tone = (t) => (TONES.includes(t) ? t : 'blue');
-const fmtGrade = (g) => Number(g).toFixed(1);
-const signed = (x, digits) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`;
-const pathwayLabel = (id = state.prefs.pathway) => state.meta?.pathways[id] ?? id;
+const tone = (x) => (TONES.includes(x) ? x : 'blue');
+const fmtGrade = (g) => num(g, 1);
+const signed = (x, digits) => `${x >= 0 ? '+' : '−'}${num(Math.abs(x), digits)}`;
+const pathwayLabel = (id = state.prefs.pathway) => metaLabel('pathways', id);
+const interestLabel = (id) => metaLabel('interests', id);
+const yearLabel = (p) => (p.yearOfStudy ? t('year', p.yearOfStudy) : p.year);
+const deptLabel = (p) => t('department', p.department);
 const courseById = (id) => state.courses.find((c) => c.id === id);
 const inPlan = (id) => state.plan?.includes(id);
-const prefsKey = () => `${state.studentId}|${state.prefs.pathway}|${[...state.prefs.interests].sort().join(',')}|${state.prefs.useGrades}`;
+const prefsKey = () => `${state.studentId}|${state.prefs.pathway}|${[...state.prefs.interests].sort().join(',')}|${state.prefs.useGrades}|${state.lang}`;
 const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const fmtMinutes = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 const studentParam = () => `student=${encodeURIComponent(state.studentId)}`;
 
 function daysLeftLabel(days) {
-  if (days > 1) return `in ${days} days`;
-  if (days === 1) return 'tomorrow';
-  if (days === 0) return 'today';
-  return 'date has passed';
+  if (days > 1) return t('inDays', days);
+  if (days === 1) return t('tomorrow');
+  if (days === 0) return t('today');
+  return t('datePassed');
 }
 
 function clashes(a, b) {
@@ -121,10 +233,18 @@ async function api(path, body) {
   return data;
 }
 
+/** The server writes its errors in English; in Greek, show a Greek message for the error's code. */
+function errText(err) {
+  if (!greek()) return err.message;
+  return I18N.el[`err.${err.code}`] ?? (err.status === 429 ? t('err.rate_limited') : t('err.generic'));
+}
+
 function aiMessage(err) {
-  if (err.code === 'ai_unconfigured') return 'AI text is turned off on this server.';
-  if (err.status === 429) return err.message;
-  return `The AI couldn’t answer just now (${err.message.replace(/\.$/, '')}).`;
+  if (err.code === 'ai_unconfigured') return t('aiOff');
+  const known = I18N[state.lang][`err.${err.code}`];
+  if (known) return known;
+  if (err.status === 429) return greek() ? t('err.rate_limited') : err.message;
+  return t('aiFailed', err.message.replace(/\.$/, ''));
 }
 
 // ---------- saved state (per demo student) ----------
@@ -208,10 +328,11 @@ function save() {
 // ---------- navigation ----------
 
 function navigate(page) {
-  if (!PAGES[page]) page = 'home';
+  if (!PAGE_IDS.includes(page)) page = 'home';
+  state.page = page;
   $$('.page').forEach((p) => p.classList.toggle('active', p.id === `page-${page}`));
   $$('.nav-item[data-page], .mobile-nav [data-page]').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
-  $('#crumb-name').textContent = PAGES[page];
+  $('#crumb-name').textContent = t(`page.${page}`);
   if (location.hash !== `#${page}`) history.replaceState(null, '', `#${page}`);
   closeNotifications();
   closeStudentPanel();
@@ -224,8 +345,8 @@ function renderStudentList() {
   $('#student-list').innerHTML = state.students.map((s) => {
     const current = s.id === state.studentId;
     return `<button class="student-item ${current ? 'current' : ''}" data-student="${esc(s.id)}" aria-pressed="${current}">
-      <span class="avatar">${esc(s.initials)}</span>
-      <span class="student-text"><b>${esc(s.name)}</b><small>${esc(s.year)} · ${esc(s.department)}</small><small>${esc(s.about)}</small></span>
+      <span class="avatar">${esc(pick(s, 'initials'))}</span>
+      <span class="student-text"><b>${esc(pick(s))}</b><small>${esc(yearLabel(s))} · ${esc(deptLabel(s))}</small><small>${esc(pick(s, 'about'))}</small></span>
       ${current ? '<span class="checkmark">✓</span>' : ''}</button>`;
   }).join('');
 }
@@ -255,7 +376,7 @@ async function switchStudent(id) {
   try {
     await loadStudent();
     save();
-    toast(`You’re now viewing UniPilot as ${state.profile.name} (sample data)`);
+    toast(t('viewingAs', pick(state.profile)));
   } catch (err) {
     showLoadError(err);
   }
@@ -265,42 +386,39 @@ async function switchStudent(id) {
 
 function renderProfile() {
   const p = state.profile;
-  $('#rail-initials').textContent = p.initials;
-  $('#top-initials').textContent = p.initials;
-  $('#top-initials').title = `${p.name} · switch demo student`;
-  $('#rail-name').textContent = p.name;
-  $('#rail-dept').textContent = `${p.year} · ${p.department}`;
-  $('#sync-pill').textContent = `✓ Synced with ${p.source}`;
-  $('#sync-pill').title = `Grades last synced on ${fmtDate(p.syncedAt, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  $('#term-pill').textContent = p.planningTerm;
-  $('#explorer-term').textContent = p.planningTerm;
-  $('#planner-term').textContent = `${p.planningTerm.toUpperCase()} SEMESTER`;
-  $('#plan-card-title').textContent = `${p.planningTerm} plan`;
+  const initials = pick(p, 'initials');
+  $('#rail-initials').textContent = initials;
+  $('#top-initials').textContent = initials;
+  $('#top-initials').title = t('switchStudentOf', pick(p));
+  $('#rail-name').textContent = pick(p);
+  $('#rail-dept').textContent = `${yearLabel(p)} · ${deptLabel(p)}`;
+  $('#sync-pill').textContent = t('syncedWith', p.source);
+  $('#sync-pill').title = t('syncedOn', fmtDate(p.syncedAt, { day: 'numeric', month: 'long', year: 'numeric' }));
+  $('#term-pill').textContent = t('term', p.planningTerm);
+  $('#courses-subtitle').textContent = t('coursesSubtitle', t('termAcc', p.planningTerm));
+  $('#planner-term').textContent = upper(t('plannerTerm', p.planningTerm));
+  $('#plan-card-title').textContent = t('planTitle', p.planningTerm);
 
   const now = new Date();
-  const hour = now.getHours();
-  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-  $('#greeting').innerHTML = `Good ${part}, ${esc(p.firstName)} <span class="wave">✋</span>`;
-  $('#today-label').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+  $('#greeting').innerHTML = `${esc(t('greeting', now.getHours(), pick(p, 'firstName')))} <span class="wave">✋</span>`;
+  $('#today-label').textContent = upper(now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 
   $('#stat-progress').textContent = p.progress;
   $('#progress-bar').style.width = `${p.progress}%`;
-  const d = p.degree;
-  const restricted = d.restricted.met ? `${d.restricted.required} restricted ✓` : `${d.restricted.value}/${d.restricted.required} restricted`;
-  $('#progress-foot').textContent = `${p.passedEcts} of ${p.requiredEcts} ECTS · ${d.core.value}/${d.core.required} compulsory · ${restricted}`;
+  $('#progress-foot').textContent = t('progressFoot', { ...p, passedEcts: plain(p.passedEcts) }, p.degree);
 
-  $('#stat-gpa').textContent = p.gpa.toFixed(2);
+  $('#stat-gpa').textContent = num(p.gpa, 2);
   if (p.gpaChange !== null) {
     const up = p.gpaChange >= 0;
-    $('#gpa-foot').innerHTML = `<span class="${up ? 'positive' : 'negative'}">${up ? '↑' : '↓'} ${Math.abs(p.gpaChange).toFixed(2)}</span> in your last two terms`;
+    $('#gpa-foot').innerHTML = `<span class="${up ? 'positive' : 'negative'}">${up ? '↑' : '↓'} ${num(Math.abs(p.gpaChange), 2)}</span> ${esc(t('gpaChange'))}`;
   } else {
     $('#gpa-foot').textContent = '';
   }
   const spark = $('#sparkline');
-  spark.replaceChildren(...p.termGpas.map((t) => {
+  spark.replaceChildren(...p.termGpas.map((tg) => {
     const bar = document.createElement('i');
-    bar.style.height = `${Math.max(8, ((t.gpa - 5) / 5) * 100)}%`;
-    bar.title = `${t.term}: ${t.gpa.toFixed(2)}`;
+    bar.style.height = `${Math.max(8, ((tg.gpa - 5) / 5) * 100)}%`;
+    bar.title = `${t('term', tg.term)}: ${num(tg.gpa, 2)}`;
     return bar;
   }));
 }
@@ -308,46 +426,45 @@ function renderProfile() {
 function renderExamSummary() {
   const exam = state.exams[0];
   if (!exam) {
-    $('#stat-exam-name').textContent = 'None';
+    $('#stat-exam-name').textContent = t('noExam');
     $('#stat-exam-days').textContent = '';
-    $('#stat-exam-foot').textContent = 'No check-in this term';
-    $('#banner-eyebrow').textContent = 'EXAM COACH';
-    $('#banner-title').textContent = 'No exams with a check-in for you this term.';
+    $('#stat-exam-foot').textContent = t('noExamFoot');
+    $('#banner-eyebrow').textContent = t('examCoach');
+    $('#banner-title').textContent = t('noExamBanner');
     return;
   }
   const upcoming = exam.daysLeft >= 0;
-  $('#stat-exam-name').textContent = exam.name;
+  $('#stat-exam-name').textContent = pick(exam);
   $('#stat-exam-days').textContent = daysLeftLabel(exam.daysLeft);
-  $('#stat-exam-foot').textContent = `${exam.code} · ${fmtDate(exam.examDate, { day: 'numeric', month: 'short' })}${exam.reason === 'resit' ? ' · resit' : ''}`;
-  $('#banner-eyebrow').textContent = upcoming ? `EXAM COACH · ${exam.daysLeft} DAY${exam.daysLeft === 1 ? '' : 'S'} TO GO` : 'EXAM COACH';
-  $('#banner-title').textContent = `Know what to focus on before ${exam.name}.`;
+  $('#stat-exam-foot').textContent = `${exam.code} · ${fmtDate(exam.examDate, { day: 'numeric', month: 'short' })}${exam.reason === 'resit' ? ` · ${t('resitTag')}` : ''}`;
+  $('#banner-eyebrow').textContent = upcoming ? t('examCoachDays', exam.daysLeft) : t('examCoach');
+  $('#banner-title').textContent = t('bannerTitle', pick(exam));
 }
 
 function renderInsight() {
   const best = state.pathways[0];
   if (!best) return;
-  $('#insight-title').innerHTML = `${esc(best.label)} is looking like <em>your kind of challenge.</em>`;
-  const interests = state.prefs.interests.map((i) => state.meta.interests[i].toLowerCase());
-  const grades = state.prefs.useGrades && best.evidence.length
-    ? `Your results in ${listJoin(best.evidence.map((e) => `${e.name} (${fmtGrade(e.grade)})`))}`
-    : 'Your choices';
-  const tail = interests.length ? `, plus your interest in ${listJoin(interests)}, point to a ${best.fit}% fit.` : ` point to a ${best.fit}% fit.`;
-  $('#insight-text').textContent = grades + tail;
+  $('#insight-title').innerHTML = t('insightTitle', esc(pick(best, 'label')));
+  $('#insight-text').textContent = t('insightText', {
+    evidence: state.prefs.useGrades ? best.evidence.map((e) => ({ name: pick(e), grade: fmtGrade(e.grade) })) : [],
+    interests: state.prefs.interests.map((i) => lower(interestLabel(i))),
+    fit: best.fit
+  });
   const tags = [
-    `${best.fit}% fit`,
-    best.pathway === state.prefs.pathway ? 'Your chosen path' : `Ahead of ${pathwayLabel()}`,
-    state.prefs.useGrades ? `Based on ${state.profile.passedCourses} courses` : 'Based on your interests'
+    t('fit', best.fit),
+    best.pathway === state.prefs.pathway ? t('chosenPath') : t('aheadOf', pathwayLabel()),
+    state.prefs.useGrades ? t('basedOnCourses', state.profile.passedCourses) : t('basedOnInterests')
   ];
-  $('#insight-tags').innerHTML = tags.map((t) => `<span>${esc(t)}</span>`).join('');
+  $('#insight-tags').innerHTML = tags.map((x) => `<span>${esc(x)}</span>`).join('');
   $('#insight-button').dataset.pathway = best.pathway;
 }
 
 function recCard(c) {
   return `<article class="recommend-card">
-    <div class="recommend-top"><span class="rec-symbol ${tone(c.tone)}">${esc(c.icon)}</span><span class="fit-badge">${c.fit}% fit</span></div>
-    <h3>${esc(c.name)}</h3><p>${esc(c.description)}</p>
-    <div class="rec-meta"><span>${c.ects} ECTS</span><span>·</span><span>${esc(levelLabel(c))}</span><span>·</span><span>${esc(scheduleShort(c))}</span></div>
-    <div class="rec-action"><button data-detail="${esc(c.id)}">Why this course? ↗</button><button data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ In planner' : '+ Add'}</button></div>
+    <div class="recommend-top"><span class="rec-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span><span class="fit-badge">${esc(t('fit', c.fit))}</span></div>
+    <h3>${esc(pick(c))}</h3><p>${esc(pick(c, 'description'))}</p>
+    <div class="rec-meta"><span>${plain(c.ects)} ECTS</span><span>·</span><span>${esc(levelLabel(c))}</span><span>·</span><span>${esc(scheduleShort(c))}</span></div>
+    <div class="rec-action"><button data-detail="${esc(c.id)}">${esc(t('whyCourse'))}</button><button data-add="${esc(c.id)}">${esc(inPlan(c.id) ? t('inPlanner') : t('add'))}</button></div>
   </article>`;
 }
 
@@ -355,26 +472,26 @@ function renderHome() {
   $('#home-recommendations').innerHTML = choices().slice(0, 3).map(recCard).join('');
   const selected = planCourses();
   const ects = selected.reduce((s, c) => s + c.ects, 0);
-  $('#plan-card-ects').textContent = `${ects} ECTS`;
+  $('#plan-card-ects').textContent = t('ects', plain(ects));
   $('#plan-card-list').innerHTML = selected.length
-    ? selected.slice(0, 3).map((c) => `<div class="course-mini"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><b>${esc(c.name)}</b><small>${c.ects} ECTS · ${esc(scheduleShort(c))}</small></div><span class="checkmark">✓</span></div>`).join('')
-      + (selected.length > 3 ? `<div class="plan-more">+ ${selected.length - 3} more</div>` : '')
-    : '<p class="plan-empty">No courses yet. Add some from your matches below.</p>';
+    ? selected.slice(0, 3).map((c) => `<div class="course-mini"><span class="course-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span><div><b>${esc(pick(c))}</b><small>${plain(c.ects)} ECTS · ${esc(scheduleShort(c))}</small></div><span class="checkmark">✓</span></div>`).join('')
+      + (selected.length > 3 ? `<div class="plan-more">${esc(t('planMore', selected.length - 3))}</div>` : '')
+    : `<p class="plan-empty">${esc(t('planEmpty'))}</p>`;
 }
 
 function renderNotifications() {
   const items = [];
   for (const exam of state.exams) {
     if (exam.daysLeft < 0) continue;
-    const kind = exam.reason === 'resit' ? 'resit' : 'exam';
-    items.push({ icon: '◷', page: 'exam', exam: exam.courseId, text: `${exam.name} ${kind} ${daysLeftLabel(exam.daysLeft)} (${fmtDate(exam.examDate, { day: 'numeric', month: 'long' })}). Take the readiness check-in.` });
+    items.push({ icon: '◷', page: 'exam', exam: exam.courseId, text: t('notifExam', pick(exam), exam.reason === 'resit', daysLeftLabel(exam.daysLeft), fmtDate(exam.examDate, { day: 'numeric', month: 'long' })) });
   }
-  for (const o of state.profile.owed) {
-    const when = o.term === 'winter' ? 'It is taught in winter.' : o.term ? `Register for it again in ${state.profile.planningTerm}.` : '';
-    items.push({ icon: '↻', page: 'planner', text: `${o.name} is still owed after ${o.attempts} attempts (last grade ${fmtGrade(o.lastGrade)}). ${when}`.trim() });
+  const p = state.profile;
+  for (const o of p.owed) {
+    const when = o.term === 'winter' ? t('owedWinter') : o.term ? t('owedAgain', t('termAcc', p.planningTerm)) : '';
+    items.push({ icon: '↻', page: 'planner', text: t('notifOwed', { name: pick(o), attempts: o.attempts, grade: fmtGrade(o.lastGrade) }, when) });
   }
   const top = choices()[0];
-  if (top) items.push({ icon: '✦', page: 'advisor', text: `Your top match for ${pathwayLabel()}: ${top.name} (${top.fit}% fit).` });
+  if (top) items.push({ icon: '✦', page: 'advisor', text: t('notifTop', pathwayLabel(), pick(top), top.fit) });
   $('#notif-list').innerHTML = items.map((i) => `<button class="notif-item" data-goto="${i.page}"${i.exam ? ` data-exam="${esc(i.exam)}"` : ''}><span>${i.icon}</span>${esc(i.text)}</button>`).join('');
   $('#notif-dot').hidden = state.notificationsSeen || items.length === 0;
 }
@@ -401,55 +518,67 @@ function closeNotifications() {
 /** Prerequisites (AUEB rule: passing ONE of them is enough). Empty when the student can take the course. */
 function requirementNote(c) {
   if (c.eligible || !c.requires.length) return '';
-  if (c.pending) return `Opens if you pass ${orJoin(c.requires.filter((r) => r.status === 'in progress').map((r) => r.name))} this term`;
-  return `Needs one of ${orJoin(c.requires.map((r) => r.name))} first`;
+  if (c.pending) return t('reqPending', c.requires.filter((r) => r.status === 'in progress').map((r) => pick(r)));
+  return t('reqNeeds', c.requires.map((r) => pick(r)));
 }
 
 function courseRow(c) {
   const note = requirementNote(c);
   return `<article class="course-row ${c.eligible ? '' : 'blocked'}">
-    <span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span>
-    <div class="course-row-main"><h3>${esc(c.name)} ${levelChip(c)}</h3><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(semesterLabel(c))} · ${esc(scheduleLong(c))}${c.taughtInEnglish ? ' · in English' : ''}</p>
-      <div class="course-row-tags">${c.modules.map((m) => `<span class="module-tag">${esc(m.name)}</span>`).join('')}${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    <span class="course-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span>
+    <div class="course-row-main"><h3>${esc(pick(c))} ${levelChip(c)}</h3><p>${esc(c.code)} · ${plain(c.ects)} ECTS · ${esc(semesterLabel(c))} · ${esc(scheduleLong(c))}${c.taughtInEnglish ? esc(t('inEnglish')) : ''}</p>
+      <div class="course-row-tags">${c.modules.map((m) => `<span class="module-tag">${esc(pick(m))}</span>`).join('')}${(pick(c, 'skills') ?? []).map((s) => `<span>${esc(s)}</span>`).join('')}</div>
       ${note ? `<span class="course-req">⚑ ${esc(note)}</span>` : ''}</div>
-    <div class="course-row-side">${c.level === 'core' ? '<span class="fit-large core">Must take<small>compulsory</small></span>' : `<span class="fit-large">${c.fit}%<small>your fit</small></span>`}<button class="add-button ${inPlan(c.id) ? 'added' : ''}" data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ Added' : '+ Add'}</button></div>
-    <button class="more-button" data-detail="${esc(c.id)}" aria-label="Details for ${esc(c.name)}">›</button>
+    <div class="course-row-side">${c.level === 'core' ? `<span class="fit-large core">${esc(t('mustTake'))}<small>${esc(t('compulsoryShort'))}</small></span>` : `<span class="fit-large">${c.fit}%<small>${esc(t('yourFit'))}</small></span>`}<button class="add-button ${inPlan(c.id) ? 'added' : ''}" data-add="${esc(c.id)}">${esc(inPlan(c.id) ? t('added') : t('add'))}</button></div>
+    <button class="more-button" data-detail="${esc(c.id)}" aria-label="${esc(t('detailsFor', pick(c)))}">›</button>
   </article>`;
 }
 
+/** Search both languages, ignoring accents. */
+const searchText = (c) => fold([c.name, c.nameEl, c.code, ...c.skills, ...(c.skillsEl ?? []), c.description, c.descriptionEl].join(' '));
+
 function renderCourses() {
-  const search = $('#course-search').value.trim().toLowerCase();
+  const search = fold($('#course-search').value.trim());
   const level = $('#type-filter').value;
   const module = $('#module-filter').value;
   const list = state.courses.filter((c) =>
-    (!search || `${c.name} ${c.nameEl} ${c.code} ${c.skills.join(' ')} ${c.description}`.toLowerCase().includes(search))
+    (!search || searchText(c).includes(search))
     && (level === 'all' || c.level === level)
     && (module === 'all' || c.modules.some((m) => String(m.id) === module)))
     // Compulsory courses the student can take come first: they are not optional.
     .sort((a, b) => (b.level === 'core' && b.eligible) - (a.level === 'core' && a.eligible));
-  $('#course-count').textContent = `${list.length} course${list.length === 1 ? '' : 's'}`;
-  $('#explorer-pathway').textContent = pathwayLabel();
+  $('#course-count').textContent = t('courseCount', list.length);
+  $('#results-order').innerHTML = t('resultsOrder', esc(pathwayLabel()));
   $('#course-list').innerHTML = list.length
     ? list.map(courseRow).join('')
-    : '<div class="empty-state">No courses match those filters. Try a broader search.</div>';
+    : `<div class="empty-state">${esc(t('noCourses'))}</div>`;
 }
 
 // ---------- AI advisor ----------
 
 function ruleBasedWhy(c) {
-  const parts = [];
-  if (c.evidence.length) parts.push(`It builds on your ${listJoin(c.evidence.slice(0, 2).map((e) => `${e.name} grade (${fmtGrade(e.grade)})`))}`);
-  if (c.matchedInterests.length) {
-    parts.push(`${parts.length ? 'and matches' : 'It matches'} your interest in ${listJoin(c.matchedInterests.map((s) => s.toLowerCase()))}`);
-  }
-  let text = parts.length ? `${parts.join(' ')}.` : c.description;
+  let text = t('why', {
+    evidence: c.evidence.slice(0, 2).map((e) => ({ name: pick(e), grade: fmtGrade(e.grade) })),
+    interests: c.matchedInterests.map((i) => lower(interestLabel(i)))
+  }) || pick(c, 'description');
   const restricted = state.profile.degree.restricted;
   if (c.level === 'restricted' && restricted.afterTerm < restricted.required) {
-    text += ` It is a restricted elective: you need ${restricted.required} and will have ${restricted.afterTerm} after this term.`;
+    text += ` ${t('whyRestricted', restricted.required, restricted.afterTerm)}`;
   }
   const note = requirementNote(c);
   if (note) text += ` ${note}.`;
   return text;
+}
+
+/** The short reasons under each match. */
+function reasonChips(c) {
+  const chips = [];
+  if (c.level === 'core') chips.push(c.owed ? t('reasonCoreOwed') : t('reasonCore'));
+  if (c.level === 'restricted') chips.push(levelLabel(c));
+  c.evidence.slice(0, 2).forEach((e) => chips.push(`${pick(e)} ${fmtGrade(e.grade)}`));
+  if (c.keyCourse) chips.push(t('reasonKey', pathwayLabel()));
+  c.matchedInterests.slice(0, 2).forEach((i) => chips.push(interestLabel(i)));
+  return chips;
 }
 
 function aiTextFor(id) {
@@ -458,8 +587,8 @@ function aiTextFor(id) {
 }
 
 function scoreParts(c) {
-  const row = (label, value) => `<div><span>${label}</span><i><b data-w="${value}"></b></i><em>${value}</em></div>`;
-  return `<div class="score-parts" aria-label="How the fit score is made up">${row('Pathway', c.breakdown.pathway)}${c.breakdown.grades === null ? '' : row('Grades', c.breakdown.grades)}${row('Interests', c.breakdown.interests)}</div>`;
+  const row = (label, value) => `<div><span>${esc(label)}</span><i><b data-w="${value}"></b></i><em>${value}</em></div>`;
+  return `<div class="score-parts" aria-label="${esc(t('scoreParts'))}">${row(t('partPathway'), c.breakdown.pathway)}${c.breakdown.grades === null ? '' : row(t('partGrades'), c.breakdown.grades)}${row(t('partInterests'), c.breakdown.interests)}</div>`;
 }
 
 function fillBars(root) {
@@ -487,28 +616,28 @@ function renderAdvisor() {
   const box = $('#advisor-summary');
   box.hidden = false;
   if (ai.status === 'loading') {
-    box.innerHTML = '<div class="ai-loading"><span class="spinner"></span>Emile is reading your grades and writing your explanations…</div>';
+    box.innerHTML = `<div class="ai-loading"><span class="spinner"></span>${esc(t('aiLoading'))}</div>`;
   } else if (ai.status === 'ok') {
-    box.innerHTML = `<span class="ai-badge">✦ Written by Claude from your data</span><p>${esc(ai.summary)}</p>`;
+    box.innerHTML = `<span class="ai-badge">${esc(t('aiBadge'))}</span><p>${esc(ai.summary)}</p>`;
   } else if (ai.status === 'error') {
-    box.innerHTML = `<p class="ai-note">${esc(ai.message)} Showing UniPilot’s own explanation instead.</p>`;
+    box.innerHTML = `<p class="ai-note">${esc(t('aiFallback', aiMessage(ai.err)))}</p>`;
   } else if (!state.aiConfigured) {
-    box.innerHTML = '<p class="ai-note">AI text is off on this server. Scores and explanations come from UniPilot’s recommender.</p>';
+    box.innerHTML = `<p class="ai-note">${esc(t('aiOffNote'))}</p>`;
   } else {
-    box.innerHTML = '<p class="ai-note">Scores update as you choose. Press “Ask Emile” for a personal explanation written by Claude.</p>';
+    box.innerHTML = `<p class="ai-note">${esc(t('aiIdle'))}</p>`;
   }
 
   // Matches are the courses you choose (not compulsory ones) that you can take next term.
   const top = choices().slice(0, 3);
   const list = $('#advisor-recommendations');
   list.innerHTML = top.map((c, i) => `<article class="advisor-match">
-      <div class="match-head"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span>
-        <div><h3>${i === 0 ? `${esc(pathwayLabel())} path · ` : ''}${esc(c.name)}</h3><p>${c.ects} ECTS · ${esc(levelLabel(c))} · ${esc(c.code)}</p></div>
+      <div class="match-head"><span class="course-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span>
+        <div><h3>${i === 0 ? esc(t('pathPrefix', pathwayLabel())) : ''}${esc(pick(c))}</h3><p>${plain(c.ects)} ECTS · ${esc(levelLabel(c))} · ${esc(c.code)}</p></div>
         <span class="match-percent">${c.fit}%</span></div>
       <p>${esc(aiTextFor(c.id) ?? ruleBasedWhy(c))}</p>
       ${scoreParts(c)}
-      <div class="why-row">${c.reasons.map((r) => `<span>${esc(r)}</span>`).join('')}</div>
-      <div class="match-actions"><button data-detail="${esc(c.id)}">See course details →</button><button data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ In planner' : '+ Add to plan'}</button></div>
+      <div class="why-row">${reasonChips(c).map((r) => `<span>${esc(r)}</span>`).join('')}</div>
+      <div class="match-actions"><button data-detail="${esc(c.id)}">${esc(t('courseDetails'))}</button><button data-add="${esc(c.id)}">${esc(inPlan(c.id) ? t('inPlanner') : t('addToPlan'))}</button></div>
     </article>`).join('');
   fillBars(list);
   renderAdvisorForm();
@@ -519,12 +648,12 @@ async function askAdvisor() {
   state.advisorAi = { key, status: 'loading' };
   renderAdvisor();
   try {
-    const out = await api('/api/ai/advisor', { student: state.studentId, ...state.prefs });
+    const out = await api('/api/ai/advisor', { student: state.studentId, ...state.prefs, lang: state.lang });
     if (state.advisorAi.key !== key) return;
     state.advisorAi = { key, status: 'ok', summary: out.summary, texts: Object.fromEntries(out.courses.map((c) => [c.courseId, c.text])) };
   } catch (err) {
     if (state.advisorAi.key !== key) return;
-    state.advisorAi = { key, status: 'error', message: aiMessage(err) };
+    state.advisorAi = { key, status: 'error', err };
   }
   renderAdvisor();
 }
@@ -539,21 +668,17 @@ function planCourses() {
 function clashAdvice(a, b) {
   const start = a.schedule.start > b.schedule.start ? a.schedule.start : b.schedule.start;
   const end = a.schedule.end < b.schedule.end ? a.schedule.end : b.schedule.end;
-  const head = `${a.name} and ${b.name} clash on ${DAYS[a.schedule.day]}s, ${start}–${end}.`;
+  const head = t('clashHead', pick(a), pick(b), t('days')[a.schedule.day] ?? a.schedule.day, start, end);
   if (!a.attendance || !b.attendance) {
-    return `<div class="warning-row">⚠ <span><b>${esc(head)}</b> Pick one, or choose a different course.</span></div>`;
+    return `<div class="warning-row">⚠ <span><b>${esc(head)}</b> ${esc(t('clashPick'))}</span></div>`;
   }
   const aFirst = a.attendance.priority > b.attendance.priority || (a.attendance.priority === b.attendance.priority && a.fit >= b.fit);
   const [go, skip] = aFirst ? [a, b] : [b, a];
   const g = go.attendance;
   const k = skip.attendance;
-  const why = g.priority === k.priority
-    ? `past students rate both the same, so go with your better fit (${go.fit}%)`
-    : `${g.lecturesEssential}% of ${g.responses} past students say its lectures are essential${g.recorded ? '' : ' and they aren’t recorded'}`;
-  const catchUp = k.recorded
-    ? `${skip.name} lectures are recorded and its notes are rated ${k.notesRating}/5, so you can catch up from them.`
-    : `${skip.name} lectures aren’t recorded either: borrow notes (rated ${k.notesRating}/5) or consider another course.`;
-  return `<div class="warning-row clash-advice">⚠ <span><b>${esc(head)}</b> Suggestion: attend ${esc(go.name)} in person, because ${esc(why)}. ${esc(catchUp)}<small>Based on feedback from past students in Uni Students (sample data).</small></span></div>`;
+  const why = g.priority === k.priority ? t('clashSame', go.fit) : t('clashEssential', g.lecturesEssential, g.responses, g.recorded);
+  const catchUp = k.recorded ? t('catchUpRecorded', pick(skip), plain(k.notesRating)) : t('catchUpNot', pick(skip), plain(k.notesRating));
+  return `<div class="warning-row clash-advice">⚠ <span><b>${esc(head)}</b> ${esc(t('clashSuggest', pick(go), why, catchUp))}<small>${esc(t('clashSource'))}</small></span></div>`;
 }
 
 function renderTimetable(selected) {
@@ -577,21 +702,21 @@ function renderTimetable(selected) {
     return el;
   };
   place('tt-corner', '1', 1, 2);
-  DAY_KEYS.forEach((d, i) => place('tt-day', String(i + 2), 1, 2, d));
+  DAY_KEYS.forEach((d, i) => place('tt-day', String(i + 2), 1, 2, t('daysShort')[d]));
   for (let m = first; m < last; m += 60) {
     place('tt-time', '1', row(m), row(m + 60), fmtMinutes(m));
     DAY_KEYS.forEach((d, i) => place('tt-cell', String(i + 2), row(m), row(m + 60)));
   }
   if (!selected.length) {
-    place('tt-empty', '2 / 7', 2, row(last), 'Add courses to your plan to see your week here.');
+    place('tt-empty', '2 / 7', 2, row(last), t('weekEmpty'));
     return;
   }
   for (const c of selected) {
     const day = c.schedule ? DAY_KEYS.indexOf(c.schedule.day) : -1;
     if (day < 0) continue;
     const block = place(`tt-block ${tone(c.tone)}`, String(day + 2), row(toMinutes(c.schedule.start)), row(toMinutes(c.schedule.end)));
-    block.innerHTML = `<b>${esc(c.code)}</b><span>${esc(c.name)}</span><small>${esc(c.schedule.start)}–${esc(c.schedule.end)}</small>`;
-    block.title = `${c.name} · ${scheduleLong(c)}`;
+    block.innerHTML = `<b>${esc(c.code)}</b><span>${esc(pick(c))}</span><small>${esc(c.schedule.start)}–${esc(c.schedule.end)}</small>`;
+    block.title = `${pick(c)} · ${scheduleLong(c)}`;
     const clashing = selected.filter((o) => clashes(c, o));
     if (clashing.length) {
       const group = [c, ...clashing].sort((x, y) => x.schedule.start.localeCompare(y.schedule.start) || x.id.localeCompare(y.id));
@@ -607,13 +732,13 @@ function defaultExpected() {
 function renderGpa(selected) {
   const rows = $('#gpa-rows');
   if (!selected.length) {
-    rows.innerHTML = '<p class="plan-empty">Add courses to your plan to try out grades.</p>';
+    rows.innerHTML = `<p class="plan-empty">${esc(t('gpaEmpty'))}</p>`;
     $('#gpa-result').textContent = '';
     return;
   }
   const fallback = defaultExpected();
-  rows.innerHTML = selected.map((c) => `<label class="gpa-row"><span>${esc(c.name)}<small>${c.ects} ECTS</small></span>
-    <input type="number" min="5" max="10" step="0.5" inputmode="decimal" data-expect="${esc(c.id)}" value="${state.expected[c.id] ?? fallback}" aria-label="Expected grade in ${esc(c.name)}"></label>`).join('');
+  rows.innerHTML = selected.map((c) => `<label class="gpa-row"><span>${esc(pick(c))}<small>${plain(c.ects)} ECTS</small></span>
+    <input type="number" min="5" max="10" step="0.5" inputmode="decimal" data-expect="${esc(c.id)}" value="${state.expected[c.id] ?? fallback}" aria-label="${esc(t('expectedIn', pick(c)))}"></label>`).join('');
   updateGpaResult();
 }
 
@@ -638,19 +763,13 @@ function updateGpaResult() {
     count += 1;
   }
   if (invalid) {
-    $('#gpa-result').textContent = 'Enter grades from 5 to 10, in steps of 0.5. Failed courses don’t count toward your GPA.';
+    $('#gpa-result').textContent = t('gpaInvalid');
     return;
   }
   const projected = points / count;
   const diff = projected - p.gpa;
-  $('#gpa-result').innerHTML = `Current GPA <b>${p.gpa.toFixed(2)}</b> → <b>${projected.toFixed(2)}</b> if you pass ${selected.length === 1 ? 'this course' : `these ${selected.length} courses`} with these grades <span class="${diff >= 0 ? 'positive' : 'negative'}">(${signed(diff, 2)})</span>`;
+  $('#gpa-result').innerHTML = t('gpaResult', num(p.gpa, 2), num(projected, 2), selected.length, `<span class="${diff >= 0 ? 'positive' : 'negative'}">(${signed(diff, 2)})</span>`);
 }
-
-const REASONS = {
-  owed: 'Compulsory · you owe it',
-  core: 'Compulsory',
-  restricted: 'Restricted elective · counts toward your 4'
-};
 
 /** Degree numbers once this term's courses and the planned ones are passed. */
 function degreeAfter(selected) {
@@ -668,53 +787,55 @@ function degreeAfter(selected) {
 }
 
 function renderDegree(selected) {
-  const d = state.profile.degree;
+  const p = state.profile;
+  const d = p.degree;
   const after = degreeAfter(selected);
   const rows = [
-    ['core', 'Compulsory courses', d.core, after.core, ''],
-    ['restricted', 'Restricted electives (orange in the guide)', d.restricted, after.restricted, ''],
-    ['electiveEcts', 'ECTS from restricted electives and electives', d.electiveEcts, after.electiveEcts, ' ECTS'],
-    ['totalEcts', 'Total ECTS', d.totalEcts, after.totalEcts, ' ECTS']
+    [t('rowCore'), d.core, after.core, ''],
+    [t('rowRestricted'), d.restricted, after.restricted, ''],
+    [t('rowElective'), d.electiveEcts, after.electiveEcts, ' ECTS'],
+    [t('rowTotal'), d.totalEcts, after.totalEcts, ' ECTS']
   ];
   const pct = (x, req) => Math.min(100, Math.round((x / req) * 100));
-  const rowsHtml = rows.map(([key, label, now, then, unit]) => {
+  const rowsHtml = rows.map(([label, now, then, unit]) => {
     const ok = then >= now.required;
     return `<div class="degree-row ${ok ? 'met' : ''}"><span class="degree-label">${ok ? '✓' : '○'} ${esc(label)}</span>
       <span class="degree-bar" aria-hidden="true"><i class="after" data-w="${pct(then, now.required)}"></i><i class="now" data-w="${pct(now.value, now.required)}"></i></span>
-      <span class="degree-value"><b>${now.value}</b> now → <b>${then}</b> of ${now.required}${unit}</span></div>`;
+      <span class="degree-value">${t('rowValue', plain(now.value), plain(then), plain(now.required), unit)}</span></div>`;
   }).join('');
   const lang = d.language;
-  $('#degree-rows').innerHTML = `${rowsHtml}<div class="degree-row no-bar ${lang.met ? 'met' : ''}"><span class="degree-label">${lang.met ? '✓' : '○'} Language: C2 certificate or English IV</span>
-    <span class="degree-value">${lang.met ? esc(lang.how ?? 'Done') : 'Not done yet'}</span></div>`;
+  $('#degree-rows').innerHTML = `${rowsHtml}<div class="degree-row no-bar ${lang.met ? 'met' : ''}"><span class="degree-label">${lang.met ? '✓' : '○'} ${esc(t('rowLanguage'))}</span>
+    <span class="degree-value">${esc(lang.met ? pick(lang, 'how') ?? t('done') : t('notDone'))}</span></div>`;
   fillBars($('#degree-rows'));
 
   const r = d.rules;
   const missingCore = d.core.missing.filter((m) => m.status === 'owed' || m.status === 'not taken').filter((m) => !inPlan(m.id));
   const gaps = [];
-  if (after.core < r.coreCourses) gaps.push(`${r.coreCourses - after.core} compulsory course${r.coreCourses - after.core === 1 ? '' : 's'}${missingCore.length ? ` (${listJoin(missingCore.map((m) => m.name))})` : ''}`);
-  if (after.restricted < r.minRestricted) gaps.push(`${r.minRestricted - after.restricted} more restricted elective${r.minRestricted - after.restricted === 1 ? '' : 's'}`);
-  if (after.electiveEcts < r.minElectiveEcts) gaps.push(`${r.minElectiveEcts - after.electiveEcts} more ECTS of electives`);
-  if (after.totalEcts < r.totalEcts) gaps.push(`${r.totalEcts - after.totalEcts} more ECTS in total`);
-  if (!lang.met) gaps.push('the language requirement');
+  if (after.core < r.coreCourses) gaps.push(t('gapCore', r.coreCourses - after.core, missingCore.length ? listJoin(missingCore.map((m) => pick(m))) : ''));
+  if (after.restricted < r.minRestricted) gaps.push(t('gapRestricted', r.minRestricted - after.restricted));
+  if (after.electiveEcts < r.minElectiveEcts) gaps.push(t('gapElective', plain(r.minElectiveEcts - after.electiveEcts)));
+  if (after.totalEcts < r.totalEcts) gaps.push(t('gapTotal', plain(r.totalEcts - after.totalEcts)));
+  if (!lang.met) gaps.push(t('gapLanguage'));
   $('#degree-verdict').innerHTML = gaps.length
-    ? `After ${esc(state.profile.currentTerm)} and this plan you would still need ${esc(listJoin(gaps))}.`
-    : `<b>With this plan you meet every degree requirement by the end of ${esc(state.profile.planningTerm)}</b>, if you pass all your courses.`;
-  const mods = d.modules.slice(0, 2).map((m) => `${m.name} ${m.afterTerm}/${m.needed}`);
-  $('#degree-foot').textContent = `“After this term” assumes you pass the courses you are taking now.${mods.length ? ` Modules (optional, ${r.moduleCourses} courses each): ${mods.join(', ')}.` : ''} Prerequisites: you need to have passed one of the listed courses.`;
+    ? esc(t('verdictGaps', t('termAcc', p.currentTerm), gaps))
+    : t('verdictDone', esc(t('termGen', p.planningTerm)));
+  const mods = d.modules.slice(0, 2).map((m) => `${pick(m)} ${m.afterTerm}/${m.needed}`);
+  $('#degree-foot').textContent = t('degreeFoot', r.moduleCourses, mods);
 }
 
 function renderPlanner() {
+  const p = state.profile;
   const selected = planCourses();
   const ects = selected.reduce((s, c) => s + c.ects, 0);
   const plan = state.suggested;
-  $('#planner-total').textContent = `${ects} ECTS planned`;
+  $('#planner-total').textContent = t('plannedEcts', plain(ects));
   $('#planner-count').textContent = selected.length;
   if (plan) {
     $('#planner-hint').textContent = ects > plan.maxEcts
-      ? `${ects - plan.maxEcts} ECTS over the ${plan.maxEcts} ECTS you may register for in your ${state.profile.year}.`
+      ? t('hintOver', plain(ects - plan.maxEcts), plan.maxEcts, yearLabel(p))
       : selected.length > plan.advisedMaxCourses
-        ? `The department advises at most ${plan.advisedMaxCourses} courses a term.`
-        : `UniPilot suggests ${plan.targetEcts} ECTS · you may register for up to ${plan.maxEcts} ECTS in your ${state.profile.year}.`;
+        ? t('hintAdvised', plan.advisedMaxCourses)
+        : t('hintNormal', plan.targetEcts, plan.maxEcts, yearLabel(p));
   }
 
   const warnings = [];
@@ -723,48 +844,48 @@ function renderPlanner() {
   }));
   selected.forEach((c) => {
     const note = requirementNote(c);
-    if (note) warnings.push(`<div class="warning-row info">ⓘ <span>${esc(c.name)}: ${esc(note)}.</span></div>`);
+    if (note) warnings.push(`<div class="warning-row info">ⓘ <span>${esc(pick(c))}: ${esc(note)}.</span></div>`);
   });
-  if (plan && ects > plan.maxEcts) warnings.push(`<div class="warning-row">⚠ <span>AUEB lets ${esc(state.profile.year)} students register for at most ${plan.maxEcts} ECTS a term. Remove a course.</span></div>`);
+  if (plan && ects > plan.maxEcts) warnings.push(`<div class="warning-row">⚠ <span>${esc(t('warnMax', yearLabel(p), plan.maxEcts))}</span></div>`);
   // Compulsory courses taught next term that aren't in the plan.
   state.courses.filter((c) => c.level === 'core' && c.eligible && !inPlan(c.id)).forEach((c) => {
-    warnings.push(`<div class="warning-row info">↻ <span>${esc(c.name)} is compulsory${c.owed ? ' and you still owe it' : ''}. It is taught in ${esc(state.profile.planningTerm)}: add it to your plan.</span></div>`);
+    warnings.push(`<div class="warning-row info">↻ <span>${esc(t('warnCore', pick(c), c.owed, t('termAcc', p.planningTerm)))}</span></div>`);
   });
-  state.profile.owed.filter((o) => o.term === 'winter' && !state.profile.enrolled.some((e) => e.id === o.id)).forEach((o) => {
-    warnings.push(`<div class="warning-row info">↻ <span>${esc(o.name)} is still owed. It is taught in winter, so register for it again next winter.</span></div>`);
+  p.owed.filter((o) => o.term === 'winter' && !p.enrolled.some((e) => e.id === o.id)).forEach((o) => {
+    warnings.push(`<div class="warning-row info">↻ <span>${esc(t('warnWinterOwed', pick(o)))}</span></div>`);
   });
   $('#planner-warnings').innerHTML = warnings.join('');
 
   $('#planner-selected').innerHTML = selected.length
     ? selected.map((c) => {
         const clash = selected.some((o) => clashes(c, o));
-        return `<div class="planner-course"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><b>${esc(c.name)}${clash ? '<span class="clash-tag">CLASH</span>' : ''}</b><small>${c.ects} ECTS · ${esc(scheduleLong(c))} · ${esc(fitText(c))}</small></div><button class="remove-button" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
+        return `<div class="planner-course"><span class="course-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span><div><b>${esc(pick(c))}${clash ? `<span class="clash-tag">${esc(t('clashTag'))}</span>` : ''}</b><small>${plain(c.ects)} ECTS · ${esc(scheduleLong(c))} · ${esc(fitText(c))}</small></div><button class="remove-button" data-remove="${esc(c.id)}" aria-label="${esc(t('removeCourse', pick(c)))}">×</button></div>`;
       }).join('')
-    : '<div class="empty-state">Your plan is clear. Add a course to get started.</div>';
+    : `<div class="empty-state">${esc(t('planClear'))}</div>`;
 
   // The rule-based plan from the server, then other courses you could take instead.
   const suggestRow = (c, reason) => {
     const clash = selected.find((o) => clashes(c, o));
-    return `<div class="planner-suggest"><div><b>${esc(c.name)}</b><small>${reason ? `<span class="reason-chip ${esc(c.level)}">${esc(reason)}</span> ` : ''}${c.ects} ECTS${c.level === 'core' ? '' : ` · ${c.fit}% fit`} · ${esc(scheduleShort(c))}${clash && !inPlan(c.id) ? ` <span class="clash-hint">· clashes with ${esc(clash.name)}</span>` : ''}</small></div>
-      <button data-add="${esc(c.id)}" class="${inPlan(c.id) ? 'added' : ''}">${inPlan(c.id) ? '✓ In plan' : '+ Add'}</button></div>`;
+    return `<div class="planner-suggest"><div><b>${esc(pick(c))}</b><small>${reason ? `<span class="reason-chip ${esc(c.level)}">${esc(reason)}</span> ` : ''}${plain(c.ects)} ECTS${c.level === 'core' ? '' : ` · ${esc(t('fit', c.fit))}`} · ${esc(scheduleShort(c))}${clash && !inPlan(c.id) ? ` <span class="clash-hint">${esc(t('clashesWith', pick(clash)))}</span>` : ''}</small></div>
+      <button data-add="${esc(c.id)}" class="${inPlan(c.id) ? 'added' : ''}">${esc(inPlan(c.id) ? t('inPlan') : t('add'))}</button></div>`;
   };
-  const planned = (plan?.courses ?? []).map((p) => ({ c: courseById(p.id), reason: p.reason })).filter((x) => x.c);
+  const planned = (plan?.courses ?? []).map((x) => ({ c: courseById(x.id), reason: x.reason })).filter((x) => x.c);
   const more = plan?.afterPlan;
   const notes = [];
-  if (more?.restrictedStillNeeded) notes.push(`${more.restrictedStillNeeded} more restricted elective${more.restrictedStillNeeded === 1 ? '' : 's'} in a later term`);
-  if (more?.ectsStillNeeded) notes.push(`${more.ectsStillNeeded} more ECTS after this term`);
+  if (more?.restrictedStillNeeded) notes.push(t('stillRestricted', more.restrictedStillNeeded));
+  if (more?.ectsStillNeeded) notes.push(t('stillEcts', plain(more.ectsStillNeeded)));
   $('#planner-suggestions').innerHTML = planned.length
     ? planned.map(({ c, reason }) => {
         // After the 4 restricted electives, extra ones count like any elective.
-        const label = reason === 'elective' ? `${levelLabel(c)}${c.modules[0] ? ` · ${c.modules[0].name}` : ''}` : REASONS[reason];
+        const label = reason === 'elective' ? `${levelLabel(c)}${c.modules[0] ? ` · ${pick(c.modules[0])}` : ''}` : t(`reason.${reason}`);
         return suggestRow(c, label);
-      }).join('') + `<p class="plan-note">${plan.ects} ECTS: compulsory courses first, then restricted electives while you have fewer than 4, then your best fits, with no clashes.${notes.length ? ` Still needed: ${esc(notes.join(' and '))}.` : ' This plan completes your degree.'}</p>`
-    : '<p class="plan-empty">Nothing left to plan: you have everything you need for your degree.</p>';
+      }).join('') + `<p class="plan-note">${esc(t('planNote', plain(plan.ects), notes))}</p>`
+    : `<p class="plan-empty">${esc(t('nothingToPlan'))}</p>`;
   const samePlan = planned.length === selected.length && planned.every(({ c }) => inPlan(c.id));
   $('#use-plan').hidden = !planned.length || samePlan;
 
   const alternatives = choices().filter((c) => !inPlan(c.id) && !planned.some((x) => x.c.id === c.id)).slice(0, 3);
-  $('#planner-alternatives').innerHTML = alternatives.map((c) => suggestRow(c, '')).join('') || '<p class="plan-empty">No other courses you can take next term.</p>';
+  $('#planner-alternatives').innerHTML = alternatives.map((c) => suggestRow(c, '')).join('') || `<p class="plan-empty">${esc(t('noAlternatives'))}</p>`;
 
   renderDegree(selected);
   renderTimetable(selected);
@@ -773,13 +894,13 @@ function renderPlanner() {
 
 function usePlan() {
   if (!state.suggested) return;
-  state.plan = state.suggested.courses.map((p) => p.id).slice(0, MAX_PLAN);
+  state.plan = state.suggested.courses.map((x) => x.id).slice(0, MAX_PLAN);
   save();
   renderHome();
   renderCourses();
   renderAdvisor();
   renderPlanner();
-  toast(`Your ${state.profile.planningTerm} plan now follows the suggested courses`);
+  toast(t('usedPlan', t('term', state.profile.planningTerm)));
 }
 
 function toggleCourse(id, remove = false) {
@@ -787,18 +908,18 @@ function toggleCourse(id, remove = false) {
   if (!c) return;
   if (inPlan(id) || remove) {
     state.plan = state.plan.filter((x) => x !== id);
-    toast(`${c.name} removed from your plan`);
+    toast(t('removed', pick(c)));
   } else {
     if (state.plan.length >= MAX_PLAN) {
-      toast('That is a lot of courses. Remove one first.');
+      toast(t('tooMany'));
       return;
     }
     const clash = planCourses().find((o) => clashes(c, o));
     state.plan.push(id);
     const note = requirementNote(c);
-    toast(note ? `${c.name} added, but it ${note[0].toLowerCase()}${note.slice(1)}`
-      : clash ? `${c.name} added, but it clashes with ${clash.name}. See the planner for which to attend.`
-        : `${c.name} added to your ${state.profile.planningTerm} plan`);
+    toast(note ? t('addedNote', pick(c), note)
+      : clash ? t('addedClash', pick(c), pick(clash))
+        : t('addedOk', pick(c), t('term', state.profile.planningTerm)));
   }
   save();
   renderHome();
@@ -815,25 +936,28 @@ let lastFocus = null;
 function openCourse(id) {
   const c = courseById(id);
   if (!c) return;
+  state.modalCourse = id;
   const ai = aiTextFor(id);
   const note = requirementNote(c);
   const a = c.attendance;
   const statusIcon = { passed: '✓', 'in progress': '◷', 'not passed yet': '○' };
   const prereqs = c.requires.length
-    ? `<h3>Prerequisites</h3><p class="prereq-intro">Pass at least one of these in an earlier semester:</p>
-      <ul class="prereq-list">${c.requires.map((r) => `<li class="${r.status === 'passed' ? 'ok' : ''}">${statusIcon[r.status] ?? '○'} ${esc(r.name)}${r.abbr ? ` [${esc(r.abbr)}]` : ''} <small>${esc(r.status)}</small></li>`).join('')}</ul>`
-    : '<h3>Prerequisites</h3><p>None.</p>';
+    ? `<h3>${esc(t('prereqTitle'))}</h3><p class="prereq-intro">${esc(t('prereqIntro'))}</p>
+      <ul class="prereq-list">${c.requires.map((r) => `<li class="${r.status === 'passed' ? 'ok' : ''}">${statusIcon[r.status] ?? '○'} ${esc(pick(r))}${r.abbr ? ` [${esc(r.abbr)}]` : ''} <small>${esc(t(`status.${r.status}`))}</small></li>`).join('')}</ul>`
+    : `<h3>${esc(t('prereqTitle'))}</h3><p>${esc(t('none'))}</p>`;
+  // The course's name in the other language, under the title.
+  const other = greek() ? { lang: 'en', name: c.name } : { lang: 'el', name: c.nameEl };
   $('#modal-content').innerHTML = `
-    <div class="modal-hero"><span class="course-symbol ${tone(c.tone)}">${esc(c.icon)}</span><div><h2 id="modal-title">${esc(c.name)}</h2><p>${esc(c.code)} · ${c.ects} ECTS · ${esc(semesterLabel(c))}${c.taughtInEnglish ? ' · taught in English' : ''}</p><p class="modal-greek" lang="el">${esc(c.nameEl)}</p></div></div>
-    <div class="modal-chips">${levelChip(c)}${c.level === 'core' ? '' : `<span class="fit-badge">${c.fit}% match for ${esc(pathwayLabel())}</span>`}</div>
-    <h3>What you’ll explore</h3><p>${esc(c.description)}</p>
-    <div class="modal-reasons">${c.modules.map((m) => `<span class="module-tag">${esc(m.name)} module</span>`).join('')}${c.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    <div class="modal-hero"><span class="course-symbol ${tone(c.tone)}">${esc(pick(c, 'icon'))}</span><div><h2 id="modal-title">${esc(pick(c))}</h2><p>${esc(c.code)} · ${plain(c.ects)} ECTS · ${esc(semesterLabel(c))}${c.taughtInEnglish ? esc(t('taughtInEnglish')) : ''}</p>${other.name && other.name !== pick(c) ? `<p class="modal-greek" lang="${other.lang}">${esc(other.name)}</p>` : ''}</div></div>
+    <div class="modal-chips">${levelChip(c)}${c.level === 'core' ? '' : `<span class="fit-badge">${esc(t('matchFor', c.fit, pathwayLabel()))}</span>`}</div>
+    <h3>${esc(t('explore'))}</h3><p>${esc(pick(c, 'description'))}</p>
+    <div class="modal-reasons">${c.modules.map((m) => `<span class="module-tag">${esc(t('moduleTag', pick(m)))}</span>`).join('')}${(pick(c, 'skills') ?? []).map((s) => `<span>${esc(s)}</span>`).join('')}</div>
     ${prereqs}
-    <h3>Why it fits you ${ai ? '<span class="ai-badge">✦ Claude</span>' : ''}</h3><p>${esc(ai ?? ruleBasedWhy(c))}</p>
+    <h3>${esc(t('whyFits'))} ${ai ? '<span class="ai-badge">✦ Claude</span>' : ''}</h3><p>${esc(ai ?? ruleBasedWhy(c))}</p>
     ${scoreParts(c)}
     ${note ? `<p class="course-req">⚑ ${esc(note)}</p>` : ''}
-    ${a ? `<h3>What past students say</h3><p>${a.lecturesEssential}% of ${a.responses} say attending the lectures is essential. Lectures are ${a.recorded ? '' : 'not '}recorded; notes rated ${a.notesRating}/5 (sample data).</p>` : ''}
-    <div class="modal-footer"><small>${esc(scheduleLong(c))}</small><button data-add="${esc(c.id)}">${inPlan(c.id) ? '✓ In your plan (remove)' : 'Add to semester →'}</button></div>`;
+    ${a ? `<h3>${esc(t('pastStudents'))}</h3><p>${esc(t('attendance', { ...a, notesRating: plain(a.notesRating) }))}</p>` : ''}
+    <div class="modal-footer"><small>${esc(scheduleLong(c))}</small><button data-add="${esc(c.id)}">${esc(inPlan(c.id) ? t('inYourPlan') : t('addToSemester'))}</button></div>`;
   fillBars($('#modal-content'));
   const modal = $('#course-modal');
   if (!modal.classList.contains('open')) {
@@ -845,6 +969,7 @@ function openCourse(id) {
 
 function closeModal() {
   $('#course-modal').classList.remove('open');
+  state.modalCourse = null;
   if (lastFocus) lastFocus.focus();
 }
 
@@ -861,27 +986,35 @@ function renderExamPicker() {
   const picker = $('#exam-picker');
   picker.hidden = state.exams.length < 2;
   $('#exam-select').innerHTML = state.exams.map((e) =>
-    `<option value="${esc(e.courseId)}">${esc(e.name)} · ${esc(fmtDate(e.examDate, { day: 'numeric', month: 'short' }))}${e.reason === 'resit' ? ' (resit)' : ''}</option>`).join('');
+    `<option value="${esc(e.courseId)}">${esc(pick(e))} · ${esc(fmtDate(e.examDate, { day: 'numeric', month: 'short' }))}${e.reason === 'resit' ? esc(t('resitOption')) : ''}</option>`).join('');
+  const current = state.exam?.courseId ?? state.exams[0]?.courseId;
+  if (current) $('#exam-select').value = current;
 }
 
 function renderExamHead(exam) {
   const icon = $('#exam-icon');
   if (!exam) {
-    $('#exam-label').textContent = 'NO CHECK-IN';
-    $('#exam-name').textContent = 'No exams to check right now';
+    $('#exam-label').textContent = t('noCheckin');
+    $('#exam-name').textContent = t('noExams');
     $('#exam-meta').textContent = '';
     icon.textContent = '··';
     icon.className = 'course-symbol large teal';
     return;
   }
   const upcoming = exam.daysLeft >= 0;
-  const kind = exam.reason === 'resit' ? 'RESIT' : 'UP NEXT';
-  $('#exam-label').textContent = upcoming ? `${kind} · ${fmtDate(exam.examDate, { day: 'numeric', month: 'long' }).toUpperCase()}` : 'EXAM DATE HAS PASSED';
-  $('#exam-name').textContent = exam.name;
-  $('#exam-meta').innerHTML = `${esc(exam.code)} <span>·</span> ${exam.ects} ECTS <span>·</span> ${esc(daysLeftLabel(exam.daysLeft))}`;
-  icon.textContent = exam.icon ?? '··';
+  const kind = exam.reason === 'resit' ? t('labelResit') : t('labelNext');
+  $('#exam-label').textContent = upcoming ? `${kind} · ${upper(fmtDate(exam.examDate, { day: 'numeric', month: 'long' }))}` : t('examPassed');
+  $('#exam-name').textContent = pick(exam);
+  $('#exam-meta').innerHTML = `${esc(exam.code)} <span>·</span> ${plain(exam.ects)} ECTS <span>·</span> ${esc(daysLeftLabel(exam.daysLeft))}`;
+  icon.textContent = pick(exam, 'icon') ?? '··';
   icon.className = `course-symbol large ${tone(exam.tone)}`;
   $('#exam-select').value = exam.courseId;
+}
+
+function showNoExam() {
+  state.examView = 'none';
+  setQuizProgress('—', 0);
+  $('#quiz-container').innerHTML = `<div class="empty-state">${esc(t('noExamCourses'))}</div>`;
 }
 
 async function selectExam(courseId) {
@@ -889,8 +1022,7 @@ async function selectExam(courseId) {
   renderExamHead(summary ?? null);
   state.exam = null;
   if (!summary) {
-    setQuizProgress('—', 0);
-    $('#quiz-container').innerHTML = '<div class="empty-state">No exams with a readiness check-in for your courses this term.</div>';
+    showNoExam();
     return;
   }
   try {
@@ -899,7 +1031,30 @@ async function selectExam(courseId) {
     state.exam = { ...exam, reason: summary.reason };
     showQuizWelcome();
   } catch (err) {
-    $('#quiz-container').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+    $('#quiz-container').innerHTML = `<div class="empty-state">${esc(errText(err))}</div>`;
+  }
+}
+
+/** Show the exam coach again in the chosen language, at the step the student is on. */
+function renderExamView() {
+  const summary = state.exam ? examSummaryById(state.exam.courseId) : state.exams[0];
+  renderExamHead(summary ?? null);
+  if (!summary) {
+    showNoExam();
+    return;
+  }
+  if (!state.exam) return; // still loading
+  if (state.examView === 'question') {
+    renderQuestion();
+  } else if (state.examView === 'result') {
+    renderResult(state.resultPrevious);
+    const plan = state.studyPlan;
+    if ((plan.status === 'ok' || plan.status === 'loading') && plan.lang !== state.lang) requestStudyPlan();
+  } else if (state.examView === 'error') {
+    renderQuizError();
+  } else {
+    setQuizProgress(t('notStarted'), 0);
+    renderQuizWelcome();
   }
 }
 
@@ -907,65 +1062,77 @@ const historyFor = (examId) => state.history[examId] ?? [];
 
 function historyBlock(entries) {
   if (!entries.length) return '';
-  const rows = entries.slice(-4).reverse().map((h) => `<li><span>${esc(fmtWhen(h.at))}</span><span>${h.readiness}% ready · ${h.correct}/${h.total}</span><em>predicted ${fmtGrade(h.predictedGrade)}</em></li>`).join('');
-  return `<div class="checkin-history"><b>Your check-ins</b><ul>${rows}</ul></div>`;
+  const rows = entries.slice(-4).reverse().map((h) => `<li><span>${esc(fmtWhen(h.at))}</span><span>${esc(t('historyRow', h))}</span><em>${esc(t('predicted', fmtGrade(h.predictedGrade)))}</em></li>`).join('');
+  return `<div class="checkin-history"><b>${esc(t('yourCheckins'))}</b><ul>${rows}</ul></div>`;
 }
 
 function showQuizWelcome() {
   state.quiz = { index: 0, answers: [] };
   state.result = null;
+  state.resultPrevious = null;
   state.studyPlan = { status: 'idle' };
-  setQuizProgress('Not started', 0);
+  state.examView = 'welcome';
+  setQuizProgress(t('notStarted'), 0);
+  renderQuizWelcome();
+}
+
+function renderQuizWelcome() {
   const e = state.exam;
-  const counts = Object.entries(DIFFICULTY).map(([k, label]) => [label, e.questions.filter((q) => q.difficulty === k).length]).filter(([, n]) => n);
-  const resit = e.reason === 'resit'
-    ? '<p class="resit-note">You’ve sat this exam before. The check-in shows what to focus on this time.</p>'
-    : '';
-  $('#quiz-container').innerHTML = `<div class="quiz-welcome"><div class="quiz-icon">✦</div><h3>Let’s find your focus areas</h3>
-    <p>${e.questions.length} questions (${esc(counts.map(([l, n]) => `${n} ${l.toLowerCase()}`).join(', '))}) on the topics that came up most in the last ${e.pastPapers} ${esc(e.name)} papers. UniPilot’s exam model then predicts your readiness, your likely grade and your chance to pass.</p>
+  const counts = DIFFICULTIES.map((k) => [t(`diffMany.${k}`), e.questions.filter((q) => q.difficulty === k).length]).filter(([, n]) => n);
+  const resit = e.reason === 'resit' ? `<p class="resit-note">${esc(t('resitNote'))}</p>` : '';
+  $('#quiz-container').innerHTML = `<div class="quiz-welcome"><div class="quiz-icon">✦</div><h3>${esc(t('focusTitle'))}</h3>
+    <p>${esc(t('focusText', e.questions.length, counts.map(([l, n]) => `${n} ${l}`).join(', '), e.pastPapers, pick(e)))}</p>
     ${resit}
-    <button class="primary-button" id="start-quiz">Start my ${e.questions.length}-question check-in <span>→</span></button>
+    <button class="primary-button" id="start-quiz">${esc(t('startCheckin', e.questions.length))} <span>→</span></button>
     ${historyBlock(historyFor(e.courseId))}</div>`;
 }
 
 function renderQuestion() {
+  state.examView = 'question';
   const { index, answers } = state.quiz;
   const total = state.exam.questions.length;
   const q = state.exam.questions[index];
-  setQuizProgress(`Question ${index + 1} of ${total}`, (index / total) * 100);
+  setQuizProgress(t('questionOf', index + 1, total), (index / total) * 100);
   $('#quiz-container').innerHTML = `<div class="quiz-question">
-    <span class="question-kicker">${esc(q.topic.toUpperCase())} · <span class="difficulty ${esc(q.difficulty)}">${esc((DIFFICULTY[q.difficulty] ?? q.difficulty).toUpperCase())}</span> · IN ${q.freq}/${state.exam.pastPapers} PAST PAPERS</span>
-    <h3>${esc(q.prompt)}</h3>
-    <div class="answer-options">${q.options.map((o, i) => `<button class="answer-option ${answers[index] === i ? 'chosen' : ''}" data-answer="${i}" aria-pressed="${answers[index] === i}">${String.fromCharCode(65 + i)}. &nbsp;${esc(o)}</button>`).join('')}</div>
-    <div class="quiz-footer">${index > 0 ? '<button class="quiz-back" id="prev-question">← Back</button>' : '<span>No pressure. This is just for your study plan.</span>'}
-      <button id="next-question" ${answers[index] === undefined ? 'disabled' : ''}>${index === total - 1 ? 'See my results' : 'Next question →'}</button></div>
+    <span class="question-kicker">${esc(upper(pick(q, 'topic')))} · <span class="difficulty ${esc(q.difficulty)}">${esc(upper(t(`diff.${q.difficulty}`)))}</span> · ${esc(t('inPastPapers', q.freq, state.exam.pastPapers))}</span>
+    <h3>${esc(pick(q, 'prompt'))}</h3>
+    <div class="answer-options">${pick(q, 'options').map((o, i) => `<button class="answer-option ${answers[index] === i ? 'chosen' : ''}" data-answer="${i}" aria-pressed="${answers[index] === i}">${String.fromCharCode(65 + i)}. &nbsp;${esc(o)}</button>`).join('')}</div>
+    <div class="quiz-footer">${index > 0 ? `<button class="quiz-back" id="prev-question">${esc(t('back'))}</button>` : `<span>${esc(t('noPressure'))}</span>`}
+      <button id="next-question" ${answers[index] === undefined ? 'disabled' : ''}>${esc(index === total - 1 ? t('seeResults') : t('nextQuestion'))}</button></div>
   </div>`;
 }
 
+function renderQuizError() {
+  $('#quiz-container').innerHTML = `<div class="empty-state">${esc(errText(state.examError))} <button class="text-button" id="next-question">${esc(t('tryAgain'))}</button></div>`;
+}
+
 async function submitQuiz() {
-  setQuizProgress('Checking your answers…', 100);
+  setQuizProgress(t('checking'), 100);
   const examId = state.exam.courseId;
   try {
     state.result = await api(`/api/exams/${encodeURIComponent(examId)}/check`, { student: state.studentId, answers: state.quiz.answers });
   } catch (err) {
-    $('#quiz-container').innerHTML = `<div class="empty-state">${esc(err.message)} <button class="text-button" id="next-question">Try again</button></div>`;
+    state.examView = 'error';
+    state.examError = err;
+    renderQuizError();
     return;
   }
   const r = state.result;
-  const previous = historyFor(examId).at(-1) ?? null;
+  state.resultPrevious = historyFor(examId).at(-1) ?? null;
   state.history[examId] = [...historyFor(examId), {
     at: new Date().toISOString(), readiness: r.readiness, predictedGrade: r.predictedGrade, passChance: r.passChance, correct: r.correctCount, total: r.total
   }].slice(-MAX_HISTORY);
   save();
-  renderResult(previous);
+  state.examView = 'result';
+  renderResult(state.resultPrevious);
   requestStudyPlan();
 }
 
 function fallbackPlan() {
   const r = state.result;
-  if (!r.whatIf.length) return 'Your core concepts look solid. Do one full past paper under exam timing to confirm you are ready.';
-  const top = r.whatIf.slice(0, 2).map((w) => r.topics.find((t) => t.id === w.topicId));
-  return `Start with ${listJoin(top.map((t) => `${t.name} (in ${t.freq}/${r.exam.pastPapers} past papers)`))}: getting ${top.length > 1 ? 'them' : 'it'} right lifts your predicted grade the most.${top[0].read ? ` Read ${top[0].read} first.` : ''} Then finish with one full past paper under timed conditions.`;
+  if (!r.whatIf.length) return t('fallbackSolid');
+  const top = r.whatIf.slice(0, 2).map((w) => r.topics.find((tp) => tp.id === w.topicId));
+  return t('fallbackPlan', top.map((tp) => ({ name: pick(tp), freq: tp.freq })), r.exam.pastPapers, pick(top[0], 'read'));
 }
 
 function renderStudyPlan() {
@@ -973,76 +1140,82 @@ function renderStudyPlan() {
   if (!el) return;
   const plan = state.studyPlan;
   if (plan.status === 'loading') {
-    el.innerHTML = '<b>Where to focus</b><div class="ai-loading"><span class="spinner"></span>Emile is writing your study plan…</div>';
-  } else if (plan.status === 'ok') {
-    el.innerHTML = `<b>Your study plan</b><span class="ai-badge">✦ Written by Claude</span><p>${esc(plan.summary)}</p>
+    el.innerHTML = `<b>${esc(t('whereFocus'))}</b><div class="ai-loading"><span class="spinner"></span>${esc(t('planLoading'))}</div>`;
+  } else if (plan.status === 'ok' && plan.lang === state.lang) {
+    el.innerHTML = `<b>${esc(t('yourStudyPlan'))}</b><span class="ai-badge">${esc(t('claudeBadge'))}</span><p>${esc(plan.summary)}</p>
       <ol class="study-steps">${plan.steps.map((s) => `<li><span>${esc(s.when)}</span>${esc(s.task)}</li>`).join('')}</ol>
       ${plan.encouragement ? `<p class="encourage">${esc(plan.encouragement)}</p>` : ''}`;
   } else {
-    el.innerHTML = `<b>Where to focus</b><p>${esc(fallbackPlan())}</p>${plan.message ? `<p class="ai-note">${esc(plan.message)}</p>` : ''}`;
+    el.innerHTML = `<b>${esc(t('whereFocus'))}</b><p>${esc(fallbackPlan())}</p>${plan.err ? `<p class="ai-note">${esc(aiMessage(plan.err))}</p>` : ''}`;
   }
 }
 
 async function requestStudyPlan() {
-  state.studyPlan = { status: 'loading' };
+  const lang = state.lang;
+  state.studyPlan = { status: 'loading', lang };
   renderStudyPlan();
   const answers = [...state.quiz.answers];
   const examId = state.exam.courseId;
+  // Drop the answer if the student moved on, retook the check-in or changed language meanwhile.
+  const stillWanted = () => state.examView === 'result' && state.exam?.courseId === examId
+    && state.quiz.answers.join() === answers.join() && state.lang === lang;
   try {
-    const out = await api(`/api/ai/study-plan/${encodeURIComponent(examId)}`, { student: state.studentId, answers });
-    if (state.exam?.courseId !== examId || state.quiz.answers.join() !== answers.join()) return;
-    state.studyPlan = { status: 'ok', ...out };
+    const out = await api(`/api/ai/study-plan/${encodeURIComponent(examId)}`, { student: state.studentId, answers, lang });
+    if (!stillWanted()) return;
+    state.studyPlan = { status: 'ok', lang, ...out };
   } catch (err) {
-    if (state.exam?.courseId !== examId || state.quiz.answers.join() !== answers.join()) return;
-    state.studyPlan = { status: 'error', message: aiMessage(err) };
+    if (!stillWanted()) return;
+    state.studyPlan = { status: 'error', lang, err };
   }
   renderStudyPlan();
 }
 
-function topicRow(t, r) {
-  const ok = t.correct === t.total;
-  const missed = r.questions.filter((q) => q.topicId === t.id && !q.correct);
-  const options = (q) => state.exam.questions[r.questions.indexOf(q)].options;
-  const sentence = (s) => (/[.!?…]$/.test(s) ? s : `${s}.`);
+function topicRow(topic, r) {
+  const ok = topic.correct === topic.total;
+  const missed = r.questions.filter((q) => q.topicId === topic.id && !q.correct);
+  const options = (q) => pick(state.exam.questions[r.questions.indexOf(q)], 'options');
+  const sentence = (s) => (/[.!?…;]$/.test(s) ? s : `${s}.`);
+  const read = pick(topic, 'read');
   const review = ok ? '' : `
-    ${t.read ? `<span class="revise"><b>Read:</b> ${esc(t.read)}</span>` : ''}
-    <span class="revise"><b>Practise:</b> the ${esc(t.name)} questions in past papers. It came up in ${t.freq} of the last ${r.exam.pastPapers}.</span>
-    ${missed.map((q) => `<span class="answer-review">“${esc(q.prompt)}” Answer: ${esc(sentence(options(q)[q.correctAnswer]))} ${esc(q.explain)}</span>`).join('')}`;
+    ${read ? `<span class="revise"><b>${esc(t('read'))}</b> ${esc(read)}</span>` : ''}
+    <span class="revise">${t('practise', esc(pick(topic)), topic.freq, r.exam.pastPapers)}</span>
+    ${missed.map((q) => `<span class="answer-review">${esc(t('answerReview', pick(q, 'prompt'), sentence(options(q)[q.correctAnswer]), pick(q, 'explain')))}</span>`).join('')}`;
   return `<div class="topic-row ${ok ? '' : 'review'}">
     <span class="topic-status">${ok ? '✓' : '↻'}</span>
-    <span>${esc(t.name)}<small class="freq">${t.correct}/${t.total} right · in ${t.freq}/${r.exam.pastPapers} past papers</small>${review}</span>
-    <small>${ok ? 'Looking good' : 'Worth a review'}</small></div>`;
+    <span>${esc(pick(topic))}<small class="freq">${esc(t('topicFreq', topic, r.exam.pastPapers))}</small>${review}</span>
+    <small>${esc(ok ? t('lookingGood') : t('worthReview'))}</small></div>`;
 }
 
 function renderResult(previous = null) {
   const r = state.result;
   const m = r.model;
-  setQuizProgress(`${r.correctCount}/${r.total} correct`, 100);
+  setQuizProgress(t('correctOf', r.correctCount, r.total), 100);
   const difficulty = Object.entries(r.byDifficulty)
-    .map(([k, d]) => `<span class="difficulty ${esc(k)}">${esc(DIFFICULTY[k] ?? k)} ${d.correct}/${d.total}</span>`).join('');
+    .map(([k, d]) => `<span class="difficulty ${esc(k)}">${esc(t(`diff.${k}`))} ${d.correct}/${d.total}</span>`).join('');
   const progress = previous
-    ? `<p class="progress-note">Since your last check-in (${esc(fmtWhen(previous.at))}): readiness ${previous.readiness}% → ${r.readiness}% <b>(${signed(r.readiness - previous.readiness, 0)})</b>, predicted grade ${fmtGrade(previous.predictedGrade)} → ${fmtGrade(r.predictedGrade)}.</p>`
+    ? `<p class="progress-note">${t('sinceLast', esc(fmtWhen(previous.at)), previous.readiness, r.readiness, signed(r.readiness - previous.readiness, 0), fmtGrade(previous.predictedGrade), fmtGrade(r.predictedGrade))}</p>`
     : '';
+  const coefficients = Object.fromEntries(Object.entries(m.coefficients).map(([k, v]) => [k, plain(v)]));
   const container = $('#quiz-container');
   container.innerHTML = `<div class="quiz-result">
     <div class="readiness-ring ${r.readiness < 50 ? 'low' : ''}" id="readiness-ring"><span>${r.readiness}%</span></div>
-    <h3>${esc(r.level)}</h3>
-    <p>Readiness for ${esc(r.exam.name)}: the share of typical exam content you got right · ${r.correctCount}/${r.total} correct</p>
-    <div class="difficulty-row" aria-label="Correct answers by difficulty">${difficulty}</div>
+    <h3>${esc(t(`level.${r.levelKey}`))}</h3>
+    <p>${esc(t('readinessFor', pick(r.exam), r.correctCount, r.total))}</p>
+    <div class="difficulty-row" aria-label="${esc(t('byDifficulty'))}">${difficulty}</div>
     ${progress}
-    <div class="predict-row"><div><b>${r.predictedGrade.toFixed(1)}</b><small>Predicted grade if the exam were today</small></div><div><b>${r.passChance}%</b><small>Chance to pass (5/10 or more)</small></div></div>
-    <div class="topic-list">${r.topics.map((t) => topicRow(t, r)).join('')}</div>
-    ${r.whatIf.length ? `<div class="whatif"><b>What would move your grade most</b><ul>${r.whatIf.slice(0, 3).map((w) => `<li><span>Master ${esc(w.topic)}</span><em>${w.predictedGrade.toFixed(1)} (+${w.gain.toFixed(1)})</em></li>`).join('')}</ul></div>` : ''}
+    <div class="predict-row"><div><b>${num(r.predictedGrade, 1)}</b><small>${esc(t('predictedToday'))}</small></div><div><b>${r.passChance}%</b><small>${esc(t('passChance'))}</small></div></div>
+    <div class="topic-list">${r.topics.map((topic) => topicRow(topic, r)).join('')}</div>
+    ${r.whatIf.length ? `<div class="whatif"><b>${esc(t('moveGrade'))}</b><ul>${r.whatIf.slice(0, 3).map((w) => `<li><span>${esc(t('master', pick(w, 'topic')))}</span><em>${num(w.predictedGrade, 1)} (+${num(w.gain, 1)})</em></li>`).join('')}</ul></div>` : ''}
     <div class="study-plan" id="study-plan"></div>
-    <div class="tips-block"><b>Tips from students who passed</b>${r.tips.map((t) => `<div class="tip-card"><p>“${esc(t.text)}”</p><small>🎓 ${esc(t.who)}</small></div>`).join('')}</div>
+    <div class="tips-block"><b>${esc(t('tipsTitle'))}</b>${r.tips.map((tip) => `<div class="tip-card"><p>“${esc(pick(tip, 'text'))}”</p><small>🎓 ${esc(pick(tip, 'who'))}</small></div>`).join('')}</div>
     ${historyBlock(historyFor(r.exam.courseId))}
-    <details class="model-details"><summary>How this prediction works</summary>
-      <p>Readiness weights each question by how often its topic came up in the last ${r.exam.pastPapers} papers, so frequent topics count more.</p>
-      <p>A linear regression trained on ${m.records} past students’ results (sample data) explains ${Math.round(m.r2 * 100)}% of the variation in their grades:</p>
-      <p><code>grade = ${m.coefficients.intercept} + ${m.coefficients.checkin} × check-in + ${m.coefficients.gpa} × GPA + ${m.coefficients.relatedAvg} × related-course average</code></p>
-      <p>Your inputs: check-in ${Math.round(r.features.checkin * 100)}%, GPA ${r.features.gpa}, related courses ${r.features.relatedAvg}. The chance to pass assumes the model is typically off by about ±${m.sigma} grade points.</p>
+    <details class="model-details"><summary>${esc(t('howWorks'))}</summary>
+      <p>${esc(t('howWeights', r.exam.pastPapers))}</p>
+      <p>${esc(t('howModel', m.records, Math.round(m.r2 * 100)))}</p>
+      <p><code>${esc(t('formula', coefficients))}</code></p>
+      <p>${esc(t('howInputs', Math.round(r.features.checkin * 100), plain(r.features.gpa), plain(r.features.relatedAvg), plain(m.sigma)))}</p>
     </details>
-    <button class="secondary-button" id="retake-quiz">Try the check-in again</button>
+    <button class="secondary-button" id="retake-quiz">${esc(t('retake'))}</button>
   </div>`;
   $('#readiness-ring').style.setProperty('--p', r.readiness);
   renderStudyPlan();
@@ -1066,7 +1239,7 @@ async function refreshRecommendations() {
   state.pathways = data.pathways;
   state.suggested = data.plan;
   // First visit for this student: start from the plan that follows the degree rules.
-  if (state.plan === null) state.plan = data.plan.courses.map((p) => p.id).slice(0, MAX_PLAN);
+  if (state.plan === null) state.plan = data.plan.courses.map((x) => x.id).slice(0, MAX_PLAN);
   state.plan = state.plan.filter((pid) => state.courses.some((c) => c.id === pid));
   renderAll();
 }
@@ -1087,21 +1260,21 @@ async function changePrefs(update) {
   try {
     await refreshRecommendations();
   } catch (err) {
-    toast(err.message);
+    toast(errText(err));
   }
 }
 
 function showLoadError(err) {
   const box = $('#load-error');
   box.hidden = false;
-  box.textContent = `Could not load your data (${err.message}) Check that the UniPilot server is running, then reload the page.`;
+  box.textContent = t('loadError', err.message);
 }
 
 function renderModuleFilter() {
   const select = $('#module-filter');
   const current = select.value;
-  select.innerHTML = '<option value="all">All modules</option>'
-    + Object.entries(state.meta.modules).map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
+  select.innerHTML = `<option value="all">${esc(t('allModules'))}</option>`
+    + Object.keys(state.meta.modules).map((id) => `<option value="${esc(id)}">${esc(metaLabel('modules', id))}</option>`).join('');
   select.value = [...select.options].some((o) => o.value === current) ? current : 'all';
 }
 
@@ -1110,7 +1283,7 @@ async function loadStudent() {
   loadStudentState(state.studentId);
   Object.assign(state, {
     courses: [], pathways: [], suggested: null, advisorAi: { key: null, status: 'idle' },
-    exam: null, result: null, studyPlan: { status: 'idle' }, notificationsSeen: false
+    exam: null, examView: 'none', result: null, resultPrevious: null, studyPlan: { status: 'idle' }, notificationsSeen: false
   });
   const data = await api(`/api/profile?${studentParam()}`);
   state.profile = data.profile;
@@ -1118,6 +1291,7 @@ async function loadStudent() {
   state.meta = data.meta;
   state.aiConfigured = data.ai.configured;
   $('#load-error').hidden = true;
+  renderLabels();
   renderModuleFilter();
   renderProfile();
   renderExamSummary();
@@ -1128,6 +1302,9 @@ async function loadStudent() {
 
 async function init() {
   readStorage();
+  state.lang = initialLang();
+  applyStatic();
+  renderPlaceholders();
   navigate(location.hash.slice(1) || 'home');
   try {
     const list = await api('/api/students');
@@ -1145,74 +1322,79 @@ async function init() {
 // ---------- events ----------
 
 document.addEventListener('click', (e) => {
-  const t = e.target;
-  const menu = t.closest('[data-student-menu]');
+  const target = e.target;
+  const langButton = target.closest('[data-lang]');
+  if (langButton) {
+    setLang(langButton.dataset.lang);
+    return;
+  }
+  const menu = target.closest('[data-student-menu]');
   if (menu) {
     toggleStudentPanel(menu.dataset.studentMenu);
     return;
   }
-  const student = t.closest('[data-student]');
+  const student = target.closest('[data-student]');
   if (student) {
     switchStudent(student.dataset.student);
     return;
   }
-  if (!t.closest('#student-panel')) closeStudentPanel();
+  if (!target.closest('#student-panel')) closeStudentPanel();
 
-  const page = t.closest('[data-page]');
+  const page = target.closest('[data-page]');
   if (page) {
     e.preventDefault();
     navigate(page.dataset.page);
     return;
   }
-  const go = t.closest('[data-goto]');
+  const go = target.closest('[data-goto]');
   if (go) {
     navigate(go.dataset.goto);
     if (go.dataset.exam && go.dataset.exam !== state.exam?.courseId) selectExam(go.dataset.exam);
     return;
   }
-  if (t.closest('#notif-button')) {
+  if (target.closest('#notif-button')) {
     toggleNotifications();
     return;
   }
-  if (!t.closest('#notif-panel')) closeNotifications();
+  if (!target.closest('#notif-panel')) closeNotifications();
 
-  const add = t.closest('[data-add]');
+  const add = target.closest('[data-add]');
   if (add) return toggleCourse(add.dataset.add);
-  const remove = t.closest('[data-remove]');
+  const remove = target.closest('[data-remove]');
   if (remove) return toggleCourse(remove.dataset.remove, true);
-  const detail = t.closest('[data-detail]');
+  const detail = target.closest('[data-detail]');
   if (detail) return openCourse(detail.dataset.detail);
 
-  const path = t.closest('.path-option');
+  const path = target.closest('.path-option');
   if (path) return changePrefs({ pathway: path.dataset.path });
-  const chip = t.closest('.choice-chip');
+  const chip = target.closest('.choice-chip');
   if (chip) {
     const id = chip.dataset.interest;
     const interests = state.prefs.interests.includes(id) ? state.prefs.interests.filter((i) => i !== id) : [...state.prefs.interests, id];
     return changePrefs({ interests });
   }
-  if (t.closest('#generate-recs')) return askAdvisor();
-  if (t.closest('[data-use-plan]')) return usePlan();
-  if (t.closest('#insight-button')) {
-    const pathway = t.closest('#insight-button').dataset.pathway;
+  if (target.closest('#generate-recs')) return askAdvisor();
+  if (target.closest('[data-use-plan]')) return usePlan();
+  if (target.closest('#insight-button')) {
+    const pathway = target.closest('#insight-button').dataset.pathway;
     if (pathway && pathway !== state.prefs.pathway) changePrefs({ pathway });
     navigate('advisor');
     return;
   }
 
-  const answer = t.closest('[data-answer]');
+  const answer = target.closest('[data-answer]');
   if (answer) {
     state.quiz.answers[state.quiz.index] = Number(answer.dataset.answer);
     renderQuestion();
     return;
   }
-  if (t.closest('#start-quiz')) return renderQuestion();
-  if (t.closest('#prev-question')) {
+  if (target.closest('#start-quiz')) return renderQuestion();
+  if (target.closest('#prev-question')) {
     state.quiz.index -= 1;
     renderQuestion();
     return;
   }
-  if (t.closest('#next-question')) {
+  if (target.closest('#next-question')) {
     if (state.quiz.answers[state.quiz.index] === undefined) return;
     if (state.quiz.index < state.exam.questions.length - 1) {
       state.quiz.index += 1;
@@ -1222,9 +1404,9 @@ document.addEventListener('click', (e) => {
     }
     return;
   }
-  if (t.closest('#retake-quiz')) return showQuizWelcome();
+  if (target.closest('#retake-quiz')) return showQuizWelcome();
 
-  if (t.classList.contains('modal-close') || t.id === 'course-modal') closeModal();
+  if (target.classList.contains('modal-close') || target.id === 'course-modal') closeModal();
 });
 
 document.addEventListener('keydown', (e) => {

@@ -24,15 +24,22 @@ export function parseStudent(value, students, defaultId) {
   return value;
 }
 
+/** Language of the text the AI writes: English unless 'el' (Greek) is asked for. */
+export function parseLang(value) {
+  if (value === undefined || value === null) return 'en';
+  if (value !== 'en' && value !== 'el') throw bad('lang must be en or el.');
+  return value;
+}
+
 /** ?student=petros (the only parameter allowed). */
 export function parseStudentQuery(params, students, defaultId) {
   onlyParams(params, ['student']);
   return parseStudent(params.get('student'), students, defaultId);
 }
 
-/** Preferences from a JSON body: { student?, pathway, interests, useGrades }. */
+/** Preferences from a JSON body: { student?, lang?, pathway, interests, useGrades }. */
 export function parsePrefsBody(body, { pathways, interests }) {
-  onlyKeys(body, ['student', 'pathway', 'interests', 'useGrades']);
+  onlyKeys(body, ['student', 'lang', 'pathway', 'interests', 'useGrades']);
   return checkPrefs(body.pathway, body.interests, body.useGrades, { pathways, interests });
 }
 
@@ -54,9 +61,9 @@ function checkPrefs(pathway, list, useGrades, { pathways, interests }) {
   return { pathway, interests: [...new Set(list)].sort(), useGrades };
 }
 
-/** { student?, answers: [0..3, ...] } with exactly one answer per question. */
+/** { student?, lang?, answers: [0..3, ...] } with exactly one answer per question. */
 export function parseAnswersBody(body, exam) {
-  onlyKeys(body, ['student', 'answers']);
+  onlyKeys(body, ['student', 'lang', 'answers']);
   const { answers } = body;
   if (!Array.isArray(answers) || answers.length !== exam.questions.length) throw bad('Answer every question.');
   answers.forEach((a, i) => {

@@ -79,13 +79,14 @@ export function degreeProgress(catalog, { passedCourses, enrolled = [], owedIds 
     .map((c) => ({
       id: c.id,
       name: c.name,
+      nameEl: c.nameEl ?? c.name,
       ects: c.ects,
       term: termOf(c),
       status: enrolledIds.has(c.id) ? (owedIds.has(c.id) ? 'retaking' : 'in progress') : owedIds.has(c.id) ? 'owed' : 'not taken'
     }));
 
   const modules = Object.entries(catalog.modules)
-    .map(([id, name]) => ({ id: Number(id), name, passed: now.modules[id] ?? 0, afterTerm: after.modules[id] ?? 0, needed: rules.moduleCourses }))
+    .map(([id, name]) => ({ id: Number(id), name, nameEl: catalog.el?.modules?.[id] ?? name, passed: now.modules[id] ?? 0, afterTerm: after.modules[id] ?? 0, needed: rules.moduleCourses }))
     .filter((m) => m.afterTerm > 0)
     .sort((a, b) => b.afterTerm - a.afterTerm || b.passed - a.passed || a.id - b.id);
 
@@ -97,7 +98,7 @@ export function degreeProgress(catalog, { passedCourses, enrolled = [], owedIds 
     electiveEcts: req(now.electiveEcts, after.electiveEcts, rules.minElectiveEcts),
     totalEcts: req(countedEcts(now, rules), countedEcts(after, rules), rules.totalEcts),
     freeEcts: { value: now.freeEcts, counted: Math.min(now.freeEcts, rules.maxFreeElectiveEcts), cap: rules.maxFreeElectiveEcts },
-    language: { met: Boolean(language?.met), how: language?.how ?? null },
+    language: { met: Boolean(language?.met), how: language?.how ?? null, howEl: language?.howEl ?? language?.how ?? null },
     modules
   };
   progress.complete = progress.core.met && progress.restricted.met && progress.electiveEcts.met && progress.totalEcts.met && progress.language.met;
@@ -180,7 +181,7 @@ export function suggestPlan(progress, ranked, { yearOfStudy, term }) {
       restrictedStillNeeded: restrictedLeft,
       electiveEctsStillNeeded: electiveLeft,
       ectsStillNeeded: Math.max(0, need.totalEcts - ects),
-      coreStillNeeded: need.core.filter((m) => !picked.some((p) => p.course.id === m.id)).map((m) => ({ id: m.id, name: m.name, term: m.term }))
+      coreStillNeeded: need.core.filter((m) => !picked.some((p) => p.course.id === m.id)).map((m) => ({ id: m.id, name: m.name, nameEl: m.nameEl, term: m.term }))
     }
   };
 }

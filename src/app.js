@@ -2,6 +2,8 @@
 //
 // Every student-specific route takes the sample student's id (?student= or
 // "student" in the body); without one it uses the first sample student.
+// Responses carry both English and Greek text (fields ending in "El"), so the
+// page can switch language without asking again; the AI routes take "lang".
 //
 // GET  /api/health                 server and AI status
 // GET  /api/students               the sample students to choose from
@@ -14,7 +16,7 @@
 // POST /api/ai/study-plan/:id      Claude study plan from the graded check-in
 
 import { HttpError, SECURITY_HEADERS, sendJson, readJsonBody, clientIp, createRateLimiter } from './http.js';
-import { parsePrefsBody, parsePrefsQuery, parseAnswersBody, parseStudent, parseStudentQuery } from './validate.js';
+import { parsePrefsBody, parsePrefsQuery, parseAnswersBody, parseStudent, parseStudentQuery, parseLang } from './validate.js';
 import { rankCourses, pathwayFits } from './recommender.js';
 import { offeredIn, prerequisiteStatus, suggestPlan } from './degree.js';
 import { buildExamModel, evaluateCheckin } from './predictor.js';
@@ -36,7 +38,8 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     levels: catalog.levels,
     modules: catalog.modules,
     rules: catalog.programme.rules,
-    programme: { university: catalog.programme.university, department: catalog.programme.department }
+    programme: { university: catalog.programme.university, department: catalog.programme.department },
+    el: catalog.el
   };
   const apiLimiter = createRateLimiter({ windowMs: 60_000, max: limits.apiPerMinute ?? 120 });
   const aiLimiter = createRateLimiter({ windowMs: 10 * 60_000, max: limits.aiPer10Min ?? 8 });
@@ -45,6 +48,10 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
   const studentById = (id) => students.get(id);
   const enrolledIds = (s) => new Set(s.profile.enrolled.map((e) => e.id));
   const owedIds = (s) => new Set(s.profile.owed.map((o) => o.id));
+  const nameElOf = (id, fallback) => catalog.byId.get(id)?.nameEl ?? fallback;
+  // For the AI: a field in the language it writes in.
+  const loc = (obj, lang, field = 'name') => (lang === 'el' ? obj?.[`${field}El`] ?? obj?.[field] : obj?.[field]);
+  const label = (group, key, lang) => (lang === 'el' ? catalog.el?.[group]?.[key] : null) ?? catalog[group][key];
 
   // ---------- helpers that build responses ----------
 
@@ -53,18 +60,12 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     return prerequisiteStatus(course, s.grades, enrolledIds(s)).items.map((i) => ({
       ...i,
       name: catalog.byId.get(i.id)?.name ?? i.id,
+      nameEl: nameElOf(i.id, i.id),
       abbr: catalog.byId.get(i.id)?.abbr ?? null
     }));
   }
 
   function publicCourse(s, course, score, prefs) {
-    const interestLabels = score.matchedInterests.map((i) => catalog.interests[i]);
-    const reasons = [];
-    if (course.level === 'core') reasons.push(owedIds(s).has(course.id) ? 'Compulsory · owed' : 'Compulsory');
-    if (course.level === 'restricted') reasons.push('Restricted elective');
-    if (prefs.useGrades) score.evidence.slice(0, 2).forEach((e) => reasons.push(`${e.name} ${e.grade.toFixed(1)}`));
-    if (score.breakdown.pathway >= 90) reasons.push(`Key ${catalog.pathways[prefs.pathway]} course`);
-    interestLabels.slice(0, 2).forEach((l) => reasons.push(l));
     return {
       id: course.id,
       code: course.code,
@@ -74,14 +75,17 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       level: course.level,
       semester: course.semester,
       term: course.term,
-      modules: course.modules.map((m) => ({ id: m, name: catalog.modules[m] })),
+      modules: course.modules.map((m) => ({ id: m, name: catalog.modules[m], nameEl: label('modules', m, 'el') })),
       owed: owedIds(s).has(course.id),
       taughtInEnglish: Boolean(course.taughtInEnglish),
       noLectures: course.noLectures,
       icon: course.icon,
+      iconEl: course.iconEl,
       tone: course.tone,
       description: course.description,
+      descriptionEl: course.descriptionEl,
       skills: course.skills,
+      skillsEl: course.skillsEl,
       schedule: course.schedule ?? null,
       requires: requirementStatus(s, course),
       eligible: score.met,
@@ -89,9 +93,10 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       attendance: course.attendance ? { ...course.attendance, priority: attendPriority(course.attendance) } : null,
       fit: score.fit,
       breakdown: score.breakdown,
-      evidence: prefs.useGrades ? score.evidence : [],
-      matchedInterests: interestLabels,
-      reasons
+      evidence: prefs.useGrades ? score.evidence.map((e) => ({ ...e, nameEl: nameElOf(e.id, e.name) })) : [],
+      // Interest ids: the page shows them in the chosen language.
+      matchedInterests: score.matchedInterests,
+      keyCourse: score.breakdown.pathway >= 90
     };
   }
 
@@ -119,7 +124,12 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     return {
       prefs,
       pathways: pathwayFits(choices, prefs, s.grades, Object.keys(catalog.pathways), inProgress)
-        .map((p) => ({ ...p, label: catalog.pathways[p.pathway] })),
+        .map((p) => ({
+          ...p,
+          label: catalog.pathways[p.pathway],
+          labelEl: label('pathways', p.pathway, 'el'),
+          evidence: p.evidence.map((e) => ({ ...e, nameEl: nameElOf(e.id, e.name) }))
+        })),
       courses: ranked.map(({ course, score }) => publicCourse(s, course, score, prefs)),
       plan
     };
@@ -130,7 +140,9 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       courseId: exam.courseId,
       code: exam.code,
       name: exam.name,
+      nameEl: nameElOf(exam.courseId, exam.name),
       icon: exam.icon,
+      iconEl: catalog.byId.get(exam.courseId)?.iconEl ?? exam.icon,
       tone: exam.tone,
       ects: exam.ects,
       examDate: exam.examDate,
@@ -140,13 +152,21 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     };
   }
 
-  /** Exams with a check-in for the courses this student is taking or still owes, soonest first. */
+  /**
+   * Exams with a check-in for the courses this student is taking, still owes,
+   * or must take next term (a compulsory course not passed yet, taught next term), soonest first.
+   */
   function examsFor(s) {
+    const mustTakeNext = (id) => {
+      const course = catalog.byId.get(id);
+      return Boolean(course) && course.level === 'core' && !s.grades.has(id) && offeredIn(course, s.profile.planningSeason);
+    };
     return [...examsById.values()]
       .filter((e) => examModels.has(e.courseId))
       .map((e) => {
         const reason = s.profile.owed.some((o) => o.id === e.courseId) ? 'resit'
-          : s.profile.enrolled.some((c) => c.id === e.courseId) ? 'enrolled' : null;
+          : s.profile.enrolled.some((c) => c.id === e.courseId) ? 'enrolled'
+          : mustTakeNext(e.courseId) ? 'compulsory' : null;
         return reason ? examSummary(e, reason) : null;
       })
       .filter(Boolean)
@@ -162,8 +182,18 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
   function gradeCheckin(s, exam, answers) {
     const model = examModels.get(exam.courseId);
     const result = evaluateCheckin(exam, answers, s.featuresFor(exam), model);
+    const topicById = new Map(exam.topics.map((t) => [t.id, t]));
+    const topicEl = (id, fallback) => topicById.get(id)?.nameEl ?? fallback;
     return {
       ...result,
+      questions: result.questions.map((q, i) => ({
+        ...q,
+        topicEl: topicEl(q.topicId, q.topic),
+        promptEl: exam.questions[i].promptEl ?? q.prompt,
+        explainEl: exam.questions[i].explainEl ?? q.explain
+      })),
+      topics: result.topics.map((t) => ({ ...t, nameEl: topicEl(t.id, t.name), readEl: topicById.get(t.id)?.readEl ?? t.read })),
+      whatIf: result.whatIf.map((w) => ({ ...w, topicEl: topicEl(w.topicId, w.topic) })),
       exam: examSummary(exam),
       tips: exam.tips,
       model: {
@@ -190,7 +220,7 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
 
   async function handleApi(req, res, url) {
     const limit = apiLimiter.take(clientIp(req, trustProxy));
-    if (!limit.ok) throw new HttpError(429, 'Too many requests. Slow down a little.', { headers: { 'Retry-After': String(limit.retryAfter) } });
+    if (!limit.ok) throw new HttpError(429, 'Too many requests. Slow down a little.', { code: 'rate_limited', headers: { 'Retry-After': String(limit.retryAfter) } });
 
     if (req.method === 'POST' && siteOrigins.length) {
       const origin = req.headers.origin;
@@ -208,7 +238,8 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       return sendJson(res, 200, {
         defaultStudent: defaultStudentId,
         students: [...students.values()].map(({ profile: p }) => ({
-          id: p.id, name: p.name, initials: p.initials, department: p.department, year: p.year, about: p.about
+          id: p.id, name: p.name, nameEl: p.nameEl, initials: p.initials, initialsEl: p.initialsEl,
+          department: p.department, year: p.year, yearOfStudy: p.yearOfStudy, about: p.about, aboutEl: p.aboutEl
         }))
       });
     }
@@ -232,19 +263,20 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
     if (route === 'POST /api/ai/advisor') {
       const body = await readJsonBody(req);
       const prefs = parsePrefsBody(body, meta);
+      const lang = parseLang(body.lang);
       const s = studentById(parseStudent(body.student, students, defaultStudentId));
-      const cacheKey = `advisor:${s.profile.id}:${prefs.pathway}:${prefs.interests.join(',')}:${prefs.useGrades ? 1 : 0}`;
+      const cacheKey = `advisor:${s.profile.id}:${prefs.pathway}:${prefs.interests.join(',')}:${prefs.useGrades ? 1 : 0}:${lang}`;
       takeAiQuota(req, cacheKey);
       // Matches are the courses the student chooses: electives they can take next term.
       const top = recommendations(s, prefs).courses.filter((c) => c.level !== 'core' && c.eligible).slice(0, 3);
       const d = s.profile.degree;
       const facts = {
         student: {
-          firstName: s.profile.firstName,
-          department: s.profile.department,
-          year: s.profile.year,
+          firstName: loc(s.profile, lang, 'firstName'),
+          department: lang === 'el' ? catalog.el?.department ?? s.profile.department : s.profile.department,
+          yearOfStudy: s.profile.yearOfStudy,
           gpa: s.profile.gpa,
-          coursesStillOwed: s.profile.owed.map((o) => o.name)
+          coursesStillOwed: s.profile.owed.map((o) => loc(o, lang))
         },
         degree: {
           restrictedElectivesPassed: d.restricted.value,
@@ -253,23 +285,23 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
           ectsNeeded: d.rules.totalEcts
         },
         preferences: {
-          pathway: catalog.pathways[prefs.pathway],
-          interests: prefs.interests.map((i) => catalog.interests[i]),
+          pathway: label('pathways', prefs.pathway, lang),
+          interests: prefs.interests.map((i) => label('interests', i, lang)),
           gradesUsed: prefs.useGrades
         },
         matches: top.map((c) => ({
           courseId: c.id,
-          name: c.name,
-          type: catalog.levels[c.level],
-          modules: c.modules.map((m) => m.name),
+          name: loc(c, lang),
+          type: label('levels', c.level, lang),
+          modules: c.modules.map((m) => loc(m, lang)),
           fitPercent: c.fit,
           scoreParts: c.breakdown,
-          relatedGrades: c.evidence.map((e) => ({ course: e.name, grade: e.grade })),
-          matchedInterests: c.matchedInterests,
-          requires: c.requires
+          relatedGrades: c.evidence.map((e) => ({ course: loc(e, lang), grade: e.grade })),
+          matchedInterests: c.matchedInterests.map((i) => label('interests', i, lang)),
+          requires: c.requires.map((r) => ({ course: loc(r, lang), status: r.status }))
         }))
       };
-      const result = await ai.explainMatches(cacheKey, facts);
+      const result = await ai.explainMatches(cacheKey, facts, lang);
       return sendJson(res, 200, result);
     }
 
@@ -282,10 +314,13 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
         topics: exam.topics,
         questions: exam.questions.map((q) => ({
           topic: topicById.get(q.topic).name,
+          topicEl: topicById.get(q.topic).nameEl ?? topicById.get(q.topic).name,
           freq: topicById.get(q.topic).freq,
           difficulty: q.difficulty ?? 'medium',
           prompt: q.prompt,
-          options: q.options
+          promptEl: q.promptEl ?? q.prompt,
+          options: q.options,
+          optionsEl: q.optionsEl ?? q.options
         }))
       });
     }
@@ -304,16 +339,17 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
       const exam = getExam(match[1]);
       const body = await readJsonBody(req);
       const answers = parseAnswersBody(body, exam);
+      const lang = parseLang(body.lang);
       const s = studentById(parseStudent(body.student, students, defaultStudentId));
       const result = gradeCheckin(s, exam, answers);
       const pattern = result.questions.map((q) => (q.correct ? 1 : 0)).join('');
-      const cacheKey = `plan:${s.profile.id}:${exam.courseId}:${pattern}:${result.exam.daysLeft}`;
+      const cacheKey = `plan:${s.profile.id}:${exam.courseId}:${pattern}:${result.exam.daysLeft}:${lang}`;
       takeAiQuota(req, cacheKey);
       const owed = s.profile.owed.find((o) => o.id === exam.courseId);
       const facts = {
-        student: { firstName: s.profile.firstName, gpa: s.profile.gpa },
+        student: { firstName: loc(s.profile, lang, 'firstName'), gpa: s.profile.gpa },
         exam: {
-          course: exam.name,
+          course: loc(result.exam, lang),
           date: exam.examDate,
           daysLeft: result.exam.daysLeft,
           pastPapersAnalysed: exam.pastPapers,
@@ -321,20 +357,20 @@ export function createApp({ data, ai, staticFiles, trustProxy = false, siteOrigi
         },
         checkin: {
           readinessPercent: result.readiness,
-          level: result.level,
+          level: result.levelKey,
           predictedGrade: result.predictedGrade,
           chanceToPassPercent: result.passChance,
           topics: result.topics.map((t) => ({
-            topic: t.name,
+            topic: loc(t, lang),
             inPastPapers: `${t.freq}/${exam.pastPapers}`,
             questionsRight: `${t.correct}/${t.total}`,
-            textbookSection: t.read
+            textbookSection: loc(t, lang, 'read')
           })),
           byDifficulty: result.byDifficulty,
-          biggestGains: result.whatIf.slice(0, 3).map((w) => ({ topic: w.topic, predictedGradeIfMastered: w.predictedGrade }))
+          biggestGains: result.whatIf.slice(0, 3).map((w) => ({ topic: loc(w, lang, 'topic'), predictedGradeIfMastered: w.predictedGrade }))
         }
       };
-      const plan = await ai.writeStudyPlan(cacheKey, facts);
+      const plan = await ai.writeStudyPlan(cacheKey, facts, lang);
       return sendJson(res, 200, plan);
     }
 
