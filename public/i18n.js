@@ -13,7 +13,10 @@ function parseTermName(name) {
   let m = /^(Winter|Spring) (\d{4}(?:–\d{2})?)$/.exec(name ?? '');
   if (m) return { season: m[1].toLowerCase(), year: m[2] };
   m = /^September (\d{4}) resits$/.exec(name ?? '');
-  return m ? { season: 'september', year: m[1] } : null;
+  if (m) return { season: 'september', year: m[1] };
+  // AUEB's December session for students in their 5th year or later.
+  m = /^December (\d{4}) extra exams$/.exec(name ?? '');
+  return m ? { season: 'december', year: m[1] } : null;
 }
 
 const EL_SEASON = { winter: ['Χειμερινό', 'χειμερινό', 'χειμερινού'], spring: ['Εαρινό', 'εαρινό', 'εαρινού'] };
@@ -22,6 +25,7 @@ function elTerm(name, form) {
   const p = parseTermName(name);
   if (!p) return name;
   if (p.season === 'september') return `Επαναληπτική Σεπτεμβρίου ${p.year}`;
+  if (p.season === 'december') return `Εμβόλιμη εξεταστική Δεκεμβρίου ${p.year}`;
   const [cap, low, gen] = EL_SEASON[p.season];
   if (form === 'long') return `${cap} εξάμηνο ${p.year}`;
   if (form === 'acc') return `το ${low} εξάμηνο ${p.year}`;

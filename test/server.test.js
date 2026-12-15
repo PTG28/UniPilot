@@ -72,17 +72,18 @@ test('profile is computed from the transcript', async () => {
   const body = await (await fetch(base + '/api/profile')).json();
   const p = body.profile;
   assert.equal(p.id, 'petros');
-  assert.equal(p.passedCourses, 23);
-  assert.equal(p.passedEcts, 158);
+  assert.equal(p.passedCourses, 24);
+  assert.equal(p.passedEcts, 164);
   assert.equal(p.requiredEcts, 240);
   assert.equal(p.gpa, 6.63); // AUEB: plain average of course grades
   assert.deepEqual(p.owed.map((o) => [o.id, o.level, o.term]), [
     ['data-structures', 'core', 'winter'], ['algorithms', 'core', 'spring'],
-    ['mathematics-1', 'core', 'winter'], ['probability', 'core', 'spring']
+    ['mathematics-1', 'core', 'winter']
   ]);
-  assert.deepEqual([p.degree.core.value, p.degree.core.required, p.degree.restricted.value], [16, 22, 4]);
+  // Probability was failed in September 2026 and passed in the December 2026 extra exams, so it is no longer owed.
+  assert.deepEqual([p.degree.core.value, p.degree.core.required, p.degree.restricted.value], [17, 22, 4]);
   assert.deepEqual(p.degree.core.missing.map((m) => [m.id, m.status]), [
-    ['mathematics-1', 'owed'], ['probability', 'owed'], ['data-structures', 'owed'],
+    ['mathematics-1', 'owed'], ['data-structures', 'owed'],
     ['computational-mathematics', 'not taken'], ['algorithms', 'owed'], ['theory-of-computation', 'not taken']
   ]);
   // Not taken yet, but compulsory and taught next term, so its check-in is offered.
@@ -136,10 +137,11 @@ test('only next term\'s courses the student still needs are suggested', async ()
     assert.ok(!petros.grades.has(c.id), `${c.id} is already passed`);
     assert.ok(!petros.profile.enrolled.some((e) => e.id === c.id), `${c.id} is being taken now`);
   }
-  // Probability is owed and taught in spring, so it is suggested and marked as owed;
-  // Theory of Computation is compulsory but not attempted yet.
+  // Algorithms is owed and taught in spring, so it is suggested and marked as owed;
+  // Theory of Computation is compulsory but not attempted yet. Probability is passed now.
   const pick = (id) => body.courses.find((c) => c.id === id);
-  assert.deepEqual(['level', 'owed', 'eligible'].map((k) => pick('probability')[k]), ['core', true, true]);
+  assert.deepEqual(['level', 'owed', 'eligible'].map((k) => pick('algorithms')[k]), ['core', true, true]);
+  assert.equal(pick('probability'), undefined);
   assert.deepEqual(['level', 'owed', 'eligible'].map((k) => pick('theory-of-computation')[k]), ['core', false, true]);
   // Mathematics I is owed too, but it is a winter course.
   assert.equal(pick('mathematics-1'), undefined);
@@ -165,13 +167,13 @@ test('prerequisites: one passed course is enough, and blocked courses come last'
 });
 
 test('the suggested plan follows the degree rules', async () => {
-  // Petros: the owed spring compulsory courses first, then the compulsory course not taken yet;
+  // Petros: the owed spring compulsory course first, then the compulsory course not taken yet;
   // 4 restricted electives are done. The winter compulsory courses remain for later.
   const petros = await recs('student=petros&pathway=security&interests=&grades=1');
-  assert.deepEqual(petros.plan.courses.slice(0, 3), [
-    { id: 'probability', reason: 'owed' }, { id: 'algorithms', reason: 'owed' }, { id: 'theory-of-computation', reason: 'core' }
+  assert.deepEqual(petros.plan.courses.slice(0, 2), [
+    { id: 'algorithms', reason: 'owed' }, { id: 'theory-of-computation', reason: 'core' }
   ]);
-  assert.ok(petros.plan.courses.slice(3).every((c) => c.reason === 'elective'));
+  assert.ok(petros.plan.courses.slice(2).every((c) => c.reason === 'elective'));
   assert.deepEqual(petros.plan.afterPlan.coreStillNeeded.map((c) => c.id), ['mathematics-1', 'data-structures', 'computational-mathematics']);
 
   // Eleni: owes Operating Systems, still needs Distributed Systems and 3 restricted electives.

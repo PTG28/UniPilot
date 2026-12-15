@@ -12,10 +12,10 @@
   "department": "Computer Science",
   "year": "5th year",
   "yearOfStudy": 5,
-  "about": "Strongest in Distributed Systems and Computer Graphics; restricted electives done, six compulsory courses to go",
-  "aboutEl": "Καλύτεροι βαθμοί στα Κατανεμημένα Συστήματα και στα Γραφικά Υπολογιστών· τα μαθήματα περιορισμένης επιλογής ολοκληρώθηκαν, μένουν έξι υποχρεωτικά",
+  "about": "Strongest in Distributed Systems and Computer Graphics; restricted electives done, five compulsory courses to go",
+  "aboutEl": "Καλύτεροι βαθμοί στα Κατανεμημένα Συστήματα και στα Γραφικά Υπολογιστών· τα μαθήματα περιορισμένης επιλογής ολοκληρώθηκαν, μένουν πέντε υποχρεωτικά",
   "source": "Uni Students",
-  "syncedAt": "2026-12-11",
+  "syncedAt": "2026-12-15",
   "currentTerm": "Winter 2026–27",
   "planningTerm": "Spring 2027",
   "languageRequirement": {
@@ -292,6 +292,19 @@
           "name": "Software Verification, Validation and Maintenance",
           "ects": 7,
           "grade": 5.5,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "December 2026 extra exams",
+      "resit": true,
+      "courses": [
+        {
+          "id": "probability",
+          "name": "Probability",
+          "ects": 6,
+          "grade": 6.5,
           "status": "passed"
         }
       ]

@@ -207,7 +207,7 @@ Section 4 explains how each "Done" item was built. Below are the reasons for the
 
 The accounts make the "change profile" button work and show how the app adapts to different situations. Two of them are now real records of team members (section 6):
 
-- **Petros** (5th year, real record): owes four compulsory courses, among them Algorithms and Probability, and still has to take Theory of Computation.
+- **Petros** (5th year, real record): owes three compulsory courses, among them Algorithms, and still has to take Theory of Computation and Computational Mathematics. He passed Probability in the December 2026 extra exams.
 - **Eleni** (3rd year, sample): strong in maths; still owes Operating Systems and is taking Statistics in Informatics, so the courses that need it open only if she passes.
 - **Markellos** (5th year, real record): taking his last two compulsory courses this term, so his spring plan completes the degree.
 
@@ -327,7 +327,7 @@ V2 is live at **[unipilot.eu](https://unipilot.eu)**. V1 is still online at [coo
 
 1. The site opens as **Petros**. Use the **EN | ΕΛ** switch at the top right to change language at any point.
 2. In the **Semester planner**:
-   - "Suggested by your degree rules" starts with Probability and Algorithms, which he owes, then Theory of Computation (compulsory), then his best-fitting electives. The **Degree requirements** card shows each rule now, after this term and after the plan.
+   - "Suggested by your degree rules" starts with Algorithms, which he owes, then Theory of Computation (compulsory), then his best-fitting electives. The **Degree requirements** card shows each rule now, after this term and after the plan.
    - In the **Course explorer**, add **Data Mining and Data Science**: it clashes with Theory of Computation on Tuesday. Back in the planner, see the timetable and the suggestion of which one to attend.
    - Try different grades in **What-if GPA**.
 3. In the **Exam coach**, take the 12-question Theory of Computation check-in twice to see the per-topic advice and the history. The course picker appears when a student has more than one exam with a check-in. None of the current accounts has two: Markellos, who replaced the sample student Dimitris, has passed both courses that have a check-in.
@@ -377,7 +377,7 @@ Two more changes came after the degree rules, both aimed at making UniPilot feel
 
 | Account | Replaced | Passed | ECTS | GPA | Situation |
 | --- | --- | --- | --- | --- | --- |
-| Petros P. | the sample Petros | 23 courses | 158 | 6.63 | owes four compulsory courses and has two more to take; restricted electives done |
+| Petros P. | the sample Petros | 24 courses | 164 | 6.63 | owes three compulsory courses and has two more to take; restricted electives done |
 | Markellos K. | the sample Dimitris | 25 courses | 173 | 6.54 | taking his last two compulsory courses now; his spring plan completes the degree |
 
 - Only the first name and initial are shown, and no student ID.
@@ -394,7 +394,7 @@ The real records showed problems the sample data had hidden. Real students have 
 - every page, button, warning and notification;
 - course names, descriptions and skills, the 8 modules and the pathways;
 - the exam check-in: questions, answers, explanations, textbook sections and the tips from students who passed;
-- Greek dates, a decimal comma (6,63), term names ("Εαρινό 2027", "Επαναληπτική Σεπτεμβρίου 2026"), the greeting in the vocative ("Καλημέρα, Πέτρο") and capitals without accents, as Greek is written;
+- Greek dates, a decimal comma (6,63), term names ("Εαρινό 2027", "Επαναληπτική Σεπτεμβρίου 2026", "Εμβόλιμη εξεταστική Δεκεμβρίου 2026"), the greeting in the vocative ("Καλημέρα, Πέτρο") and capitals without accents, as Greek is written;
 - search ignores accents, and finds a course by its Greek or English name;
 - Claude writes its explanations and study plans in the chosen language, from Greek facts.
 
