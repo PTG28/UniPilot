@@ -1,6 +1,10 @@
 {
   "_source": "AUEB Department of Informatics, Undergraduate Studies Guide 2026–27 (Greek version, which applies where the two differ): course table on pages 25–27, course levels and prerequisites on page 24, registration limits on page 31, degree requirements on page 33.",
   "_note": "Official fields: code, names, level (core = ΥΠ, restricted = ΕΠ, elective = Ε), semester, ects, modules, requires. \"requires\" lists the prerequisites; the guide asks for ONE of them to be passed in an earlier semester. Sample fields (not from the guide): description, skills, interests, basedOn, schedule (one weekly slot) and attendance (past students' feedback). Greek text: \"el\" holds the Greek labels and skill names, \"descriptionEl\" each course's Greek description (names in Greek come from the guide).",
+  "calendar": {
+    "_note": "First day of each term's lectures, as AUEB announces them.",
+    "Spring 2027": "2027-02-20"
+  },
   "programme": {
     "university": "Athens University of Economics and Business",
     "department": "Computer Science",

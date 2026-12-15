@@ -38,6 +38,8 @@ button{color:inherit;cursor:pointer}
 .top-actions{display:flex;align-items:center;gap:16px}
 .term-pill{border:1px solid #263149;padding:7px 10px;border-radius:20px;color:#bbc6d8;font-size:11px}
 .term-pill i{display:inline-block;width:6px;height:6px;border-radius:100%;background:var(--mint);margin-right:6px}
+.term-next{color:#7f8ba0}.term-next::before{content:'·';margin:0 6px}
+@media(max-width:700px){.term-next{display:none}}
 .tx{font-weight:inherit;font-style:inherit}
 /* Language switch (EN | ΕΛ) in the top bar */
 .lang-switch{display:flex;border:1px solid #263149;border-radius:9px;overflow:hidden;height:34px;flex:none}

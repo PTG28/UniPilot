@@ -100,6 +100,8 @@ export function computeProfile(student, catalog) {
     currentTerm: student.currentTerm,
     planningTerm: student.planningTerm,
     planningSeason: seasonOf(student.planningTerm),
+    // When next term's lectures start (from the calendar in courses.json), or null.
+    planningStarts: /^\d{4}-\d{2}-\d{2}$/.test(catalog.calendar?.[student.planningTerm] ?? '') ? catalog.calendar[student.planningTerm] : null,
     gpa: round2(mean(passed.map((c) => c.grade))),
     // Sum of passed grades: lets the planner work out a what-if GPA.
     gradeSum: round2(passed.reduce((s, c) => s + c.grade, 0)),

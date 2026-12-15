@@ -397,9 +397,13 @@ function renderProfile() {
   $('#rail-dept').textContent = `${yearLabel(p)} · ${deptLabel(p)}`;
   $('#sync-pill').textContent = t('syncedWith', p.source);
   $('#sync-pill').title = t('syncedOn', fmtDate(p.syncedAt, { day: 'numeric', month: 'long', year: 'numeric' }));
-  $('#term-pill').textContent = t('term', p.planningTerm);
+  // The pill shows the term in progress; next term (the one UniPilot plans for) follows when its start is known.
+  const starts = p.planningStarts ? fmtDate(p.planningStarts, { day: 'numeric', month: 'short' }) : null;
+  $('#term-pill').textContent = t('term', p.currentTerm);
+  $('#term-next').textContent = starts ? t('termNext', p.planningTerm, starts) : '';
+  $('#term-next').hidden = !starts;
   $('#courses-subtitle').textContent = t('coursesSubtitle', t('termAcc', p.planningTerm));
-  $('#planner-term').textContent = upper(t('plannerTerm', p.planningTerm));
+  $('#planner-term').textContent = upper(t('plannerTerm', p.planningTerm, p.planningStarts && fmtDate(p.planningStarts, { day: 'numeric', month: 'long' })));
   $('#plan-card-title').textContent = t('planTitle', p.planningTerm);
 
   const now = new Date();

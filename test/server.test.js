@@ -75,6 +75,8 @@ test('profile is computed from the transcript', async () => {
   assert.equal(p.passedCourses, 24);
   assert.equal(p.passedEcts, 164);
   assert.equal(p.requiredEcts, 240);
+  // Now is the winter term; the plan is for spring, which starts on 20 February.
+  assert.deepEqual([p.currentTerm, p.planningTerm, p.planningStarts], ['Winter 2026–27', 'Spring 2027', '2027-02-20']);
   assert.equal(p.gpa, 6.63); // AUEB: plain average of course grades
   assert.deepEqual(p.owed.map((o) => [o.id, o.level, o.term]), [
     ['data-structures', 'core', 'winter'], ['algorithms', 'core', 'spring'],
