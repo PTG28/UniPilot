@@ -24,6 +24,7 @@ UniPilot is an extension for the **Uni Students** app. Uni Students shows which 
   - A **degree requirements** card: each rule now, after this term, and after the plan.
   - A Monday–Friday timetable, plus a suggestion of **which lecture to attend when two clash**, based on past students' feedback.
   - A **what-if GPA** calculator (AUEB's GPA is the plain average of course grades).
+- **Emile's tips**: Emile pops up in the bottom corner with one next step at a time: take a 10-minute break after 45 minutes of active use (or 3 check-ins in an hour), take a check-in for an upcoming exam (again a week later when the exam is within 30 days), add an owed compulsory course back to the plan, or look at next term's plan. To stay helpful rather than annoying: nothing in the first 20 seconds, at most one tip every 4 minutes, each tip once a day per student, never during a check-in or over an open course, and "Not today" silences Emile until tomorrow. Time only counts while the tab is visible and the student clicked, typed or scrolled in the last 2 minutes. These are fixed rules in the browser (`public/emile.js`), not AI calls.
 - **English and Greek**: an **EN | ΕΛ** switch in the top bar translates the whole app instantly, including course names and descriptions, exam questions, dates (Greek month names) and numbers (decimal comma). The first visit opens in Greek when the browser lists Greek among its languages; after that the choice is remembered. Claude writes its explanations and study plans in the chosen language.
 - **Three accounts** (open the menu from the profile or the avatar): **Petros** and **Markellos**, two team members whose real transcripts were copied from Uni Students with their agreement, and **Eleni**, a sample student. In the real product, students would sign in through Uni Students.
 
@@ -66,7 +67,7 @@ Open **http://unipilot.localhost:4317**. The dev server restarts when you change
 npm test
 ```
 
-runs 40 tests: the degree rules and the suggested plan, the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, the Greek fields, AI routes with a fake AI in both languages).
+runs 41 tests: the degree rules and the suggested plan, the recommender, the regression model, the clash rule, and the server (validation, rate limits, path traversal, per-student data, the Greek fields, AI routes with a fake AI in both languages).
 
 ## How the AI works
 
@@ -161,7 +162,7 @@ src/ai.js            Claude calls, cache and daily limit
 src/data.js          loads data/ and computes GPA, degree progress, owed courses
 src/http.js          security headers, JSON body limit, static files, rate limiter
 src/validate.js      strict input validation
-public/              front end (index.html, app.js, i18n.js with every interface text in English and Greek, styles.css, favicon, Emile images)
+public/              front end (index.html, app.js, emile.js for Emile's pop-up tips, i18n.js with every interface text in English and Greek, styles.css, favicon, Emile images)
 data/                sample data: course catalog, exam bank, past results
 data/students/       one transcript per student
 scripts/             generator for the sample past-results file

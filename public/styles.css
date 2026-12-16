@@ -585,3 +585,18 @@ button:disabled{cursor:default;opacity:.55}
   .checkin-history li em{grid-column:2}
   .planner-week .section-heading,.gpa-card .section-heading{flex-direction:column;align-items:flex-start;gap:4px}
 }
+
+/* Emile's pop-up tips (emile.js) */
+.emile-nudge{position:fixed;right:22px;bottom:22px;z-index:25;display:flex;gap:11px;align-items:flex-start;width:min(340px,calc(100vw - 24px));padding:13px 34px 13px 12px;border:1px solid #2f4a58;border-radius:14px;background:#121c30;box-shadow:0 14px 40px #0008;opacity:0;transform:translateY(14px);transition:opacity .3s,transform .3s}
+.emile-nudge.show{opacity:1;transform:none}
+.emile-nudge[hidden]{display:none}
+.emile-nudge-img{width:54px;height:54px;flex:none;object-fit:contain;animation:emile-wave 1.2s ease-in-out 2}
+.emile-nudge-body strong{display:block;font-size:11px;color:var(--mint);letter-spacing:.04em}
+.emile-nudge-body p{margin:3px 0 10px;font-size:12px;line-height:1.45;color:#dbe3f0}
+.emile-nudge-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.emile-nudge-actions .text-button{float:none;color:#95a2b7}
+.emile-close{position:absolute;top:6px;right:7px;width:26px;height:26px;border:0;border-radius:7px;background:none;color:#8a97ad;font-size:17px;line-height:1}
+.emile-close:hover,.emile-nudge-actions .text-button:hover{color:var(--text)}
+@keyframes emile-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
+@media(max-width:760px){.emile-nudge{right:12px;bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.emile-nudge{transition:none}.emile-nudge-img{animation:none}}

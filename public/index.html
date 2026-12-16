@@ -213,6 +213,15 @@
     </main>
   </div>
 
+  <aside class="emile-nudge" id="emile-nudge" role="status" aria-live="polite" aria-label="Tip from Emile" data-i18n-attr="aria-label:emileLabel" hidden>
+    <img class="emile-nudge-img" src="assets/emile.webp" alt="">
+    <div class="emile-nudge-body">
+      <strong>Emile</strong>
+      <p id="emile-text"></p>
+      <div class="emile-nudge-actions"><button type="button" class="primary-button" id="emile-go"></button><button type="button" class="text-button" id="emile-quiet" data-i18n="emileQuiet">Not today</button></div>
+    </div>
+    <button type="button" class="emile-close" id="emile-close" aria-label="Close" data-i18n-attr="aria-label:emileClose">×</button>
+  </aside>
   <div class="toast" id="toast" role="status"></div>
   <div class="student-panel" id="student-panel" role="dialog" aria-label="Demo students" data-i18n-attr="aria-label:studentsLabel" hidden>
     <div class="notif-head" data-i18n="studentsTitle">DEMO STUDENTS</div>
@@ -223,5 +232,6 @@
   <nav class="mobile-nav" aria-label="Mobile navigation" data-i18n-attr="aria-label:mobileNav"><button class="active" data-page="home"><span>⌂</span><b class="tx" data-i18n="mobile.home">Home</b></button><button data-page="courses"><span>▤</span><b class="tx" data-i18n="mobile.courses">Courses</b></button><button data-page="advisor"><span>✧</span><b class="tx" data-i18n="mobile.advisor">Advisor</b></button><button data-page="planner"><span>▦</span><b class="tx" data-i18n="mobile.planner">Planner</b></button><button data-page="exam"><span>◷</span><b class="tx" data-i18n="mobile.exam">Exam</b></button></nav>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="emile.js"></script>
 </body>
 </html>

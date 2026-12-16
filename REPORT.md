@@ -11,7 +11,7 @@ This report covers what happened after HW1: other teams used our UniPilot mockup
 3. [What we decided and why](#3-what-we-decided-and-why)
 4. [What changed in V2](#4-what-changed-in-v2)
 5. [The real AUEB degree rules](#5-the-real-aueb-degree-rules)
-6. [Real records and the Greek language](#6-real-records-and-the-greek-language)
+6. [Real records, the Greek language and Emile's tips](#6-real-records-the-greek-language-and-emiles-tips)
 
 The original Greek answers are in the [appendix](#appendix-original-answers-in-greek).
 
@@ -305,7 +305,7 @@ Moving from a mockup to a working app also needed work that no reviewer saw:
   - rate limits;
   - security headers;
   - the API key kept in the host's settings, never in the code.
-- **40 automated tests.**
+- **41 automated tests.**
 - **Hosting** on Hostinger, which redeploys the site from GitHub.
 
 The README explains how each part works.
@@ -369,9 +369,9 @@ What changed in the app:
 
 We did not model other departments (for example Management Science and Technology, or Statistics): their rules need their own full study guides, and the app reads the rules from a data file, so adding one is data work.
 
-## 6. Real records and the Greek language
+## 6. Real records, the Greek language and Emile's tips
 
-Two more changes came after the degree rules, both aimed at making UniPilot feel real to the students it is for.
+Three more changes came after the degree rules, all aimed at making UniPilot feel real to the students it is for.
 
 **Real records instead of made-up ones.** Two team members copied their own records from Uni Students into the app, with their agreement:
 
@@ -399,6 +399,17 @@ The real records showed problems the sample data had hidden. Real students have 
 - Claude writes its explanations and study plans in the chosen language, from Greek facts.
 
 The first visit opens in Greek when the browser lists Greek among its languages, and the choice is remembered. The server sends English and Greek side by side, so switching needs no new request. The wording avoids assuming the student's gender ("Σχεδόν εκεί", "Χρειάζεται ακόμη διάβασμα").
+
+**Emile's tips.** Emile was only a picture. Now he speaks up, one tip at a time, in a small bubble in the bottom corner:
+
+| When | Emile says (shortened) | Button |
+| --- | --- | --- |
+| 45 minutes of active use, or 3 check-ins in an hour | "Take a 10-minute break: stand up, stretch, drink some water" | Taking a break |
+| An upcoming exam with no check-in yet, or none in a week when the exam is within 30 days | "Your exam is in N days. A 12-question test shows how ready you are" | Take the test |
+| A compulsory course the student owes is taught next term but not in the plan | "Add it to your plan so you don't miss registration" | Add it to my plan |
+| The student hasn't opened the planner yet | "Spring 2027 starts on 20 February. I've put together a plan" | See my plan |
+
+A tip that interrupts is worse than none, so Emile waits 20 seconds after the page opens, shows at most one tip every 4 minutes and each tip once a day, never interrupts a check-in or an open course, and goes quiet until tomorrow with "Not today". The rules run in the browser; no data leaves it.
 
 ## Appendix: original answers in Greek
 

@@ -148,6 +148,7 @@ function setLang(lang) {
     // Storage full or disabled: the choice lasts for this visit.
   }
   applyStatic();
+  document.dispatchEvent(new Event('unipilot:lang')); // for emile.js
   if (!state.profile) {
     renderPlaceholders();
     return;
@@ -340,6 +341,7 @@ function navigate(page) {
   closeNotifications();
   closeStudentPanel();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.dispatchEvent(new CustomEvent('unipilot:page', { detail: page })); // for emile.js
 }
 
 // ---------- demo students ----------
@@ -1287,6 +1289,7 @@ function renderModuleFilter() {
 
 /** Load everything for the current demo student. */
 async function loadStudent() {
+  document.dispatchEvent(new Event('unipilot:student')); // for emile.js
   loadStudentState(state.studentId);
   Object.assign(state, {
     courses: [], pathways: [], suggested: null, advisorAi: { key: null, status: 'idle' },

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { loadData } from '../src/data.js';
 import { loadStaticFiles, HttpError } from '../src/http.js';
+import vm from 'node:vm';
 import { createApp } from '../src/app.js';
 
 const root = join(import.meta.dirname, '..');
@@ -280,6 +281,19 @@ test('AI routes build facts on the server and are rate limited per visitor', asy
   const fourth = await post('/api/ai/advisor', { pathway: 'software', interests: [], useGrades: false });
   assert.equal(fourth.status, 429);
   assert.ok(fourth.headers.get('retry-after'));
+});
+
+test("Emile's tips are served and every text exists in English and Greek", async () => {
+  const res = await fetch(base + '/emile.js');
+  assert.equal(res.status, 200);
+  const code = await res.text();
+  const html = await (await fetch(base + '/')).text();
+  assert.ok(html.indexOf('src="emile.js"') > html.indexOf('src="app.js"'), 'emile.js loads after app.js');
+  const sandbox = {};
+  vm.runInNewContext(`${await (await fetch(base + '/i18n.js')).text()}; this.I18N = I18N;`, sandbox);
+  const keys = [...new Set([...code.matchAll(/\bt\('(emile\w+)'/g), ...html.matchAll(/"(emile\w+)"/g)].map((m) => m[1]))];
+  assert.ok(keys.length >= 10, `found ${keys.length} keys`);
+  for (const key of keys) for (const lang of ['en', 'el']) assert.ok(sandbox.I18N[lang][key], `${lang}.${key}`);
 });
 
 test('every response carries Greek text next to the English', async () => {
